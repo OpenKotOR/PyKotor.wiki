@@ -7,6 +7,7 @@ Part of the [NSS File Format Documentation](NSS-File-Format).
 ## ActionPlayAnimation
 
 ### Function Signature
+
 ```nss
 void ActionPlayAnimation(int nAnimation, float fSpeed, float fDurationSeconds);
 ```
@@ -14,9 +15,11 @@ void ActionPlayAnimation(int nAnimation, float fSpeed, float fDurationSeconds);
 **Routine:** 40
 
 ### Description
+
 Causes the action subject (the object executing this action) to play an animation. This action is queued and executed as part of the object's action queue.
 
 ### Parameters
+
 - `nAnimation`: The animation constant to play (must be >= 10000). Common constants include:
   - `ANIMATION_LOOPING_PAUSE` - Idle pause animation
   - `ANIMATION_LOOPING_TALK_NORMAL` - Normal talking animation
@@ -48,6 +51,7 @@ Animation constants must include the 10000 offset. The animation ID passed must 
 ### Usage Examples
 
 #### Basic Looping Animation
+
 ```nss
 void main() {
     ClearAllActions();
@@ -56,6 +60,7 @@ void main() {
 ```
 
 #### Brief Animation with Delay
+
 ```nss
 void main() {
     object oNPC = GetObjectByTag("my_npc");
@@ -65,6 +70,7 @@ void main() {
 ```
 
 #### Fire-and-Forget Animation (Plays Once)
+
 ```nss
 void main() {
     ClearAllActions();
@@ -73,6 +79,7 @@ void main() {
 ```
 
 #### Pattern from Vanilla Scripts
+
 ```nss
 // From vendor/Vanilla_KOTOR_Script_Source/TSL/Vanilla/Modules/650DAN_Dantooine_Rebuilt_Enclave/a_vroo_actions.nss
 void main() {
@@ -84,6 +91,7 @@ void main() {
 ```
 
 #### Community Patch Pattern
+
 ```nss
 // From vendor/K1_Community_Patch/Source/cp_inc_k1.nss:781
 void CP_ReturnToBase(location lLoc, int bRun = FALSE) {
