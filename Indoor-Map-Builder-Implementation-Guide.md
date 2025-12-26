@@ -170,7 +170,7 @@ A connection point on a component.
 
 Defines a door type with K1/K2 variants.
 
-**Location**: `Tools/HolocronToolset/src/toolset/data/indoorkit/indoorkit_base.py`
+**Location**: `Libraries/PyKotor/src/pykotor/common/indoorkit.py`
 
 **[KEY](KEY-File-Format) Properties**:
 
@@ -183,7 +183,9 @@ Defines a door type with K1/K2 variants.
 
 The module converter allows using game modules as component sources.
 
-**Location**: `Tools/HolocronToolset/src/toolset/data/indoorkit/module_converter.py`
+**Core (headless) Location**: `Libraries/PyKotor/src/pykotor/common/modulekit.py`
+
+**Toolset Qt Preview Helper**: `Tools/HolocronToolset/src/toolset/data/indoorkit/qt_preview.py`
 
 ### ModuleKit
 
@@ -584,10 +586,12 @@ Hooks can be edited per-room:
 
 ### Code Locations
 
-- **data structures**: `Tools/HolocronToolset/src/toolset/data/indoormap.py`
-- **Kit System**: `Tools/HolocronToolset/src/toolset/data/indoorkit/`
+- **data structures (headless)**: `Libraries/PyKotor/src/pykotor/common/indoormap.py`
+- **Kit System (headless)**: `Libraries/PyKotor/src/pykotor/common/indoorkit.py`
+- **Kit loader functions**: `Libraries/PyKotor/src/pykotor/tools/indoorkit.py`
 - **UI**: `Tools/HolocronToolset/src/toolset/gui/windows/indoor_builder.py`
-- **Module Converter**: `Tools/HolocronToolset/src/toolset/data/indoorkit/module_converter.py`
+- **ModuleKit (headless)**: `Libraries/PyKotor/src/pykotor/common/modulekit.py`
+- **ModuleKit preview (Toolset Qt)**: `Tools/HolocronToolset/src/toolset/data/indoorkit/qt_preview.py`
 
 ### Related Documentation
 
