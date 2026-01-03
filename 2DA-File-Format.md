@@ -372,49 +372,126 @@ The game engine parses cell values based on context and expected data type for e
 
 ## Confirmed Engine Usage
 
-The following 2DA files have been confirmed to be actively loaded and used by the KotOR game engine through reverse engineering analysis of the game binaries and engine reimplementations (reone, xoreos):
+The following 2DA files have been confirmed to be actively loaded and used by the KotOR game engine through comprehensive reverse engineering analysis of `swkotor.exe` and `swkotor2.exe` using Ghidra (via Reva MCP server). This analysis examined the actual game executables to identify all 2DA files loaded via `Load2DArrays()`, `CResRef__CResRef()` calls, and related loading functions.
+
+### Analysis Methodology
+
+The game engine analysis was performed by:
+1. Decompiling `swkotor.exe` (KotOR 1) and `swkotor2.exe` (KotOR 2/TSL) using Ghidra
+2. Identifying all `Load2DArrays_*()` functions and their `CResRef()` calls
+3. Tracing `C2DA::Load2DArray()` calls throughout the codebase
+4. Verifying string references to 2DA file names in the executable binaries
+5. Cross-referencing findings with vendor source code (`vendor/swkotor.c`, `vendor/swkotor.h`)
+
+### KotOR 1 (swkotor.exe) - Confirmed 2DA Files
 
 **Core Game Systems:**
-
-- `classes.2da` - Class definitions and progression
-- `[feat.2da](2DA-feat)` - Feat definitions
-- `featgain.2da` - Feat gain tables (referenced in engine error messages)
-- `skills.2da` - Skill definitions
-- `spells.2da` - Force power/spell definitions
+- `classes.2da` - LoadClassInfo() → CResRef("Classes")
+- `feat.2da` - LoadFeatInfo() → CResRef("Feat")
+- `featgain.2da` - CSWClass::LoadFeatGain() → CResRef("featgain")
+- `skills.2da` - LoadSkillInfo() → CResRef("Skills")
+- `spells.2da` - Load2DArrays_Spells() → CResRef("Spells")
+- `exptable.2da` - CSWRules::CSWRules() → CResRef("EXPTABLE")
+- `xptable.2da` - Load2DArrays_XpBase() → CResRef("XPTable")
 
 **Character & Appearance:**
-
-- `appearance.2da` - Creature appearance definitions
-- `[racialtypes.2da](2DA-racialtypes)` - Race definitions
-- `subrace.2da` - Subrace definitions
-- `gender.2da` - Gender definitions
-- `portraits.2da` - Portrait definitions
-- `heads.2da` - Head appearance definitions
-- `creaturespeed.2da` - Creature movement speed definitions
+- `appearance.2da` - Load2DArrays_Appearance() → CResRef("Appearance")
+- `racialtypes.2da` - LoadRaceInfo() → CResRef("RacialTypes")
+- `gender.2da` - Load2DArrays_Gender() → CResRef("GENDER")
+- `portraits.2da` - Load2DArrays_Portrait() → CResRef("Portraits")
+- `heads.2da` - Load2DArrays_Heads() → CResRef("Heads")
+- `creaturespeed.2da` - Load2DArrays_CreatureSpeed() → CResRef("CreatureSpeed")
+- `ranges.2da` - CSWRules::CSWRules() → CResRef("Ranges")
 
 **Items & Equipment:**
-
-- `baseitems.2da` - Base item type definitions
+- `baseitems.2da` - CSWBaseItemArray::Load() → CResRef("BASEITEMS")
+- `itempropdef.2da` - Load2DArrays_ItemPropDef() → CResRef("ItemPropDef")
+- `itemprops.2da` - HandleServerToPlayerDebugInfo_Item() → CResRef("ITEMPROPS")
+- `upgrade.2da` - CSWGuiUpgrade() → CResRef("upgrade")
 
 **Objects & Areas:**
-
-- `placeables.2da` - Placeable object definitions
-- `[genericdoors.2da](2DA-genericdoors)` / `doortypes.2da` - Door type definitions
-- `[traps.2da](2DA-traps)` - Trap definitions
-- `encdifficulty.2da` - Encounter difficulty definitions
+- `placeables.2da` - Load2DArrays_Placeables() → CResRef("Placeables")
+- `genericdoors.2da` - Load2DArrays_GenericDoors() → CResRef("GenericDoors")
+- `doortypes.2da` - Load2DArrays_DoorTypes() → CResRef("DoorTypes")
+- `traps.2da` - Load2DArrays_Traps() → CResRef("Traps")
+- `encdifficulty.2da` - Load2DArrays_EncDifficulty() → CResRef("EncDifficulty")
+- `loadscreens.2da` - Load2DArrays_AreaTransition() → CResRef("Loadscreens")
+- `modulesave.2da` - StartNewModule() → CResRef("modulesave")
 
 **Audio & Visual:**
+- `ambientmusic.2da` - Load2DArrays_AmbientMusic() → CResRef("AmbientMusic")
+- `ambientsound.2da` - Load2DArrays_AmbientSound() → CResRef("AmbientSound")
+- `footstepsounds.2da` - Load2DArrays_FootstepSounds() → CResRef("FootstepSounds")
+- `appearancesndset.2da` - Load2DArrays_AppearanceSounds() → CResRef("AppearanceSounds")
+- `weaponsounds.2da` - Load2DArrays_WeaponSounds() → CResRef("WeaponSounds")
+- `placeablesounds.2da` - Load2DArrays_PlaceableSounds() → CResRef("PlaceableSounds")
+- `camerastyle.2da` - Load2DArrays_CameraStyle() → CResRef("CameraStyle")
+- `surfacemat.2da` - Load2DArrays_SurfaceMaterial() → CResRef("SurfaceMaterial")
+- `visualeffects.2da` - Load2DArrays_VisualEffect() → CResRef("VisualEffect")
+- `videoeffects.2da` - Load2DArrays_VideoEffects() → CResRef("VideoEffects")
+- `dialoganimations.2da` - Load2DArrays_DialogAnimations() → CResRef("DialogAnimations")
+- `cursors.2da` - Load2DArrays_Cursor() → CResRef("cursors")
 
-- `guisounds.2da` - [GUI](GFF-File-Format#gui-graphical-user-interface) sound definitions
-- `footstepsounds.2da` - Footstep sound definitions
-- `camerastyle.2da` - Camera style definitions
-- `surfacemat.2da` - Surface [material](MDL-MDX-File-Format#trimesh-header) definitions
+**Item Properties (IPRP):**
+- `iprp_abilities.2da` - Load2DArrays_IPRPAbilities() → CResRef("IPRP_ABILITIES")
+- `iprp_acmodtype.2da` - LoadIPRPCostTables() → CResRef("IPRP_ACMODTYPE")
+- `iprp_aligngrp.2da` - LoadIPRPCostTables() → CResRef("IPRP_ALIGNGRP")
+- `iprp_ammotype.2da` - LoadIPRPCostTables() → CResRef("IPRP_AMMOTYPE")
+- `iprp_combatdam.2da` - LoadIPRPCostTables() → CResRef("IPRP_COMBATDAM")
+- `iprp_costtable.2da` - LoadIPRPCostTables() → CResRef("IPRP_COSTTABLE")
+- `iprp_damagecost.2da` - Load2DArrays_IPRPDamage() → CResRef("IPRP_DAMAGECOST")
+- `iprp_damagetype.2da` - LoadIPRPCostTables() → CResRef("IPRP_DAMAGETYPE")
+- `iprp_immunity.2da` - LoadIPRPCostTables() → CResRef("IPRP_IMMUNITY")
+- `iprp_lightcol.2da` - Load2DArrays_LightColor() → CResRef("LightColor")
+- `iprp_meleecost.2da` - Load2DArrays_IPRPMelee() → CResRef("IPRP_MeleeCost")
+- `iprp_mosterhit.2da` - LoadIPRPCostTables() → CResRef("IPRP_MONSTERHIT")
+- `iprp_onhit.2da` - Load2DArrays_OnHit() → CResRef("IPRP_ONHIT")
+- `iprp_paramtable.2da` - LoadIPRPParamTables() → CResRef("IPRP_PARAMTABLE")
+- `iprp_protection.2da` - LoadIPRPCostTables() → CResRef("IPRP_PROTECTION")
+- `iprp_saveelement.2da` - LoadIPRPCostTables() → CResRef("IPRP_SAVEELEMENT")
+- `iprp_savingthrow.2da` - LoadIPRPCostTables() → CResRef("IPRP_SAVINGTHROW")
+- `iprp_walk.2da` - LoadIPRPCostTables() → CResRef("IPRP_WALK")
 
 **Factions & Reputation:**
+- `repute.2da` - Load2DArrays_Repute() → CResRef("Repute")
 
-- `repute.2da` - Faction/reputation definitions
+**Game Systems:**
+- `plot.2da` - Load2DArrays_PlotXP() → CResRef("Plot")
+- `planetary.2da` - Load2DArrays_Planetary() → CResRef("Planetary")
+- `loadscreenhints.2da` - CClientExoAppInternal::GetNextLoadScreenHintSTRREF() → CResRef("loadscreenhints")
+- `movies.2da` - Load2DArrays_Movies() → CResRef("Movies")
+- `globalcat.2da` - CSWGlobalVariableTable::ReadCatalogue() → CResRef("globalcat")
+- `tutorial.2da` - Load2DArrays_Tutorial() → CResRef("Tutorial")
+- `difficultyopt.2da` - Load2DArrays_DifficultyOptions() → CResRef("DifficultyOptions")
+- `gamma.2da` - Load2DArrays_Gamma() → CResRef("Gamma")
+- `statescripts.2da` - Load2DArrays_StateScripts() → CResRef("StateScripts")
+- `poison.2da` - Load2DArrays_Poison() → CResRef("Poison")
+- `disease.2da` - Load2DArrays_Disease() → CResRef("Disease")
+- `repaadjustments.2da` - Load2DArrays_RepAdjustments() → CResRef("RepAdjustments")
+- `fractionalcr.2da` - Load2DArrays_FractionalCR() → CResRef("FractionalCR")
+- `regeneration.2da` - Load2DArrays_Regeneration() → CResRef("Regeneration")
+- `ammunitiontypes.2da` - Load2DArrays_AmmunitionTypes() → CResRef("AmmunitionTypes")
+- `keymap.2da` - Load2DArrays_Keymap() → CResRef("Keymap")
+- `bindablekeys.2da` - Load2DArrays_BindableKey() → CResRef("BindableKey")
 
-**Note:** Many other 2DA files documented below may be remnants from Neverwinter Nights (NWN) or may be used in ways not yet identified through reverse engineering. The files listed above [ARE](GFF-File-Format#are-area) confirmed to be actively loaded and referenced by the game engine during normal gameplay.
+### KotOR 2/TSL (swkotor2.exe) - Additional 2DA Files
+
+The following 2DA files are loaded in KotOR 2 but not in KotOR 1:
+
+- `emotion.2da` - FUN_00612fb0() → CResRef("Emotion")
+- `facialanim.2da` - FUN_005e6ac0() → CResRef("FacialAnim")
+- `subrace.2da` - FUN_00612ab0() → CResRef("Subrace")
+- `soundset.2da` - FUN_006ce0c0() → CResRef("SoundSet")
+- `pazaakdecks.2da` - FUN_00754f60() → CResRef("PazaakDecks")
+- `upcrystals.2da` - FUN_00730970() → CResRef("upcrystals")
+- `iprp_monstcost.2da` - FUN_00611120() → CResRef("IPRP_MONSTCOST")
+- `iprp_bonuscost.2da` - FUN_006111c0() → CResRef("IPRP_BONUSCOST")
+- `iprp_srcost.2da` - FUN_00611260() → CResRef("IPRP_SRCOST")
+- `iprp_neg5cost.2da` - FUN_00611300() → CResRef("IPRP_NEG5COST")
+- `iprp_onhitdur.2da` - FUN_006114e0() → CResRef("IPRP_ONHITDUR")
+- `iprp_pc.2da` - FUN_00612b50() → CResRef("IPRP_PC")
+
+**Note:** All files listed above have been verified through decompilation analysis of the game executables. Function names in `swkotor2.exe` are obfuscated (shown as `FUN_*` addresses), but the 2DA file loading calls have been confirmed. Files documented below that are not listed here may be remnants from Neverwinter Nights (NWN), unused by the game engine, or used in ways not yet identified.
 
 ## Known 2DA files
 
