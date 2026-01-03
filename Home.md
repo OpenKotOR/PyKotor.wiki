@@ -166,7 +166,7 @@ Localized strings use language identifiers:
 
 **Reference**: [`vendor/xoreos-docs/specs/torlack/basics.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/torlack/basics.html) - Tim Smith (Torlack)'s NWN data file Basics documentation (Aurora engine fundamentals)
 
-### file formats
+### File Formats
 
 - **[MDL/MDX File Format](MDL-MDX-File-Format)** ← Complete reference for 3D [model](MDL-MDX-File-Format) files
   - **[2DA File Format](2DA-File-Format)** ← Complete reference for Two-Dimensional array format (see also [Official Bioware 2DA Documentation](Bioware-Aurora-2DA)). All individual 2DA file documentation has been inlined into this document.
@@ -264,6 +264,7 @@ Localized strings use language identifiers:
   - [xptable.2da](2DA-File-Format#xptable2da)
 - **[TLK File Format](TLK-File-Format)** ← Complete reference for [Talk Table](TLK-File-Format) format
 - [BIF File Format](BIF-File-Format) ← BioWare Infinity format
+- [KEY File Format](KEY-File-Format) ← [KEY](KEY-File-Format) file format
 - **[BWM File Format](BWM-File-Format)** ← Complete reference for Binary [walkmesh](BWM-File-Format) format
 - **[GUI File Format](GFF-GUI)** ← Complete reference for Graphical User Interface format
 - [ERF File Format](ERF-File-Format) ← Encapsulated Resource format
@@ -285,7 +286,6 @@ Localized strings use language identifiers:
   - [UTS (Sound)](GFF-UTS)
   - [UTT (Trigger)](GFF-UTT)
   - [UTW (Waypoint)](GFF-UTW)
-- [KEY File Format](KEY-File-Format) ← [KEY](KEY-File-Format) file format
 - [LIP File Format](LIP-File-Format) ← [LIP](LIP-File-Format) sync format
 - [LTR File Format](LTR-File-Format) ← Letter format
 - [LYT File Format](LYT-File-Format) ← Layout format
@@ -348,11 +348,10 @@ Tools for writing and editing NWScript:
 
 Tools for creating and installing mods:
 
-- **KotorCLI (PyKotor)** - CLI-first toolset for packing, conversion, Holocron kit generation, and [GUI](GFF-File-Format#gui-graphical-user-interface) layout scaling. `python -m kotorcli kit-generate --installation <path> --module <module> --output <dir>` runs headless; launching with no arguments opens the Tkinter kit generator [GUI](GFF-File-Format#gui-graphical-user-interface) for interactive use. `python -m kotorcli gui-convert --input <gui_or_folder> --output <dir> --resolution ALL` runs headless for [GUI](GFF-File-Format#gui-graphical-user-interface) resizing; omitting args opens the converter [GUI](GFF-File-Format#gui-graphical-user-interface). (Implementations: `Tools/KotorCLI/src/kotorcli/kit_generator.py` wraps `Libraries/PyKotor/src/pykotor/tools/kit.py`; `Tools/KotorCLI/src/kotorcli/gui_converter.py` delegates to `pykotor.resource.formats.gff`.)
-- **[TSLPatcher](https://github.com/Fair-Strides/TSLPatcher)** - Original Perl mod installer (reference implementation) ([Mirror: th3w1zard1/TSLPatcher](https://github.com/th3w1zard1/TSLPatcher))
+- **KotorCLI (PyKotor)** - CLI-first toolset for packing, conversion, Holocron kit generation, and [GUI](GFF-File-Format#gui-graphical-user-interface) layout scaling. `uv run kotorcli kit-generate --installation <path> --module <module> --output <dir>` runs headless; launching with no arguments opens the Tkinter kit generator [GUI](GFF-File-Format#gui-graphical-user-interface) for interactive use. `uv run kotorcli gui-convert --input <gui_or_folder> --output <dir> --resolution ALL` runs headless for [GUI](GFF-File-Format#gui-graphical-user-interface) resizing; omitting args opens the converter [GUI](GFF-File-Format#gui-graphical-user-interface). (Implementations: `Tools/KotorCLI/src/kotorcli/kit_generator.py` wraps `Libraries/PyKotor/src/pykotor/tools/kit.py`; `Tools/KotorCLI/src/kotorcli/gui_converter.py` delegates to `pykotor.resource.formats.gff`.)
 - **[HoloPatcher.NET](https://github.com/th3w1zard1/HoloPatcher.NET)** - .NET reimplementation of TSLPatcher
 - **[Kotor-Patch-Manager](https://github.com/LaneDibello/Kotor-Patch-Manager)** - Alternative mod manager ([Mirror: th3w1zard1/Kotor-Patch-Manager](https://github.com/th3w1zard1/Kotor-Patch-Manager))
-- **[KotORModSync](https://github.com/th3w1zard1/KotORModSync)** - Mod synchronization and installation
+- **[KotOR ModSync](https://github.com/th3w1zard1/KotORModSync)** - Mod synchronization and installation
 - **[StarForge](https://github.com/th3w1zard1/StarForge)** - Module editor and modding toolkit
 - **[KotorModTools](https://github.com/Box65535/KotorModTools)** - Collection of modding utilities ([Mirror: th3w1zard1/KotorModTools](https://github.com/th3w1zard1/KotorModTools))
 

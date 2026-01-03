@@ -2894,6 +2894,7 @@ The following 2DA files [ARE](GFF-File-Format#are-area) used for item property p
 **References**:
 
 - [`vendor/KotOR.js/src/combat/CreatureClass.ts:302-304`](https://github.com/th3w1zard1/KotOR.js/blob/master/src/combat/CreatureClass.ts#L302-L304) - AC bonus loading from [2DA](2DA-File-Format)
+- [`Tools/HolocronToolset/src/toolset/data/installation.py:63`](https://github.com/OldRepublicDevs/PyKotor/blob/master/Tools/HolocronToolset/src/toolset/data/installation.py#L63) - HTInstallation.ACBONUS constant
 
 ---
 
