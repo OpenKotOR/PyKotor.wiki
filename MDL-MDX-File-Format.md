@@ -95,6 +95,13 @@ KotOR models [ARE](GFF-File-Format#are-area) defined using two files:
 
 **Implementation:** [`Libraries/PyKotor/src/pykotor/resource/formats/mdl/`](https://github.com/OldRepublicDevs/PyKotor/tree/master/Libraries/PyKotor/src/pykotor/resource/formats/mdl/)
 
+### PyKotor code structure (Python)
+
+- **Canonical runtime model classes**: `mdl_data.py` (`MDL`, `MDLNode`, `MDLMesh`, `MDLAnimation`, controllers, etc.)
+- **Binary I/O**: `io_mdl.py` (reads/writes binary MDL/MDX into the `mdl_data` object model)
+- **ASCII I/O**: `io_mdl_ascii.py` (reads/writes MDLOps-style ASCII MDL into the `mdl_data` object model)
+- **Enums/flags + legacy dataclasses**: `mdl_types.py` (shared enums/flags; also contains legacy struct-like dataclasses for historical reasons)
+
 **Vendor References:**
 
 - [`vendor/reone/src/libs/graphics/format/mdlreader.cpp`](https://github.com/th3w1zard1/reone/blob/master/src/libs/graphics/format/mdlreader.cpp) - Complete C++ MDL/MDX parser with [animation](MDL-MDX-File-Format#animation-header) support
