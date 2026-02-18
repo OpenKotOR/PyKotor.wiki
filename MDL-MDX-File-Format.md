@@ -4,10 +4,10 @@ This document provides a detailed description of the MDL/MDX file format used in
 
 **Related formats:** models are referenced by [GFF files](GFF-File-Format) such as [UTC (Creature)](GFF-File-Format#utc-creature), [UTI (Item)](GFF-File-Format#uti-item), and [UTP (Placeable)](GFF-File-Format#utp-placeable) templates. models may also use [TPC texture files](TPC-File-Format) and [TXI texture info files](TXI-File-Format).
 
-## Table Of Contents
+## Table Of Contents 
 
 - KotOR MDL/MDX File Format Documentation
-  - Table Of Contents
+  - [Table Of Contents](#table-of-contents)
   - [File Structure Overview](#file-structure-overview)
   - [File Headers](#file-headers)
     - [MDL File Header](#mdl-file-header)
