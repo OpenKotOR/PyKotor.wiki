@@ -353,7 +353,7 @@ enum GameEffects {
 
 Organizing enums into a dedicated directory facilitates reference to various game effects (entangle, poison, ability modifications, etc.), which are represented numerically in the compiled code.
 
-**IMAGE HERE**
+<img width="939" height="931" alt="GameEffects Enum" src="https://github.com/user-attachments/assets/29dedc4b-9de0-4980-80ce-88f6a7f06e75" />
 
 *Figure 5: The GameEffects enum in the Data Type Manager, mapping numeric values to readable names.*
 
@@ -375,16 +375,16 @@ One of the most powerful Data Type Manager features is **Find Uses Of**: right-c
 **Example**:
 
 ```
-Data Type Manager → [inventory slot enum] → Right-click → Find Uses Of
+Data Type Manager → EquipmentSlots → Right-click → Find Uses Of
 ```
 
 The results list every callsite. Clicking one navigates directly to that location and highlights how the enum value appears in decompiled output. When `GetItemInSlot` is called with value `16`, applying the enum marks it as `MAINHAND`, eliminating memorization of numeric constants.
 
 This iterative refinement cycle — define a type, run Find Uses Of, validate each usage, confirm correctness — progressively improves decompiler readability.
 
-**IMAGE HERE**
+<img width="1182" height="613" alt="Find Uses Of EquipmentSlots" src="https://github.com/user-attachments/assets/2ca73fcf-8c6e-4450-a6fa-3db3c2dede3b" />
 
-*Figure 6: After running "Find Uses Of" on an inventory slot enum, Ghidra shows every function that passes or receives that type. The highlighted callsite shows the magic number `16` now labeled as `MAINHAND`.*
+*Figure 6: After running "Find Uses Of" on EquipmentSlots, Ghidra shows every function that passes or receives that type. The highlighted callsite shows the magic number `16` now labeled as `MAINHAND`.*
 
 ### Inheritance via Composition
 
