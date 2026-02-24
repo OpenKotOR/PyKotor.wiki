@@ -157,9 +157,9 @@ Ghidra's best attempt at reconstructing readable code from the assembly. Navigat
 
 ### Window Management Tips
 
-- **Coupled cursor**: Keep the Listing and Decompiler linked so clicking any instruction auto-updates the decompiled view
-- **'G' hotkey**: Go to any address or label instantly — this is the primary navigation tool for address-aware analysis
-- **Bottom dock** holds: Function Call Trees, Bookmarks, Console, Symbol Table — each covered in the Other Tools section below
+- Keep the Listing and Decompiler handy, as these will be what you reference most
+- Use the listing for navigation (Note: you can quick navigate to addresses with the 'G' hotkey in here)
+- Organize your other plugins (windows) in the way that is most convenient for you. Lane likes to keep their function call graphs, symbol table, and more docked at the bottom of the screen for easy access. This will vary based on your workflow though. 
 
 ---
 
