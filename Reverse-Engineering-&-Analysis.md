@@ -58,24 +58,6 @@ This guide is designed for:
 
 ### High-Level Architecture
 
-```mermaid
-flowchart TD
-    A[Binary File] --> B[Ghidra Loader]
-    B --> C[Program Database]
-    C --> D[Analysis Engine]
-    D --> E[Decompiler]
-    D --> F[Data Flow]
-    D --> G[Symbol Analysis]
-    E --> H[Decompiled Code]
-    F --> H
-    G --> H
-    C --> I[Code Browser UI]
-    I --> J[Listing View]
-    I --> K[Decompiler View]
-    I --> L[Symbol Tree]
-    I --> M[Data Type Manager]
-```
-
 Ghidra operates as a database-backed analysis framework. When you import a binary:
 
 1. **Loading Phase**: The loader ([source](https://github.com/NationalSecurityAgency/ghidra/tree/master/Ghidra/Features/Base/src/main/java/ghidra/app/util/bin/format)) parses the executable format (PE, ELF, Mach-O) and populates the initial program database
