@@ -132,7 +132,7 @@ Opening any repository from the project browser launches the **Code Browser** â€
 
 <img width="640" height="360" alt="frame_0005" src="https://github.com/user-attachments/assets/dfb32a31-64da-406d-aa63-9d9de4afc82f" />
 
-*Figure 2: The Ghidra Code Browser open on the KotOR GOG Windows repository. Left panel: Symbol Tree (top) and Data Type Manager (bottom). Center: Listing view (the assembly ground truth). Right: Decompiler view. Bottom: function call trees, console, bookmarks.*
+*Figure 1: The Ghidra Code Browser open on the KotOR GOG Windows repository. Left panel: Symbol Tree (top) and Data Type Manager (bottom). Center: Listing view (the assembly ground truth). Right: Decompiler view. Bottom: function call trees, console, bookmarks.*
 
 ### The Four Primary Panels
 
@@ -232,6 +232,8 @@ Selecting this `CSWSCreatureStats` class, and then removing your search term, wi
 
 <img width="640" height="360" alt="frame_0007" src="https://github.com/user-attachments/assets/cae4b95e-f5be-47ff-8526-de8fc85f46d2" />
 
+*Figure 2: Powerpoint slide with the Symbol tree shown*
+
 In heavily analyzed builds, class methods are organized under their class namespace. In stripped builds, you may need to use naming patterns:
 
 ```
@@ -255,8 +257,6 @@ Results (in the 'Labels' category):
 ```
 
 Searching for keywords and then labels category reveals global flags and configuration variables. In KotOR, these subsystem toggles are typically plain globals in the `.data` section, each accessed by many functions and serving as a central hub of cross-references.
-
-<img width="640" height="360" alt="frame_0009" src="https://github.com/user-attachments/assets/066b5896-9e35-4014-9be3-419f85fa8625" />
 
 #### 3. Advanced Filters: Regex
 
@@ -285,8 +285,6 @@ The type categories:
 - **Pointers** â€” technically present but hidden by default, since they're redundant with their target type
 
 ### The Three Archives
-
-<img width="640" height="360" alt="frame_0010" src="https://github.com/user-attachments/assets/5b1ff033-d81f-4df6-9a21-9392e2b983ea" />
 
 The red archive, `swkotor.exe`, is the primary repository for the program's types. The Windows archive contains the included Windows headers, while the built-in types archive holds standard types inherent to Ghidra.
 
