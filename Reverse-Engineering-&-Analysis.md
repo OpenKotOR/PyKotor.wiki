@@ -274,20 +274,19 @@ Activating the regex filter (the `.*` toggle in the filter bar) lets you write p
 
 ## Data Type Manager: Structuring Memory
 
-The Data Type Manager ([source](https://github.com/NationalSecurityAgency/ghidra/tree/master/Ghidra/Framework/SoftwareModeling/src/main/java/ghidra/program/model/data)) shows **all of the types defined in this repo** — every structure, union, enum, typedef, and function signature you've built up during analysis. It is the other half of the left panel, companion to the Symbol Tree.
+The Data Type Manager shows **all of the types defined in this repo** (structures, unions, enums, typedefs, and function types).
 
 The type categories:
 - **Structures** — classes mapped to sequential memory layouts
 - **Unions** — overlapping interpretations of the same memory region
 - **Enums** — named numeric constants (game effects, genders, item categories, etc.)
-- **Typedefs** (function signatures) — return type, calling convention, parameter list
+- **Functions** — return type, calling convention, parameter list
+- **TypeDefs** - Basic Type aliases (TypeA = TypeB)
 - **Pointers** — technically present but hidden by default, since they're redundant with their target type
 
 ### The Three Archives
 
 <img width="640" height="360" alt="frame_0010" src="https://github.com/user-attachments/assets/5b1ff033-d81f-4df6-9a21-9392e2b983ea" />
-
-*Figure 5: The Data Type Manager showing the three type archives. The red `swkotor.exe` archive is the primary one — all game-specific types live here.*
 
 The red archive, `swkotor.exe`, is the primary repository for the program's types. The Windows archive contains the included Windows headers, while the built-in types archive holds standard types inherent to Ghidra.
 
@@ -301,7 +300,7 @@ Within `swkotor.exe`, the types are organized into subdirectories:
 
 ```
 swkotor.exe
-├── CodeTypes/          ← Main structural types (CSWSObject, etc.)
+├── KotOR Types/          ← Main structural types (CSWSObject, etc.)
 ├── Enums/              ← All enums grouped together (GameEffects, Gender, etc.)
 ├── FunctionSignatures/ ← Calling convention + parameter definitions
 └── ...
@@ -311,10 +310,10 @@ Maintaining consistent organization — grouping related types, enums, and funct
 
 ### Example 1: Opening the `CSWSObject` Structure
 
-To examine `CSWSObject` — the base class for all server-side game objects — open it directly from the Data Type Manager:
+To examine `CSWSObject` — the base class for all server-side game objects. Open it directly from the Data Type Manager:
 
 ```
-Data Type Manager → swkotor.exe → CodeTypes → CSWSObject (double-click)
+Data Type Manager → swkotor.exe → KotOR Types → Star Wars → Server → CSWSObject (double-click)
 ```
 
 This opens the **Structure Editor**, which shows:
@@ -326,10 +325,8 @@ Example layout for `CSWSObject`:
 ```
 Offset │ Type              │ Name
 ───────┼───────────────────┼────────────────
-0x00   │ CSWSObject_vtbl*  │ __vftable
-0x04   │ uint32            │ m_nObjectID
-0x08   │ CExoLocString     │ m_sName
-0x??   │ CExoLocString     │ m_sDescription
+0x00   │ CGameObject*      │ game_object
+0x0c   │ CExoLocString     │ last_name
 0x??   │ ...               │ ...
 ```
 
