@@ -34,21 +34,11 @@
 
 ### Purpose and Scope
 
-This guide provides a comprehensive, production-ready framework for performing reverse engineering on the Star Wars: Knights of the Old Republic (KotOR) game binaries using Ghidra, the NSA's open-source software reverse engineering (SRE) framework. While the examples and workflows are KotOR-specific, the principles, techniques, and mental models apply broadly to any x86 Windows executable compiled with Microsoft Visual C++ 2003-era optimizations.
-
-### What Makes This Guide Different
-
-Unlike introductory Ghidra tutorials, this guide:
-
-- **Assumes production constraints**: You're analyzing a 1.5MB+ stripped binary with aggressive compiler optimizations
-- **Focuses on patterns, not just tools**: You'll learn to recognize compiler idioms, vtable dispatch patterns, and template instantiation artifacts
-- **Bridges assembly and decompiled C++**: Every high-level construct is traced back to its x86 representation
-- **Addresses real limitations**: Ghidra's vtable support, template handling, and optimizer artifacts are discussed candidly with workarounds
-- **Provides decision frameworks**: When to trust decompiled output, when to write custom storage definitions, when to accept "good enough" analysis
+This guide provides a comprehensive framework for performing reverse engineering on the Star Wars: Knights of the Old Republic (KotOR) game binaries using Ghidra. While the examples and workflows are KotOR-specific, the principles may apply broadly to any x86 Windows executable compiled with Microsoft Visual C++ 2003-era optimizations.
 
 ### Prerequisites
 
-- **Assembly fundamentals**: x86 instruction set, registers (EAX, ECX, ESP, EBP), stack frames, calling conventions
+- **Assembly fundamentals**: x86 instruction set, registers (EAX, ECX, ESP, EBP), stack frames
 - **C++ knowledge**: Classes, inheritance, virtual functions, templates, STL containers
 - **Reverse engineering basics**: Familiarity with concepts like cross-references (xrefs), control flow graphs, data flow analysis
 - **Ghidra installation**: Version 10.x or later (examples use 11.x/12.x features)
