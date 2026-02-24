@@ -122,9 +122,6 @@ Ghidra operates as a database-backed analysis framework. When you import a binar
 
 ## Project Setup and Repository Management
 
-![Some Ghidra Things – Title Slide](frames/frame_0001.png)
-*Figure 1: The "Some Ghidra Things" tutorial title slide — the starting point for the walkthrough this guide is based on.*
-
 ### What Is a Ghidra Project?
 
 A Ghidra **project** is made up of different **repos** (repositories). Each repo represents a single executable binary. Whenever you double-click one of those repos, it opens the **Code Browser** for that binary — your primary analysis workspace.
@@ -133,7 +130,7 @@ That's the core of it. No special setup ritual required. Import a binary, Ghidra
 
 ### Real-World Organization: The KotOR Ghidra Server
 
-On the Ghidra server (which you may or may not have access to), repos are organized by **version and platform**. For KotOR specifically, this looks something like:
+In the original internal analysis workflow, repos were organized by **version and platform**. For KotOR, that looked like this:
 
 ```
 Ghidra Server
@@ -146,10 +143,30 @@ Ghidra Server
 └── Xbox 360 (BC)
 ```
 
-![Project browser showing GOG Windows repo selected](frames/frame_0003.png)
-*Figure 2: The Ghidra project browser showing repositories organized by version and platform. The Windows GOG build is already open in the Code Browser during the tutorial walkthrough.*
+### Public Ghidra Server Access (OpenKotOR)
 
-The GOG Windows version of KotOR 1 is "our most heavily reverse engineered binary for at the moment — very heavily labeled and analyzed right now." It serves as the primary reference for the platform comparisons and everything demonstrated in this guide.
+For community access, we host a public read-only Ghidra server with a single primary repository for this documentation set.
+
+**Connection details:**
+
+- **IP / host**: `170.9.241.140`
+    > *note: if that ip doesn't work, try `biodecompwarehouse.openkotor.com`*
+- **Port**: `13100`
+- **Username (read-only)**: `OpenKotOR`
+- **Password (read-only)**: `MuchaShakaPaka`
+
+**Repository naming guidance:**
+
+- Current public repository for this guide: `Odyssey`
+- If additional repositories are added later, this document continues to cover `Odyssey` unless explicitly noted otherwise.
+
+The account above is intentionally read-only, so users can browse, analyze, and learn without modifying shared project state.
+
+<img width="640" height="360" alt="frame_0003" src="https://github.com/user-attachments/assets/80998802-90d5-45bf-ac5e-1f6dbd5d8aab" />
+
+*Figure 1: The Ghidra project browser showing repositories organized by version and platform. The Windows GOG build is the reference implementation used throughout this guide.*
+
+The GOG Windows version of KotOR 1 is the most heavily reverse-engineered binary currently available, featuring extensive labeling and analysis. It serves as the primary reference for platform comparisons and everything demonstrated in this guide.
 
 > **Why GOG Windows, not Steam or disc?** The GOG 1.03b build is the most stable and most-studied. It's been the foundation for hundreds of community reverse engineering hours, meaning the symbol database is far more complete than any other platform build. That accumulated labeling work — ~155,000 symbols identified — is what enables the kind of clean decompilation output you'll see throughout this guide.
 
@@ -179,10 +196,11 @@ This guide uses examples drawn from that heavily analyzed GOG repo, so the decom
 
 ## The Code Browser: Your Primary Workspace
 
-Opening any repository from the project browser launches the **Code Browser** — the main analysis interface for Ghidra. The GOG Windows KotOR build is already open in the tutorial, and the walkthrough uses it as the demonstration environment throughout.
+Opening any repository from the project browser launches the **Code Browser** — the main analysis interface for Ghidra. The GOG Windows KotOR build serves as the reference implementation throughout this guide, with examples drawn from its extensively analyzed state.
 
-![The Ghidra Code Browser open on KotOR's GOG Windows build](frames/frame_0005.png)
-*Figure 3: The Ghidra Code Browser open on the KotOR GOG Windows repository. Left panel: Symbol Tree (top) and Data Type Manager (bottom). Center: Listing view (the assembly ground truth). Right: Decompiler view. Bottom: function call trees, console, bookmarks.*
+<img width="640" height="360" alt="frame_0005" src="https://github.com/user-attachments/assets/dfb32a31-64da-406d-aa63-9d9de4afc82f" />
+
+*Figure 2: The Ghidra Code Browser open on the KotOR GOG Windows repository. Left panel: Symbol Tree (top) and Data Type Manager (bottom). Center: Listing view (the assembly ground truth). Right: Decompiler view. Bottom: function call trees, console, bookmarks.*
 
 ### The Four Primary Panels
 
@@ -219,7 +237,7 @@ Changes in the Data Type Manager propagate immediately into both the Listing ann
 ### Window Management Tips
 
 - **Coupled cursor**: Keep the Listing and Decompiler linked so clicking any instruction auto-updates the decompiled view
-- **'G' hotkey**: Go to any address or label instantly — we use this constantly throughout the tutorial
+- **'G' hotkey**: Go to any address or label instantly — this is the primary navigation tool for address-aware analysis
 - **Bottom dock** holds: Function Call Trees, Bookmarks, Console, Symbol Table — each covered in the Other Tools section below
 
 ---
@@ -228,7 +246,7 @@ Changes in the Data Type Manager propagate immediately into both the Listing ann
 
 ### Overview
 
-The Symbol Tree ([implementation](https://github.com/NationalSecurityAgency/ghidra/tree/master/Ghidra/Features/Base/src/main/java/ghidra/app/plugin/core/symboltree)) lets you **search through all of the symbols in the entire game** — every class, namespace, function, label, import, and export in the binary. It is, as the tutorial describes it, "your starting point whenever you're trying to find something in the .exe."
+The Symbol Tree ([implementation](https://github.com/NationalSecurityAgency/ghidra/tree/master/Ghidra/Features/Base/src/main/java/ghidra/app/plugin/core/symboltree)) lets you **search through all of the symbols in the entire game** — every class, namespace, function, label, import, and export in the binary. It serves as your primary entry point whenever you need to locate something within the executable.
 
 The categories the Symbol Tree exposes:
 
@@ -284,6 +302,12 @@ Results:
   └── ... (all methods prefixed with class name or in class namespace)
 ```
 
+When searching for components related to server-side creatures, querying `CSWSCreature` will return the class namespace. Expanding this namespace reveals all the functions implemented by the class, which for server creatures encompasses a vast array of methods.
+
+<img width="640" height="360" alt="frame_0007" src="https://github.com/user-attachments/assets/cae4b95e-f5be-47ff-8526-de8fc85f46d2" />
+
+*Figure 3: Searching for "CSWSCreature" in the Symbol Tree reveals all methods implemented by the server-side creature class.*
+
 In heavily analyzed builds, class methods are organized under their class namespace. In stripped builds, you may need to use naming patterns:
 
 ```
@@ -293,9 +317,9 @@ In heavily analyzed builds, class methods are organized under their class namesp
 
 Ghidra's MSVC demangler ([source](https://github.com/NationalSecurityAgency/ghidra/blob/master/Ghidra/Features/MicrosoftDemangler/src/main/java/ghidra/app/plugin/core/demangler/)) parses these automatically if present.
 
-#### 2. Keyword → Global Variables and Functions (Transcript Example 2)
+#### 2. Keyword → Global Variables and Functions
 
-The tutorial also shows searching `enable`, then scrolling past the class results to the global variable section:
+Another powerful search pattern involves querying for subsystem keywords and scrolling past class method results to find global variable definitions:
 
 ```
 Symbol Tree search: "enable"
@@ -307,18 +331,15 @@ Results (past class methods):
 - DisableAI           ← function
 ```
 
-> *"You can also search other sorts of things up here like various variables, like... 'enable.' And if I scroll all the way up outside the class section — shadows enabled, enable beams, things like that."*
+Searching for subsystem keywords and then scrolling past the class section reveals global flags and configuration variables. In KotOR, these subsystem toggles are typically plain globals in the `.data` section, each accessed by many functions and serving as a central hub of cross-references.
 
-This pattern is useful for finding subsystem toggle flags, which in KotOR are plain globals in the `.data` section. Each of these is accessed by dozens of functions and serves as a central hub of cross-references.
+<img width="640" height="360" alt="frame_0009" src="https://github.com/user-attachments/assets/066b5896-9e35-4014-9be3-419f85fa8625" />
 
-![Symbol Tree showing global enable flags after "enable" search](frames/fram009.png)
-*Figure 5: Searching "enable" in the Symbol Tree turns up global rendering enable flags. The same search across the class section would also surface any method or label with "enable" in the name.*
+*Figure 4: Searching "enable" in the Symbol Tree turns up global rendering enable flags. The same search across the class section would also surface any method or label with "enable" in the name.*
 
 #### 3. Advanced Filters: Regex
 
-The Symbol Tree has filter options beyond plain text match. Let's note briefly:
-
-> *"There are some more advanced filter settings — like you can use regex and things like that. But for my purposes, just the basic search is typically good enough."*
+The Symbol Tree has filter options beyond plain text match. While basic searches are typically sufficient, advanced filter settings, such as regular expressions, are available.
 
 Activating the regex filter (the `.*` toggle in the filter bar) lets you write patterns:
 
@@ -330,7 +351,7 @@ Activating the regex filter (the `.*` toggle in the filter bar) lets you write p
 
 ### What's Covered by a "Heavily Analyzed" Symbol Tree
 
-In the GOG Windows repo being demonstrated, you'll see for example **~155,000 symbols labeled**. When you pull up `CSWSCreature`, you see the result of that work: every method named, every class organized into a corresponding namespace, every global variable labeled. In a raw import, you'd see `FUN_00401234` everywhere.
+In the extensively analyzed GOG Windows KotOR repository used as the reference, you'll find approximately **~155,000 symbols labeled**. When you pull up `CSWSCreature`, you see the result of that work: every method named, every class organized into a corresponding namespace, every global variable labeled. In a raw import, you'd see `FUN_00401234` everywhere.
 
 The Symbol Tree is only as useful as the accumulated analysis behind it — which is exactly why having access to the shared Ghidra server repo (or working from a community-built export) makes such a large practical difference.
 
@@ -349,10 +370,11 @@ The type categories:
 
 ### The Three Archives
 
-![Data Type Manager showing three archives for KotOR](frames/frame_0010.png)
-*Figure 6: The Data Type Manager showing the three type archives. The red `swkotor.exe` archive is the primary one — all game-specific types live here.*
+<img width="640" height="360" alt="frame_0010" src="https://github.com/user-attachments/assets/5b1ff033-d81f-4df6-9a21-9392e2b983ea" />
 
-> *"This red archive swkotor.exe is actually the main one for the program. This Windows one is the Windows headers that get included with this, and built-in types here is just things that Ghidra always has."*
+*Figure 5: The Data Type Manager showing the three type archives. The red `swkotor.exe` archive is the primary one — all game-specific types live here.*
+
+The red archive, `swkotor.exe`, is the primary repository for the program's types. The Windows archive contains the included Windows headers, while the built-in types archive holds standard types inherent to Ghidra.
 
 | Archive | Contents |
 |---------|---------|
@@ -370,11 +392,11 @@ swkotor.exe
 └── ...
 ```
 
-> *"I try to keep this pretty organized. So if we jump in code types, you can kind of see what we're working with."*
+Maintaining consistent organization — grouping related types, enums, and function signatures — significantly improves discoverability and maintenance.
 
 ### Example 1: Opening the `CSWSObject` Structure
 
-The tutorial opens `CSWSObject` — the base class for all server-side game objects — directly from the Data Type Manager:
+To examine `CSWSObject` — the base class for all server-side game objects — open it directly from the Data Type Manager:
 
 ```
 Data Type Manager → swkotor.exe → CodeTypes → CSWSObject (double-click)
@@ -384,24 +406,27 @@ This opens the **Structure Editor**, which shows:
 - The structure's name, description, and total byte size
 - A table: each row is a field with its offset, type, name, and comment
 
+Example layout for `CSWSObject`:
+
 ```
-CSWSObject structure:
-  Offset │ Type              │ Name
-  ───────┼───────────────────┼────────────────
-  0x00   │ CSWSObject_vtbl*  │ __vftable
-  0x04   │ uint32            │ m_nObjectID
-  0x08   │ CExoLocString     │ m_sName
-  0x??   │ CExoLocString     │ m_sDescription
-  0x??   │ ...               │ ...
+Offset │ Type              │ Name
+───────┼───────────────────┼────────────────
+0x00   │ CSWSObject_vtbl*  │ __vftable
+0x04   │ uint32            │ m_nObjectID
+0x08   │ CExoLocString     │ m_sName
+0x??   │ CExoLocString     │ m_sDescription
+0x??   │ ...               │ ...
 ```
 
-> *"So you can see we have a name, description, a size. This is the structure editor. We'll get more into the details of how this works later, but yeah, that's kind of the general idea there."*
+<img width="640" height="360" alt="frame_0011" src="https://github.com/user-attachments/assets/bee15a5f-b9b1-4ec4-97ba-fd47644fbf55" />
+
+*Figure 5b: The Structure Editor for CSWSObject, showing its fields, types, and offsets.*
 
 When a structure is defined, any code that accesses it through a typed pointer immediately reflects the field names in the Decompiler view. Instead of `*(int*)(obj + 0x4)`, you see `obj->m_nObjectID`.
 
 ### Example 2: `GameEffects` Enum
 
-Enums are kept in their own directory within the archive — `swkotor.exe → Enums`. Opening `GameEffects`:
+Enums are kept in their own directory within the archive — `swkotor.exe → Enums`. The `GameEffects` enum defines all spell and effect constants:
 
 ```c
 enum GameEffects {
@@ -415,7 +440,11 @@ enum GameEffects {
 };
 ```
 
-> *"Things like you know game effects, gender, that sort of stuff... all used numerically."*
+Organizing enums into a dedicated directory facilitates reference to various game effects (entangle, poison, ability modifications, etc.), which are represented numerically in the compiled code.
+
+<img width="640" height="360" alt="frame_0013" src="https://github.com/user-attachments/assets/b9a6ab93-e14c-4199-975b-b28b2cdddc61" />
+
+*Figure 5c: The GameEffects enum in the Data Type Manager, mapping numeric values to readable names.*
 
 The value of this is immediately visible in decompiled code: before applying the enum, you see `effectType == 5`. After applying it to the relevant function parameter, you see `effectType == EFFECT_HEAL`. All the magic numbers become readable.
 
@@ -449,32 +478,31 @@ The decompiler can now express both access patterns cleanly:
 if (res->internal.asInts[0] == 0x0) { ... }
 ```
 
-> *"This is one of the places we use a union because sometimes in the code the optimizer treats a res as four integers whereas sometimes it treats it as 16 characters. So having those union really makes the decompile look a lot cleaner and a lot nicer."*
+Unions are particularly useful when the optimizer treats a resource as four integers in some contexts and as sixteen characters in others. Implementing a union significantly improves the clarity and readability of the decompiled code.
 
 This is a recurring pattern in KotOR analysis: the compiler performs type-punning that is perfectly valid at the machine level but confusing without the right type definition. Unions are the solution.
 
 ### "Find Uses Of" — Tracing a Type Through the Codebase
 
-One of the most powerful features shown in the tutorial is **Find Uses Of**: right-click any type in the Data Type Manager and Ghidra searches the entire repository for every function, structure field, or cast that uses it.
+One of the most powerful Data Type Manager features is **Find Uses Of**: right-click any type and Ghidra searches the entire repository for every function, structure field, or cast that references it.
 
-The transcript demonstrates this with an inventory slot enum:
+**Example**:
 
 ```
-Data Type Manager → [some slot enum] → Right-click → Find Uses Of
+Data Type Manager → [inventory slot enum] → Right-click → Find Uses Of
 ```
 
-The results list every callsite. Clicking into one of them navigates directly there and highlights how that enum value is appearing in the decompiled output:
+The results list every callsite. Clicking one navigates directly to that location and highlights how the enum value appears in decompiled output. When `GetItemInSlot` is called with value `16`, applying the enum marks it as `MAINHAND`, eliminating memorization of numeric constants.
 
-> *"You can see like here we're using GetItemInSlot and it's passing in MAINHAND. So it's re-marking up this 16 as being MAINHAND. So that way you don't have to have all these various numbers memorized and things like that."*
+This iterative refinement cycle — define a type, run Find Uses Of, validate each usage, confirm correctness — progressively improves decompiler readability.
 
-This is the cycle of progressive refinement: define a type, run Find Uses Of, navigate to every usage, confirm the markup is correct. The decompiler output gets cleaner with each iteration.
+<img width="640" height="360" alt="frame_0012" src="https://github.com/user-attachments/assets/c6fc3284-00d9-4013-a00c-b20ea10baf40" />
 
-![Data Type Manager with Find Uses Of result for an inventory enum](frames/frame_0012.png)
-*Figure 7: After running "Find Uses Of" on an inventory slot enum, Ghidra shows every function that passes or receives that type. The highlighted callsite shows the magic number `16` now labeled as `MAINHAND`.*
+*Figure 6: After running "Find Uses Of" on an inventory slot enum, Ghidra shows every function that passes or receives that type. The highlighted callsite shows the magic number `16` now labeled as `MAINHAND`.*
 
 ### Inheritance via Composition
 
-Ghidra has no first-class C++ inheritance concept. The standard workaround: model parent class as the **first field** of the derived class structure.
+Ghidra lacks native C++ inheritance support in its data type system. The standard workaround: model the parent class as the **first field** of the derived class structure.
 
 ```c
 struct CSWSObject {
@@ -493,381 +521,144 @@ struct CSWSCreature {
 
 This way, `creature->parent.m_nObjectID` works correctly, and the offset arithmetic is preserved. The vtable pointer lives at offset 0 of the parent, which the creature also inherits at its own offset 0 — matching the actual memory layout.
 
-> **Further Reading — Structure Alignment**: MSVC 2003 aligns `int`/pointer to 4-byte boundaries, `short` to 2-byte, etc. If your structure size doesn't match what you observe in code, check for hidden padding fields or vtable pointers. See the [Technical Reference](#technical-reference-import-and-analysis-setup) appendix.
+> **Note on Alignment**: MSVC 2003 aligns `int`/pointer to 4-byte boundaries, `short` to 2-byte, etc. If computed structure size doesn't match empirically observed size, check for hidden padding fields or vtable pointers.
 
 ---
 
 ## The Listing View: Ground Truth
 
-### Philosophy: Trust the Listing
+The Listing view is the **raw disassembly** — the machine code as Ghidra reads it off disk, with labels, comments, and cross-reference annotations layered on top. It is the source of truth. The decompiler is a guess; the listing is what actually runs.
 
-**Core Principle**: The Listing view displays the actual machine code. Everything else (decompiler output, type annotations, cross-references) is *inference* on top of this ground truth.
+<img width="640" height="360" alt="frame_0042" src="https://github.com/user-attachments/assets/8eb4a433-f596-4032-9d23-477e56e99bd1" />
 
-**When to Prefer Listing Over Decompiler**:
-- Verifying calling conventions (which registers are used for parameters?)
-- Confirming stack cleanup behavior (who adjusts ESP?)
-- Identifying hand-written assembly (non-compiler-generated code)
-- Analyzing optimization artifacts that confuse the decompiler
+*Figure 7: The Listing view showing annotated disassembly with labels, cross-reference counts, and inline comments alongside raw bytes and instructions.*
 
-### Listing View Components
+### Navigating Around
 
-```
-┌─ Listing View ──────────────────────────────────────────────────────────┐
-│ Address  │ Bytes      │ Instruction       │ Annotation                 │
-├──────────┼────────────┼───────────────────┼────────────────────────────┤
-│ 00401000 │ 55         │ PUSH EBP          │ ; Function prologue        │
-│ 00401001 │ 8B EC      │ MOV EBP, ESP      │ ; Set up frame pointer     │
-│ 00401003 │ 51         │ PUSH ECX          │ ; Allocate local space     │
-│ 00401004 │ 8B 45 08   │ MOV EAX, [EBP+8]  │ ; Load first parameter     │
-│ 00401007 │ 50         │ PUSH EAX          │ ; Push argument for call   │
-│ 00401008 │ E8 F3 00...│ CALL 0x00401100   │ → SomeFunction             │
-│ 0040100D │ 83 C4 04   │ ADD ESP, 4        │ ; Clean up stack (cdecl)   │
-│ 00401010 │ 8B E5      │ MOV ESP, EBP      │ ; Restore stack pointer    │
-│ 00401012 │ 5D         │ POP EBP           │ ; Restore frame pointer    │
-│ 00401013 │ C3         │ RET               │ ; Return                   │
-└──────────┴────────────┴───────────────────┴────────────────────────────┘
-```
+The navigation toolbar (top of Listing) has buttons for jumping to the next function, label, or undefined region. The keyboard equivalents:
 
-**Columns**:
-1. **Address**: Absolute memory address (adjusted for relocation)
-2. **Bytes**: Raw instruction bytes (useful for pattern matching)
-3. **Instruction**: Disassembled x86 assembly
-4. **Annotation**: User comments, auto-generated cross-references
+| Key | Action |
+|-----|--------|
+| `F` | Go to next function |
+| `N` | Go to next defined label |
+| `U` | Go to next undefined code region |
+| `G` | Go to address (type any address or label) |
 
-### Navigation in Listing
+**Double-clicking a label** in the Listing navigates directly to the definition of that label. If you're reading code and you see a reference to `g_AppManager`, double-click the label itself and Ghidra jumps to wherever that global lives.
 
-**Keyboard Shortcuts** ([cheat sheet](https://github.com/NationalSecurityAgency/ghidra/blob/master/GhidraDocs/CheatSheet.html)):
-
-| Shortcut | Action |
-|----------|--------|
-| `G` | Go to address (opens dialog) |
-| `F` | Next function |
-| `Shift+F` | Previous function |
-| `N` | Next label |
-| `Shift+N` | Previous label |
-| `U` | Next undefined region |
-| `Ctrl+E` | Edit field at cursor |
-| `;` | Set/edit comment |
-
-**Double-Click Behavior**:
-- **On label**: Navigate to labeled address
-- **On address**: Navigate to that address
-- **On register**: Highlight all uses in current function
-- **On constant**: Convert to different base (hex ↔ decimal ↔ binary)
-
-**Quick Navigation Example from Transcript**:
-
-```asm
-LAB_00405abc:  ; Label for jump target
-  cmp dword ptr [EBP + local_10], 0x0
-  je LAB_00405abc  ; Double-click this → jumps to LAB_00405abc above
-```
+Navigation shortcuts in the Listing accelerate analysis significantly.
 
 ### Cross-References (XREFs)
 
-**Definition**: Cross-references track relationships between code/data locations.
-
-**Types**:
-1. **Code → Code**: Function calls, jumps
-2. **Code → Data**: Data reads/writes
-3. **Data → Code**: Function pointers in vtables
-4. **Data → Data**: Pointers to other data structures
-
-**Viewing XREFs**:
+Every address that is referenced from somewhere else has an XREF count shown inline above it in the Listing:
 
 ```asm
-; At function entry
-004010F0: FUN_004010F0  ; XREFs show all callers
-            ; XREF[3]: 00401234, 004015A0, 00402100
+g_AppManager                    XREF[50]:  00401234, 004015A0, ...
+00a34568  undefined4   ??
 ```
 
-Click the XREF annotation or press `Ctrl+Shift+F` (find references) to see:
-```
-References to FUN_004010F0:
-- 00401234: CALL FUN_004010F0
-- 004015A0: CALL FUN_004010F0
-- 00402100: JMP FUN_004010F0  (tail call optimization)
-```
+The `XREF[50]` means 50 different locations in the code reference this address. Clicking the XREF annotation expands it into a full list. From there, clicking any individual XREF takes you directly to that callsite.
 
-**Practical Use from Transcript**:
+For example, the application manager global (`g_AppManager`) has approximately 50 cross-references, indicating that 50 different functions or code paths read or write that pointer. Navigating to one of these references reveals its usage in the code.
 
-```asm
-; Global variable
-DAT_00a34568:  g_AppManager  ; Application manager singleton
-               ; XREF[50]: Many functions access this
+<img width="640" height="360" alt="frame_0025" src="https://github.com/user-attachments/assets/afed3ac7-59a5-4c8d-b303-2bedcf05fd3f" />
 
-00401230  MOV EAX, [g_AppManager]  ; XREF shows this is one of 50 accesses
-```
+*Figure 7b: The Listing view showing the cross-references (XREFs) for the `g_AppManager` global variable.*
 
-Clicking into an XREF:
-```cpp
-// Example XREF location
-void PauseGame() {
-    AppManager* mgr = g_AppManager;  // ← Highlighted when clicked from XREF
-    mgr->SetPaused(true);
-}
-```
+### Data Typing in the Listing
 
-### Data Typing in Listing
+A common operation when defining new structures or finding unrecognized data is to clear and retype bytes directly in the Listing. The workflow:
 
-**Scenario from Transcript**: Found undefined bytes that look like a string.
+1. Navigate to the target bytes (e.g., a region of undefined bytes)
+2. Select the range
+3. Right-click → **Data** → choose a type (or use keyboard shortcuts: `B` for byte, `W` for word, `D` for dword)
+4. For strings: right-click → **Data** → **String** — Ghidra parses until the null terminator
 
-**Before Typing**:
-```
-00A00000: 4D 79 53 74 72 69 6E 67 00  ; Looks like "MyString"
-00A00009: 41 42 43 44 45 46 00        ; Followed by "ABCDEF"
-```
+Once typed, the bytes display in a human-readable form and the decompiler will recognize them on the next decompile pass.
 
-**Applying String Type**:
-1. Select bytes (click `00A00000`, drag to `00A00008`)
-2. Right-click → Data → String
-3. Ghidra parses null-terminated string
+Once typed as a string, Ghidra marks it up wherever it is used throughout the code.
 
-**After Typing**:
-```
-00A00000: ds "MyString"  ; Recognized as string
-00A00009: ds "ABCDEF"
-```
+<img width="640" height="360" alt="frame_0035" src="https://github.com/user-attachments/assets/2aa5e4b0-cdec-48ee-b8ee-1e8f6c9e165f" />
 
-**Impact on Decompiler**:
-```cpp
-// Before: decompiler shows pointer to byte array
-const char* ptr = (const char*)0x00A00000;
+*Figure 7c: Typing raw bytes as a string in the Listing view. This makes the string readable and updates all references to it in the decompiler.*
 
-// After: decompiler recognizes string literal
-const char* ptr = "MyString";
-```
+The effect propagates: everywhere that accesses that address now shows the named label for the string or data type rather than a raw hex constant.
 
-### Advanced Listing Features
+### The Instruction Info Window
 
-**Instruction Info Window**:
+There's a small window (accessible via Windows → Instruction Info) that shows the **detailed breakdown of whatever instruction is selected** in the Listing. This includes:
 
-From transcript: "If you jump into instruction info, you can see the exact operands..."
+- The exact operands and their types (register, memory dereference, immediate)
+- The P-code translation (Ghidra's internal representation)
+- The addressing mode decoded in plain English
 
-```
-Instruction Info for: MOV EAX, dword ptr [EBP + 0x8]
+The Instruction Info window provides details such as the input and output objects for the selected instruction.
 
-Operands:
-- Destination: EAX (32-bit general purpose register)
-- Source: Memory dereference
-  - Base: EBP
-  - Offset: +0x8
-  - Size: 4 bytes (dword)
+This is most useful when diagnosing why the decompiler produced unexpected output — checking the P-code at a specific instruction often reveals what the decompiler "sees" vs. what you expect.
 
-P-code Translation:
-  EAX = *:4 (EBP + 0x8)
+<img width="640" height="360" alt="frame_0048" src="https://github.com/user-attachments/assets/db25fb44-4cc1-4035-bf68-eda0f8c447c2" />
 
-Context:
-- Function: SomeFunction
-- Stack frame: 0x8 corresponds to first parameter (cdecl/stdcall convention)
-```
+*Figure 8: The Instruction Info window (bottom-right) showing operand detail for a selected instruction in the Listing.*
 
-**Use Cases**:
-- Disambiguating complex addressing modes (`MOV EAX, [ECX+EDX*4+0x10]`)
-- Understanding SIMD instructions (SSE/AVX)
-- Debugging decompiler misinterpretations
 
-### Memory Map Integration
-
-**Viewing Memory Layout**:
-
-Window → Memory Map
-
-```
-┌─ Memory Map ───────────────────────────────────────────────┐
-│ Name        │ Start      │ End        │ Length   │ Perms   │
-├─────────────┼────────────┼────────────┼──────────┼─────────┤
-│ Headers     │ 00400000   │ 00400FFF   │ 0x1000   │ R--     │
-│ .text       │ 00401000   │ 0045FFFF   │ 0x5F000  │ R-X     │
-│ .rdata      │ 00460000   │ 0047FFFF   │ 0x20000  │ R--     │
-│ .data       │ 00480000   │ 0049FFFF   │ 0x20000  │ RW-     │
-│ .rsrc       │ 004A0000   │ 004BFFFF   │ 0x20000  │ R--     │
-└─────────────┴────────────┴────────────┴──────────┴─────────┘
-```
-
-**Typical KotOR PE Sections**:
-- **Headers**: PE header, DOS stub
-- **.text**: Executable code (all game logic)
-- **.rdata**: Read-only data (string literals, vtables, const globals)
-- **.data**: Initialized writable data (global variables, singletons)
-- **.rsrc**: Resources (icons, dialogs, version info)
-- **.reloc**: Relocations (for ASLR, usually stripped in release builds)
-
-**Navigation Trick from Transcript**:
-
-"If I jump to the data section..." (uses Memory Map to identify address ranges, then `G` to go to that address in Listing)
 
 ---
 
 ## Decompiler View: High-Level Reconstruction
 
-### How Decompilation Works
+The Decompiler view ([source](https://github.com/NationalSecurityAgency/ghidra/tree/master/Ghidra/Features/Decompiler)) sits on the right half of the Code Browser. It shows the selected function as reconstructed pseudo-C: the computer's best attempt to reverse the compilation process.
 
-```mermaid
-flowchart TD
-    A[x86 Assembly] --> B[Translate to P-code]
-    B --> C[SSA Transformation]
-    C --> D[Data Flow Analysis]
-    C --> E[Control Flow Analysis]
-    D --> F[Type Propagation]
-    E --> G[Structure Recovery]
-    F --> H[High P-code]
-    G --> H
-    H --> I[C-like Output]
-```
+<img width="640" height="360" alt="frame_0060" src="https://github.com/user-attachments/assets/d12195ba-cc2f-4d4c-a3d5-d6bc8a326ba0" />
 
-Detailed steps ([decompiler overview](https://github.com/NationalSecurityAgency/ghidra/blob/master/Ghidra/Features/Decompiler/src/main/doc/decompileplugin.xml)):
+*Figure 9: The Decompiler view showing a typed, annotated function. Parameter names, types, and local variable names have been applied to improve readability.*
 
-1. **P-code Translation**: Each x86 instruction → multiple P-code operations
-   ```asm
-   ; x86
-   ADD EAX, [EBP+8]
+### How It Tracks the Current Function
 
-   ; P-code
-   tmp1 = *:4 (EBP + 0x8)
-   EAX = EAX + tmp1
-   ```
+The decompiler always shows **the last function whose code was selected in the Listing**. Moving the cursor around in the Listing updates it — but only when you move into a code region. If you navigate into the `.data` section (a global variable address, for example), the decompiler does **not** reset to blank. It keeps showing whatever function was last active.
 
-2. **SSA Form**: Variables renamed to single-assignment form
-   ```c
-   // Before SSA
-   x = 5;
-   x = x + 10;
+The decompiler only updates when a code section is selected; jumping to the data section will not refresh its view.
 
-   // After SSA
-   x_1 = 5;
-   x_2 = x_1 + 10;
-   ```
+### Core Hotkeys
 
-3. **Data Flow**: Track where values come from and go to
-   - Constant propagation: Replace variables with known values
-   - Dead code elimination: Remove unused assignments
+| Hotkey | Action |
+|--------|--------|
+| `L` | Rename the variable or label under the cursor |
+| `;` | Edit the function signature (return type, calling convention, parameters) |
+| Double-click | Navigate to the definition of a function, variable, or type |
 
-4. **Type Recovery**: Infer types from operations
-   ```c
-   // If x is added to a pointer, x is likely an integer/offset
-   ptr + x  → x is probably int or size_t
-   ```
+**Renaming** is the most important operation. As you identify what `param_1` is, press `L` on it and give it a real name. This name persists across the entire program: every call to that function will show the named parameter.
 
-5. **Control Flow**: Recover if/while/for from jumps and conditionals
+**Editing the function signature** (`;` or right-click → Edit Function Signature) is how you set the return type, calling convention, and parameters. The dialog shows the parameters as a table with their types, names, and storage locations.
 
-6. **Decompiled Output**: Render as pseudo-C with recovered types
+Function edits center on two primary actions: renaming symbols (`L`) and refining definitions (`;` for signature).
 
-### Decompiler Navigation
+<img width="640" height="360" alt="frame_0095" src="https://github.com/user-attachments/assets/16df4adf-bfc6-453f-9cc9-c01bacdd78c0" />
 
-**Key Interactions**:
-- **Double-click symbol**: Navigate to definition (function, variable, type)
-- **Double-click function call**: Navigate to called function
-- **Right-click variable**: Rename, retype, or view usages
-- **Ctrl+Shift+G**: Generate function signature dialog
+*Figure 9b: The Edit Function Signature dialog, where you define the return type, calling convention, and parameters for a function.*
 
-**Example Workflow from Transcript**:
+**Important**: the function's **namespace** (i.e., which class it belongs to) is set by using *Rename Function* — not via Edit Function Signature. To label a function as `CSWSCreature::Update`, you rename it with `CSWSCreature` as the namespace field, not via the signature dialog.
 
-```cpp
-void CSWSMinigame::Update(float deltaTime) {
-    this->scene = ...;  // Double-click 'scene' → shows type CSWSScene*
+### The Refresh Button
 
-    this->playerFollower = GetPlayerFollower();  // Double-click GetPlayerFollower() → jumps to that function
+There is a refresh button in the Decompiler toolbar, but Ghidra's decompiler typically updates automatically on type or signature changes. The button is rarely needed in standard workflows.
 
-    // Calling virtual function via vtable
-    this->playerFollower->__vftable->Update(this->playerFollower, deltaTime);
-    // Double-click Update → doesn't work (vtable call), must resolve manually
-}
-```
+### Unreachable Code
 
-### Decompiler Options
+A useful option under **Edit → Tool Options → Decompiler → Analysis**:
 
-Window → Decompiler → Options
+**Display Unreachable Code** — toggling this on makes the decompiler show code that it has determined can never be reached (e.g., code after a `return` statement that has no fallthrough path).
 
-Key settings:
-- **Display Unreachable Code**: Shows code after unreachable returns (off by default)
-- **Eliminate Unreachable Code**: Hides provably dead code
-- **Simplify Extended Integer Operations**: Cleans up 64-bit arithmetic on 32-bit platform
-- **Display Namespaces**: Show `ClassName::MethodName` vs just `MethodName`
+This option can expose unreachable blocks, which is useful when auditing compiler edge cases and dead-path behavior.
 
-**From Transcript**: "This refresh button kind of does nothing... This allows unreachable code to appear..."
+### The Fundamental Constraint
 
-**Unreachable Code Example**:
+The decompiler does not produce ground truth. It translates machine behavior into *plausible* C-like code. What it cannot do is recover lost information: variable names, comments, original types, original control flow intent — all of that is gone once the code is compiled.
 
-```cpp
-void ProcessInput() {
-    if (condition) {
-        return;
-    } else {
-        return;
-    }
-    // Unreachable code below (both branches return)
-    DoSomething();  // Only visible if "Display Unreachable Code" enabled
-}
-```
+Decompiler output is heuristic by design, so quality varies by function complexity, optimization level, and available type information.
 
-### Renaming and Retyping
-
-**Renaming Variables** (Hotkey: `L`):
-
-```cpp
-// Before renaming
-void FUN_00401234(int param_1, CSWSObject* param_2) {
-    int local_8 = param_1 + 10;
-    // ...
-}
-
-// After renaming (press L on param_2, rename to 'target')
-void FUN_00401234(int param_1, CSWSObject* target) {
-    int local_8 = param_1 + 10;
-    // ...
-}
-```
-
-**Editing Function Signature** (Hotkey: `;` or right-click → Edit Function Signature):
-
-Dialog:
-```
-Function Signature:
-void FUN_00401234(int damage, CSWSObject* target)
-
-Calling Convention: __thiscall
-
-Return Type: void
-
-Parameters:
-- this: CSWSCreature* (storage: ECX)
-- damage: int (storage: Stack[0x4])
-- target: CSWSObject* (storage: Stack[0x8])
-```
-
-**Setting Namespace/Class**:
-
-Must use "Rename Function" (not "Edit Signature"):
-
-```
-Name: ApplyDamage
-Namespace: CSWSCreature
-Result: CSWSCreature::ApplyDamage
-```
-
-### Decompiler Limitations
-
-**From Transcript**: "The accuracy can really vary... it's a heuristic, not an algorithm."
-
-**Common Misinterpretations**:
-1. **Loop Recovery**: Compiler optimizations produce non-standard loop patterns. Decompiler may show `goto` instead of `while`.
-
-2. **Switch Statement Lowering**: Jump tables may not be recognized, showing cascading `if`s instead of `switch`.
-
-3. **Inlined Functions**: Decompiler doesn't separate inlined code, causing bloated function bodies.
-
-4. **Tail Call Optimization**: `JMP` to another function is semantically a call, but decompiler shows it as a jump to label.
-
-**Philosophy from Transcript**:
-
-> "It shouldn't really be 100% trusted... it's used for getting an intuition of what the program is doing, but it should not be 100% trusted."
-
-Always validate critical conclusions against the Listing view.
+The Listing view shows what the machine does. The Decompiler view shows Ghidra's interpretation of what a C programmer wrote to produce those instructions. The interpretation is often good. It is not always correct.
 
 ---
-
-_(Continued in next section due to length...)_
 
 ## Function Analysis Deep Dive
 
@@ -939,7 +730,7 @@ Right-click address in Listing → Create Function
 Or: Hotkey 'F' at function entry point
 ```
 
-### Analyzing Function Prologues and Epiloguesasics
+### Analyzing Function Prologues and Epilogues
 
 **Standard MSVC 2003 Prologue** (KotOR compilation):
 
@@ -980,9 +771,102 @@ SUB ESP, 0x10     ; Allocate locals directly
 **The Stack Frame Layout** (stdcall/cdecl grown downward):
 
 ```
-Higher addresses
-│
-├─ [EBP + 0x10] ← Parameter 3
+## Other Code Browser Tools
+
+Beyond the four main panels (Symbol Tree, Data Type Manager, Listing, Decompiler), the Code Browser hosts a collection of auxiliary windows, each with specific analysis purposes.
+
+<img width="640" height="360" alt="frame_0076" src="https://github.com/user-attachments/assets/7b15ae0e-d34e-4a75-8120-87d95b939082" />
+
+*Figure 11: The Code Browser with the Function Call Trees window open. Incoming references (callers) appear in the upper half; outgoing (callees) in the lower.*
+
+### Function Call Trees
+
+**Window → Function Call Trees**
+
+Shows two views for the current function:
+- **Incoming calls** (top): every function that calls the selected one — its callers
+- **Outgoing calls** (bottom): every function the selected one calls — its callees
+
+Both are expandable trees, so you can click through the caller chain. This is much faster than manually chasing XREFs.
+
+Function Call Trees presents both incoming and outgoing edges for the selected symbol, providing a fast view of call relationships without manual XREF traversal.
+
+### Memory Map
+
+**Window → Memory Map**
+
+Shows the PE section layout — every named memory region, its start address, size, and permissions. For KotOR:
+
+```
+Name            Start       Permissions
+──────────────  ──────────  ───────────
+Headers         00400000    R
+.text           00401000    R-X    ← all executable code
+.rdata          ~00460000   R      ← read-only data (vtables, strings, constants)
+.data           ~00480000   RW     ← global mutable variables
+(uninitialized) ~004A0000   RW     ← zero-initialized BSS segment
+.rsrc           ~004E0000   R      ← resources (icons, dialogs)
+```
+
+The memory map follows a standard PE layout, including executable code (`.text`), read-only constants (`.rdata`), mutable globals (`.data`), uninitialized storage (BSS-equivalent), and resources (`.rsrc`).
+
+Use the Memory Map to find address ranges, then `G` (Go To Address) in the Listing to navigate there.
+
+### Bookmarks
+
+**Window → Bookmarks**
+
+Lets you place named markers at any address for later recall. Useful early in analysis for tagging "investigate later" points.
+
+Bookmarks provide lightweight address tagging for deferred analysis, triage, and investigator handoff.
+
+### Symbol Table
+
+**Window → Symbol Table**
+
+A flat table of every labeled symbol — functions, data labels, entry points, external references. The KotOR repo has roughly **155,000** labeled symbols.
+
+The power is **filtering**. Example:
+
+Applying an undefined-parameter filter yields a focused remediation queue; in this repository snapshot, that queue contains 38 functions.
+
+38 functions with undefined parameters is a manageable work queue. Work through them, fix their signatures, rerun the filter, confirm it's clean.
+
+<img width="640" height="360" alt="frame_0082" src="https://github.com/user-attachments/assets/cfb2bbb9-6f86-4ebb-9aec-51ae8476819c" />
+
+*Figure 12: The Symbol Table filtered to 38 functions — targeted work queue for fixing function signatures.*
+
+### Functions View
+
+**Window → Functions**
+
+Shows all functions with their calling convention, inline flag, signature, and byte size. You can filter and sort by any column. Useful queries:
+- All `thiscall` functions (most of the game engine)
+- Functions with no name (`FUN_xxxxxxxx`)
+- Functions under a certain size (likely inlined stubs)
+- Functions marked `inline`
+
+### Jython Console (Deprecated)
+
+**Window → Jython**
+
+An interactive Python shell with Ghidra API access.
+
+In current practice, Jython is treated as legacy tooling, with most scripting work now performed through PyGhidra.
+
+PyGhidra (CPython, modern Python packages, native Ghidra API) replaced Jython.
+
+### Script Manager
+
+**Window → Script Manager**
+
+Lists all Ghidra scripts (Java and Python) available to run. We show a script that fixes constructor return types — Ghidra sometimes assigns `void` to constructors, but they conventionally return the `this` pointer. The script iterates constructors and patches their return type.
+
+A common automation pattern is a script that normalizes constructor typing and applies corrected return metadata where constructor signatures were inferred incorrectly.
+
+---
+
+## [EBP + 0x10] ← Parameter 3
 ├─ [EBP + 0x0C] ← Parameter 2
 ├─ [EBP + 0x08] ← Parameter 1
 ├─ [EBP + 0x04] ← Return address (pushed by CALL)
@@ -995,7 +879,7 @@ Higher addresses
 Lower addresses
 ```
 
-**Example from Transcript**:
+**Example**:
 
 ```cpp
 void Update(float deltaTime);  // Decompiled signature
@@ -1018,6 +902,8 @@ Update:
 For __thiscall:
 - `ECX` holds `this` pointer
 - Stack parameters start at `[EBP + 0x8]` (same as other conventions)
+
+This section intentionally focuses on stack-frame mechanics first; additional browser windows (call trees, symbol table, script manager, and related tooling) are covered in [Additional Tools and Resources](#additional-tools-and-resources).
 
 ---
 
@@ -1054,6 +940,12 @@ int positive(double* value);  // Returns 1 if *value > 0, else 0
 // Decompiled code
 int result = positive(&myValue);
 ```
+
+The `positive` example illustrates `__cdecl`: arguments are stack-passed and the caller is responsible for stack cleanup after return.
+
+<img width="640" height="360" alt="frame_0105" src="https://github.com/user-attachments/assets/12bf0e8e-9863-404c-a941-fa1ca48e7b2f" />
+
+*Figure 13: The `positive` function, an example of the `__cdecl` calling convention where the caller cleans up the stack.*
 
 **Assembly**:
 
@@ -1124,9 +1016,9 @@ CreateFileA:
 
 **Key Observation**: `RET 0x18` pops 24 bytes off the stack, corresponding to 6 parameters.
 
-**Transcript Example**:
+**Example**:
 
-> "If we pulled up a standard call... you'll see it's pretty similar... however, if we jump to the return instruction here, it's actually specifying an amount of stack to clean up. It states that we need to clean eight bytes off the stack, which makes sense because there are two pointer parameters..."
+In `__stdcall`, the return instruction frequently encodes stack cleanup directly (for example `RET 0x8` for two pointer-sized parameters), making callee cleanup explicit.
 
 **Why stdcall?**
 
@@ -1151,9 +1043,7 @@ MOV EDX, 10       ; Second parameter in EDX
 CALL Add          ; Result returned in EAX
 ```
 
-**From Transcript**:
-
-> "There are very few examples of fastcall at all in KotOR... it's register-based parameterization... parameters are living in registers, so they're already pulled and ready to go on the processor."
+In heavily optimized code, `__fastcall` usage is limited but where present it relies on register-passed arguments to reduce memory traffic.
 
 **Why Rare?**
 
@@ -1169,7 +1059,7 @@ Modern compilers prefer inlining for small functions rather than using fastcall.
 - **Return value**: EAX / ST(0)
 - **Use cases**: C++ non-static member functions
 
-**Example from Transcript**:
+**Example**:
 
 ```cpp
 void CSWSMinigame::Update(float deltaTime);
@@ -1199,9 +1089,7 @@ Update:
     RET 0x4                    ; Clean up 4 bytes (deltaTime)
 ```
 
-**From Transcript**:
-
-> "This call is by far the most common calling convention in KotOR... this call will always take in the their pointer in ECX."
+In the KotOR codebase, `__thiscall` is the dominant calling convention for C++ methods, with the instance pointer (`this`) consistently passed in the `ECX` register.
 
 **Special Case: Zero Stack Parameters**:
 
@@ -1218,7 +1106,7 @@ GetHitPoints:
     RET                    ; Caller cleanup (no operand)
 ```
 
-**Why the dual cleanup behavior?**
+### Why the Dual Cleanup Behavior?
 
 Allows for variadic member functions (rare but legal in C++). If a member function could have variable parameters, caller must clean up.
 
@@ -1234,13 +1122,11 @@ Allows for variadic member functions (rare but legal in C++). If a member functi
 - x87 FPU: ST(0) register
 - SSE (modern): XMM0 register
 
-**Transcript Insight**:
+**Insight**:
 
-> "The value returned by any of these functions, regardless of calling convention, will always live in EAX... that is the A register which is 32 bits in size."
+For integer and pointer paths in this codebase, return values are conventionally observed in `EAX`.
 
-**Caveat**: Even `void` functions leave EAX with *some* value (whatever was there last). From transcript:
-
-> "Even if the return type is void, technically every single function always returns something. It's just if the function return type is void, then that return just wasn't really planned for."
+**Caveat**: Even `void` functions leave EAX with *some* value (whatever was there last). This residual register state can surface in decompiler artifacts when downstream logic consumes the EAX value despite the function returning void.
 
 **Example**:
 
@@ -1253,7 +1139,7 @@ void DoSomething() {
 
 // Caller
 DoSomething();
-// If caller typedroids the return as int, it could (incorrectly) use EAX value
+// If a caller mistypes the return as int, it could (incorrectly) use EAX value
 ```
 
 This is why `extraout_EAX` artifacts appear when decompiler sees EAX being used after a `void` function call.
@@ -1268,7 +1154,7 @@ This is why `extraout_EAX` artifacts appear when decompiler sees EAX being used 
 
 **Problem**: x87 FPU uses ST(0) for returns, but standard conventions assume EAX.
 
-**Example from Transcript**:
+**Example**:
 
 ```cpp
 // Function returning float80 (10-byte extended precision)
@@ -1301,9 +1187,11 @@ Return Type: float80
 Storage: forced → ST(0)
 ```
 
-**From Transcript**:
+This case requires custom storage because a 10-byte floating-point return cannot be represented in `EAX`; the correct return location is `ST(0)` on the x87 stack.
 
-> "This violates a standard calling convention because a float 10 is 10 bytes and EAX can only fit four. So we have to use a custom storage here to set the return register to be ST which is the floating point stack position zero..."
+<img width="640" height="360" alt="frame_0125" src="https://github.com/user-attachments/assets/5f864e43-3bd0-4f99-86db-1c06fd251785" />
+
+*Figure 14: Configuring custom storage for `ReadFloat` to return a 10-byte float in the `ST(0)` register.*
 
 ### Scenario 2: Multi-Register Returns
 
@@ -1353,15 +1241,13 @@ __ftol_result res = __ftol();
 if (res.float_result > 100.0) { ... }  // Much clearer
 ```
 
-**From Transcript**:
-
-> "We override the custom storage of this to have the floating point part go here [ST(0)] and then the ordinary long part go here [EDX:EAX]. That way we don't have a bunch of extra out ST0 variables sitting around..."
+Defining dual-output custom storage (`ST(0)` plus `EDX:EAX`) eliminates synthetic `extraout_ST0` artifacts and accurately models mixed floating-point/integer return behavior.
 
 ### Scenario 3: Non-Volatile Register Reuse
 
 **Problem**: Compiler optimizes away register restoration, violating convention.
 
-**Example from Transcript** (`CRing` function):
+**Example** (optimizer skips register `CRing` function restoration):
 
 ```asm
 CRing:
@@ -1394,9 +1280,7 @@ Decompiler sees ECX being used post-call → generates `extraout_ECX`.
 Option 1: Accept artifact (if decompile is still readable)
 Option 2: Custom storage specifying ECX as preserved (nonstandard convention)
 
-**From Transcript**:
-
-> "The compiler was smart enough to know that ECX never got overwritten in any of these five instructions. So it has optimized away the cleanup for the ECX register... that is a violation of the calling convention, so Ghidra does not like that."
+When compiler optimization preserves `ECX` across a call site contrary to expected volatility, Ghidra flags this convention drift and emits unstable variable reconstruction.
 
 ### Applying Custom Storage
 
@@ -1415,10 +1299,6 @@ Option 2: Custom storage specifying ECX as preserved (nonstandard convention)
 | ESI, EDI | 32-bit | General purpose |
 | ST(0)-ST(7) | 80-bit | FPU stack |
 | XMM0-XMM7 | 128-bit | SSE registers (rare in KotOR) |
-
----
-
-_(Continued in next message due to length limits...)_
 
 ## Structures and Memory Layout
 
@@ -1473,10 +1353,10 @@ iVar1 = obj->m_nObjectID;  // Readable field access
 
 ### Creating and Editing Structures exercise
 
-**From Transcript** (opening `CSWSObject`):
+To open `CSWSObject`:
 
 1. Data Type Manager → swkotor.exe → CodeTypes → CSWSObject
-2. Double-click → opens Structure Editor
+2. Double-click to open the Structure Editor
 
 **Structure Editor Interface**:
 
@@ -1508,9 +1388,7 @@ iVar1 = obj->m_nObjectID;  // Readable field access
 - **Reorder**: Select field → "Move Up" or "Move Down" (use cautiously—offsets are fixed!)
 - **Delete**: Select field → "Delete" button
 
-**Real-World Example from Transcript**:
-
-> "Let's just open one of these... if I pulled up CSWSObject for example, so this is the server object structure."
+`CSWSObject` is the base class for all server-side object modeling and serves as a useful reference point for structure-oriented analysis.
 
 **Unknown Fields**:
 
@@ -1531,7 +1409,7 @@ Options:
 
 ```cpp
 struct CExoLocString {
-    uint32_t m_nString ID;  // String table reference
+    uint32_t m_nStringID;  // String table reference
     CExoString m_sString;   // Embedded string object
 };
 
@@ -1713,6 +1591,12 @@ CGameObject_vtbl:
 │ ...    │ ...                                     │ ...            │
 ```
 
+This vtable has been partially resolved with explicit method labels (for example `AsObject`, `AsDoor`, `AsArea`, `AsModule`, and `AsCreature`) to improve dispatch readability.
+
+<img width="640" height="360" alt="frame_0155" src="https://github.com/user-attachments/assets/d8490cda-a011-4875-8361-d70925c455cc" />
+
+*Figure 15: The `CGameObject_vtbl` structure, showing the array of function pointers that make up the virtual table.*
+
 **Function Signature Types**:
 
 Each vtable entry is a **function pointer**. To create:
@@ -1721,9 +1605,7 @@ Each vtable entry is a **function pointer**. To create:
 2. Define signature: return type, calling convention, parameters
 3. Use this function type in vtable structure
 
-**Practical Workflow from Transcript**:
-
-> "So you can see I've actually denoted what a lot of these methods are. So yeah, there's your AsObject, AsDoor, AsArea, AsModule. There's your AsCreature."
+Many entries in vtable structures, such as those seen in `CGameObject_vtbl`, have been explicitly named (for example `AsObject`, `AsDoor`, `AsArea`, `AsModule`, `AsCreature`) to improve dispatch interpretation. This pattern applies broadly:
 
 **AsCreature Example**:
 
@@ -1776,9 +1658,7 @@ CSWSCreature_vtbl:
 
 vtable structure is owned by parent class (`CGameObject_vtbl`). If you extend it to add child entries, it breaks for other child classes.
 
-**Workaround from Transcript**:
-
-> "Since the vtable is owned by the... most senior parent class, there's not really a great way in Ghidra to reflect this, which means that we necessarily are stuck with a lot of functions like virtual functions that are just labeled field_<index>_<offset>..."
+When inheritance extends vtables beyond the parent-owned definition, Ghidra necessarily leaves child-specific virtual slots under generic names such as `field_<index>_<offset>`.
 
 **Options**:
 
@@ -1789,9 +1669,7 @@ vtable structure is owned by parent class (`CGameObject_vtbl`). If you extend it
 
 ### Resolving Virtual Calls Manually
 
-**Workflow from Transcript**:
-
-> "So typically what the thing to look out for is this little code keyword... the player follower object has a vtable and whatever function is at plus 24 on that vtable is being called..."
+When you encounter a generic `code` call through a vtable offset (for example `+0x24`), resolve it by identifying the object type and examining the corresponding vtable structure to determine the actual function being called.
 
 **Step-by-Step**:
 
@@ -1872,11 +1750,7 @@ This handles both destructor logic and deallocation (`operator delete`).
 
 **Issue**: C++ templates generate a unique type for each instantiation. `CExoArrayList<int>` and `CExoArrayList<CSWSObject*>` are totally different types to Ghidra.
 
-**Result**: Massive structure duplication.
-
-**From Transcript**:
-
-> "Template classes are yet another thing that Ghidra is very bad at supporting. Every type variant of any sort of class name T will result in a separate structure in Ghidra..."
+**Result**: Template instantiations are represented as separate concrete types in Ghidra, which increases duplication for container-heavy binaries. Massive structure duplication in heavily templated codebases.
 
 **Symbol Tree View**:
 
@@ -1894,9 +1768,9 @@ Data Type Manager → swkotor.exe → CodeTypes
 
 **1. CExoArrayList<T>**
 
-**Purpose**: Dynamic array (like `std::vector` design).
+**Purpose**: Dynamic array (similar to `std::vector`).
 
-**Structure** (from transcript):
+**Structure**:
 
 ```cpp
 template<typename T>
@@ -1907,10 +1781,12 @@ struct CExoArrayList {
 };  // Total size: 0x0C (12 bytes)
 ```
 
-**Usage Pattern**:
+`CExoArrayList<T>` instances maintain a consistent 12-byte layout: data pointer at `+0x00`, size at `+0x04`, and capacity at `+0x08`. The data pointer is typed to the concrete `T` instantiation.
+
+**Decompiled Access** (with proper typing):
 
 ```cpp
-CExoArrayList<CSWSObject*> objects;
+CExoArrayList<CSWSObject*> objects = ...;
 for (int i = 0; i < objects.m_nSize; i++) {
     CSWSObject* obj = objects.m_pData[i];
     // ...
@@ -1921,15 +1797,17 @@ for (int i = 0; i < objects.m_nSize; i++) {
 
 ```cpp
 // Without typing
-obj = **(CSWSObject***)(arrayList + 0x0) + i * 4);
+obj = ((CSWSObject**) *(int*)arrayList)[i];
 
 // With typing
 obj = objects.m_pData[i];
 ```
 
-**Key Insight from Transcript**:
+`CExoArrayList<T>` instances follow a consistent 12-byte layout: data pointer at `+0x00`, size at `+0x04`, and capacity at `+0x08`, with the data pointer typed to the concrete `T` instantiation.
 
-> "The way an array list works is they're all structured exactly the same. They're always 12 bytes and they always go data, size, capacity. And the data is just whatever the T template type is and it's a pointer to that..."
+<img width="640" height="360" alt="frame_0175" src="https://github.com/user-attachments/assets/72917ad7-e678-4b04-a7d1-fa5952f28315" />
+
+*Figure 16: The numerous instantiations of the `CExoArrayList` template class in the Data Type Manager.*
 
 **Double Pointer Case**:
 
@@ -1962,9 +1840,7 @@ struct CExoLinkedListNode {
 };
 ```
 
-**Problem from Transcript**:
-
-> "Linked lists... suck. They are always four and they always contain just a linked list internal. There's no indication of the associated type... there's no great way to really automatically label the type associated whenever you're getting a value from a linked list..."
+**Limitation**: `CExoLinkedList` recovery is limited because the outer wrapper conveys minimal type context; value extraction often requires manual casting.
 
 **Decompiled Access** (messy):
 
@@ -1981,7 +1857,7 @@ while (node != NULL) {
 
 **Purpose**: Resource helper (manages game resources like models, textures, etc.).
 
-**Structure** (from transcript analysis):
+**Structure**:
 
 ```cpp
 template<typename T, int TypeID>
@@ -1993,7 +1869,7 @@ struct CResHelper {
 };  // Total size varies
 ```
 
-**Type IDs** (from KotOR resource system):
+In `CResHelper<T, N>`, the second template argument (`N`) corresponds to a resource type ID. Common values:
 
 | TypeID | Resource Type |
 |--------|---------------|
@@ -2002,10 +1878,6 @@ struct CResHelper {
 | 3001 | BIK (video) |
 | 3002 | TPC (texture) |
 | 3003 | MDL (model) |
-
-**From Transcript**:
-
-> "The second part [N], this is the integer type ID actually... it's technically a short, but it's the type ID associated with this particular resource. So if you know your resource types, you know the layout is 3000 or that IFO is 2014..."
 
 **Usage**:
 
@@ -2041,9 +1913,7 @@ typedef void (__cdecl *StringFunc)(const char* command);
 typedef void (__cdecl *IntFunc)(int value);
 ```
 
-**From Transcript**:
-
-> "[funcholder] is where console commands get held. It's basically just a vtable and then some function. And the type parameter determines... whether it's the string parameters, or the integer parameters, or the no parameter functions..."
+`funcholder<T>` models console command callbacks as a compact vtable-plus-function carrier, where `T` determines the callback signature.
 
 ### 5. SafePointer<T>
 
@@ -2059,11 +1929,7 @@ struct SafePointer {
 };  // Size: 0x08
 ```
 
-**From Transcript**:
-
-> "There's safe pointers. Don't need to worry too much about those."
-
-(Less common in analyzed code, mostly internal engine use.)
+`SafePointer` appears in narrower scenarios and is generally lower-priority for analysis. It's less common in heavily analyzed code, present mainly in internal engine patterns.
 
 ### Managing Template Duplication
 
@@ -2100,9 +1966,9 @@ Write Ghidra script to auto-generate all needed instantiations from a template d
 
 ### Philosophy: Why Artifacts Appear
 
-**Core Insight from Transcript**:
+**Core Insight**:
 
-> "You can't really trust the decompiled view. Ghidra analysis is good, though at the end of the day it's a heuristic, not an algorithm. The accuracy can really vary."
+Decompiler output should be treated as an interpretive layer; validation against the listing remains mandatory for correctness-sensitive conclusions.
 
 Artifacts arise from:
 1. **Incomplete type information**: Ghidra guesses based on usage
@@ -2117,13 +1983,19 @@ Artifacts arise from:
 
 **Case 1: Missing Return Type**
 
-**Example from Transcript**:
+**Example**:
 
 ```cpp
 ushort value = ReadWord(stream);  // ReadWord returns ushort
 int extraout_EAX = ...;  // Appears mysteriously
 if (extraout_EAX > 1000) { ... }  // Logic depends on extraout_EAX
 ```
+
+This `extraout` artifact is produced by a width mismatch: `ReadWord` returns 16 bits, while downstream logic consumes 32 bits, forcing the decompiler to synthesize a concatenation-style reconstruction from `EAX` state.
+
+<img width="640" height="360" alt="frame_0185" src="https://github.com/user-attachments/assets/b8317f22-50ce-4b4b-921d-ef63ed270372" />
+
+*Figure 17: An `extraout_EAX` variable appearing in the decompiler due to a size mismatch between the return type and the caller's usage.*
 
 **Assembly**:
 
@@ -2157,7 +2029,7 @@ float extraout_ST0 = ...;  // Appears
 
 **Case 3: Optimizer Register Reuse**
 
-**Example from Transcript** (`CRing` function):
+**Example** (optimizer skips register `CRing` function restoration):
 
 ```cpp
 CExoString* str = obj->GetCRing();
@@ -2175,7 +2047,7 @@ SomeFunction(extraout_ECX);  // Uses ECX from before GetCRing call
 
 **Cause**: Compiler reuses parameter stack slots for local variables (optimization).
 
-**Example from Transcript**:
+**Example**:
 
 ```cpp
 void ProcessMessage(CSWSCreature* creature, uint messageType) {
@@ -2215,12 +2087,14 @@ ProcessMessage:
 
 **Decompiler Symptoms**:
 - `param_1` appears to change type mid-function
-- Heavy casting: `(MessageData*)param_1`
-- Confusion: "Is this still a creature or something else?"
+- Heavy casting: `(MessageData*)param_1` when reading reused slot
+- Confusion: variable appears to hold multiple unrelated values
 
-**From Transcript**:
+Stack parameter violations occur when the optimizer reclaims parameter stack slots for new local variables after the original arguments are exhausted, violating canonical calling-convention assumptions and degrading decompiler clarity.
 
-> "A stack param violation occurs when the compiler decides to write local variables into parameter stack space. This happens because the optimizer detects that the parameter is either no longer used or relocated... this is a violation of stack-based call conventions, which causes Ghidra to struggle..."
+<img width="640" height="360" alt="frame_0195" src="https://github.com/user-attachments/assets/c1c7ae21-70b4-4b0e-8ba9-3fcf3b054882" />
+
+*Figure 18: A stack parameter violation where `param_1` is overwritten with a `MessageData` pointer, causing the decompiler to emit heavy casts.*
 
 **Fix**: No great solution. Options:
 
@@ -2241,7 +2115,7 @@ ProcessMessage:
 
 3. **Use listing for critical analysis**: Decompile becomes unreliable here.
 
-**Frequency**: Very common in optimized builds. KotOR (MSVC 7.0, release build) does this heavily.
+**Frequency**: Very common in optimized builds targeting compact executables. KotOR (MSVC 7.0, release build) does this heavily.
 
 ### 3. unaff_* Variables
 
@@ -2251,7 +2125,7 @@ ProcessMessage:
 
 **Case 1: Untyped vtable Call**
 
-**Example from Transcript**:
+**Example**:
 
 ```cpp
 void UpdateObjects(CGameObjectList* list) {
@@ -2267,6 +2141,7 @@ void UpdateObjects(CGameObjectList* list) {
     }
 }
 ```
+When a virtual function call occurs at an untyped vtable offset, the decompiler cannot determine return type, parameter list, or register modification rules. If EAX is subsequently used, the decompiler cannot trace its origin → generates `unaff_EAX`.
 
 **Root Cause**: Virtual function at offset 0x10 is untyped. Decompiler doesn't know:
 - What it returns
@@ -2293,9 +2168,11 @@ int value = some_register;  // Decompiler doesn't know if funcPtr modified this 
 
 Game may include hand-written assembly blocks that don't follow conventions. Decompiler can't understand these.
 
-**From Transcript**:
+`unaff_*` variables indicate values flowing into control flow without a recoverable write/restore chain, commonly due to untyped calls, non-standard calling conventions, or incomplete function type information.
 
-> "unaff register variables... appear whenever a register or stack variable gets pulled into the logic flow without evidence of it being written or cleaned up. This is often caused by some function that is either incorrect or has a non-standard calling convention."
+<img width="640" height="360" alt="frame_0205" src="https://github.com/user-attachments/assets/8228b468-8350-40da-bc44-f3642f3f617a" />
+
+*Figure 19: An `unaff_EAX` variable appearing after an untyped virtual function call, indicating the decompiler lost track of the register's origin.*
 
 **Fix Strategy**: Trace back to the call that *should* have produced the value. Often it's a vtable call or function pointer call that needs typing.
 
@@ -2365,7 +2242,7 @@ int value = obj->m_nFieldAtOffset0x10;
 
 ## Practical Analysis Workflow
 
-### Real-World Analysis Flowchart
+### Systematic Analysis Framework
 
 ```mermaid
 flowchart TD
@@ -2391,7 +2268,7 @@ flowchart TD
 
 ### Case Study: Understanding Creature Combat
 
-**Goal**: Understand how creature health reduction works in KotOR.
+**Goal**: Understand how creature health reduction is implemented in KotOR.
 
 **Step 1: Identify Starting Point**
 
@@ -2469,9 +2346,9 @@ Decompiled output shows death-related logic (checking HP == 0, playing death ani
 
 Rename: `TriggerDeathIfNeeded`
 
-**Step 7: Document**
+**Step 7: Document Findings**
 
-Add comment in ApplyDamage:
+Add clear comments explaining the logic flow. `ApplyDamage` example:
 
 ```cpp
 // Reduces creature hit points by damage amount, clamped to current HP.
@@ -2484,7 +2361,7 @@ void CSWSCreature::ApplyDamage(int damage, int damageType) {
 
 **Step 8: Discover Related Functions**
 
-Look at xrefs to `ApplyDamage`:
+Follow the Call Chain. Look at cross-references to `ApplyDamage` to understand how it integrates into the broader combat system. Analyze callers systematically (depth-first or breadth-first) based on research priorities:
 - `CSWSCombatRound::ResolveAttack` → main combat resolver
 - `CScriptEffect::ApplyDamageEffect` → script-triggered damage
 - `CNWSTrap::OnTrigger` → trap damage
@@ -2498,22 +2375,24 @@ Continue analysis depth-first or breadth-first based on research goals.
 ### Ghidra Scripting Overview
 
 **Languages Supported**:
-- **Java**: Native Ghidra API
-- **Python (Jython)**: Python 2.7 syntax, Java interop
-- **Python (PyGhidra)**: Python 3, modern approach
+- **Java**: Native Ghidra API, most direct access
+- **Python (Jython)**: Python 2.7 syntax with Java interop (useful for quick tasks)
+- **Python (PyGhidra)**: Python 3, modern approach (recommended for new scripts)
 
-**From Transcript**:
+Jython exposes Ghidra's Java API through an interactive Python environment and remains useful for quick ad hoc tasks, although larger automation efforts generally benefit from PyGhidra.
 
-> "Jython... is a Python wrapper for the Java class structure of Ghidra. I use it all the time for really simple things. Actually the most common reason I use it is if I want to figure out what the hexadecimal representation of a number is..."
+<img width="640" height="360" alt="frame_0085" src="https://github.com/user-attachments/assets/e44fa14c-1976-4aa7-81a4-4c01990482d7" />
+
+*Figure 20: The Jython Console, used for quick scripting and API interaction.*
 
 **Script Manager**: Window → Script Manager
 
 ### Quick Jython Examples
 
-**Example 1: Hex Conversion** (from transcript):
+**Example 1: Hex Conversion**:
 
 ```python
-# Simple REPL usage
+# Quick REPL calculations
 >>> 0xDEADBEEF
 3735928559
 >>> hex(3735928559)
@@ -2558,9 +2437,7 @@ CSWSCreature::GetHitPoints at 00405200
 
 ### Advanced Script: Fix Constructor Return Types
 
-**Problem from Transcript**:
-
-> "This is a script I wrote recently to fix the return types on all the constructors..."
+**Problem**: Constructors sometimes receive incorrect return type annotations during analysis. A practical scripting task is bulk normalization of constructor return typing when analysis heuristics misclassify constructor signatures, e.g. when bulk-fixing constructor signatures to `void`.
 
 Constructors in decompiled code sometimes show wrong return types (should be `void` for C++ constructors).
 
@@ -2585,7 +2462,7 @@ for func in functionManager.getFunctions(True):
         if className == methodName:  # Constructor
             # Fix return type to void
             func.setReturnType(voidType, SourceType.ANALYSIS)
-            count append+= 1
+            count += 1
             print(f"Fixed: {name}")
 
 print(f"\nTotal constructors fixed: {count}")
@@ -2614,14 +2491,14 @@ import pyghidra
 # Launch Ghidra in headless mode
 pyghidra.start()
 
-# Open project
+# Open project and program
 project = pyghidra.open_program("/path/to/project", "swkotor.exe")
 
 # Analyze
 from ghidra.program.flatapi import FlatProgramAPI
 api = FlatProgramAPI(project)
 
-# List functions
+# Enumerate and analyze functions
 for func in api.getCurrentProgram().getFunctionManager().getFunctions(True):
     print(func.getName())
 
@@ -2629,11 +2506,7 @@ for func in api.getCurrentProgram().getFunctionManager().getFunctions(True):
 project.release(api.getCurrentProgram())
 ```
 
-**From Transcript**:
-
-> "Jython actually has been recently deprecated... in favor of a new system called PyGhidra. I have not investigated PyGhidra at all..."
-
-PyGhidra is recommended for new scripts (Python 3 modern features, better library ecosystem).
+PyGhidra is the modern approach: Python 3 compatibility, better long-term maintainability, and stronger ecosystem support. Recommended for all new automation scripts.
 
 ---
 
@@ -2641,7 +2514,7 @@ PyGhidra is recommended for new scripts (Python 3 modern features, better librar
 
 ### Code Browser Plugins
 
-**Function Call Trees** (shown in transcript):
+**Function Call Trees**:
 
 Window → Function Call Trees
 
@@ -2667,13 +2540,13 @@ Window → Bookmarks to view all.
 
 Window → Memory Map
 
-View all memory sections:
-- `.text` (code)
-- `.rdata` (read-only data)
-- `.data` (writable data)
+View all memory sections and their properties:
+- `.text` (code section)
+- `.rdata` (read-only data, constants, vtables)
+- `.data` (writable global data)
 - `.rsrc` (resources)
 
-**From Transcript**: Used to navigate to data section for string typing.
+Useful for navigating to data sections and understanding binary layout.
 
 ### Symbol Table
 
@@ -2690,14 +2563,12 @@ Advanced filtering:
 
 Window → Instruction Info (or click instruction → Info)
 
-Shows:
-- Operand breakdown
-- P-code translation
-- Register/memory effects
+Provides:
+- Detailed operand breakdown (register, memory, immediate values)
+- P-code translation (Ghidra's internal representation)
+- Register/memory effects and dependencies
 
-**From Transcript**:
-
-> "If you actually go and jump into instruction info... you can see the exact operands and how everything works out in the instruction."
+Useful for diagnosing why decompiler produces unexpected output at specific instructions.
 
 ### External References
 
@@ -2891,5 +2762,5 @@ This guide synthesizes practical knowledge from real-world KotOR analysis, Ghidr
 ---
 
 *Document version: 1.0 (February 2026)*  
-*Based on Ghidra 11.x/12.x, KotOR 1 GOG build analysis (swkotor.exe), and extensive practitioner experience*  
-*Feedback/contributions welcome: [your contact info]*
+*Scope: Ghidra 11.x/12.x, x86 Windows executables (KotOR focus), reverse engineering best practices*  
+*Contributions and improvements welcome*
