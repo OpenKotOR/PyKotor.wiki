@@ -167,7 +167,7 @@ Ghidra's best attempt at reconstructing readable code from the assembly. Navigat
 
 ### Overview
 
-The Symbol Tree lets you **search through all of the symbols in the entire game** — every class, namespace, function, label, import, and export in the binary. It serves as your primary entry point whenever you need to locate something within the executable.
+The Symbol Tree lets you **search through all of the symbols in the entire game**. This includes every class, namespace, function, label, import, and export in the binary. This should usually be your starting point if you're trying to find something in the binary.
 
 The categories the Symbol Tree exposes:
 
@@ -182,12 +182,12 @@ Symbol Tree
 │       ├── malloc
 │       ├── free
 │       └── ...
-├── Exports        ← For a Windows .exe, this is just the entry point (WinMain)
-│   └── WinMain
+├── Exports        ← For a Windows .exe, this is usually just the entry point
+│   └── entry
 ├── Functions      ← All functions identified in the binary
 │   ├── Global Functions
 │   └── Namespaced Functions (classes)
-├── Classes        ← C++ classes recovered from RTTI or manual analysis
+├── Classes        ← C++ classes
 │   ├── CSWSCreature
 │   │   ├── Constructor
 │   │   ├── Destructor
@@ -197,7 +197,7 @@ Symbol Tree
 │   ├── CSWSObject
 │   ├── CExoArrayList<T>
 │   └── ...
-├── Labels         ← Named data addresses (global variables, jump targets)
+├── Labels         ← Named data addresses (global variables, jump targets, etc)
 │   ├── g_AppManager
 │   └── ...
 └── Namespaces
