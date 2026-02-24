@@ -98,45 +98,9 @@ Ghidra operates as a database-backed analysis framework. When you import a binar
 
 A Ghidra **project** is made up of different **repos** (repositories). Each repo represents a single executable binary. Whenever you double-click one of those repos, it opens the **Code Browser** for that binary — your primary analysis workspace.
 
-### Real-World Organization: The KotOR Ghidra Server
+### What We'll be using
 
-In the original internal analysis workflow, repos were organized by **version and platform**. For KotOR, that looked like this:
-
-```
-Ghidra Server
-├── Android (v1.0)
-├── iOS (v2.1)
-├── MacOS (Steam)
-├── Amazon Games
-├── GOG Windows  ← primary focus
-├── Xbox (Original)
-└── Xbox 360 (BC)
-```
-
-### Public Ghidra Server Access (OpenKotOR)
-
-For community access, we host a public read-only Ghidra server with a single primary repository for this documentation set.
-
-**Connection details:**
-
-- **IP / host**: `170.9.241.140`
-    > *note: if that ip doesn't work, try `biodecompwarehouse.openkotor.com`*
-- **Port**: `13100`
-- **Username (read-only)**: `OpenKotOR`
-- **Password (read-only)**: `MuchaShakaPaka`
-
-**Repository naming guidance:**
-
-- Current public repository for this guide: `Odyssey`
-- If additional repositories are added later, this document continues to cover `Odyssey` unless explicitly noted otherwise.
-
-The account above is intentionally read-only, so users can browse, analyze, and learn without modifying shared project state.
-
-<img width="640" height="360" alt="frame_0003" src="https://github.com/user-attachments/assets/80998802-90d5-45bf-ac5e-1f6dbd5d8aab" />
-
-*Figure 1: The Ghidra project browser showing repositories organized by version and platform. The Windows GOG build is the reference implementation used throughout this guide.*
-
-The GOG Windows version of KotOR 1 is the most heavily reverse-engineered binary currently available, featuring extensive labeling and analysis. It serves as the primary reference for platform comparisons and everything demonstrated in this guide.
+In this guide we're using the Windows (GoG) version of of Kotor 1. This is hosted and available on our Ghidra server. Please contact [th3w1zard1/OldRepublicDevs] for access.
 
 > **Why GOG Windows, not Steam or disc?** The GOG 1.03b build is the most stable and most-studied. It's been the foundation for hundreds of community reverse engineering hours, meaning the symbol database is far more complete than any other platform build. That accumulated labeling work — ~155,000 symbols identified — is what enables the kind of clean decompilation output you'll see throughout this guide.
 
@@ -151,10 +115,8 @@ The GOG repo is "very heavily labeled," and we are talking about the difference 
 
 **Heavily analyzed repo** (hundreds of hours of manual work accumulated):
 - Named functions: `CSWSCreature::ApplyDamage`, `CExoArrayList<CSWSObject*>::Add`, etc.
-- Fully typed structures with all fields named, typed, and commented
+- Well typed structures with most fields named, typed, and commented
 - Enums applied throughout (magic numbers replaced with `EFFECT_HEAL`, `MAINHAND`, etc.)
-- ~155,000 symbols labeled, ~2,000 structures defined
-- Cross-platform annotations enabling Xbox/iOS comparison
 
 This guide uses examples drawn from that heavily analyzed GOG repo, so the decompilation snippets and symbol names you see are the result of accumulated community work, not what you'd see fresh out of auto-analysis.
 
