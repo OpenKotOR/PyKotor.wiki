@@ -261,7 +261,7 @@ Searching for keywords and then labels category reveals global flags and configu
 
 <img width="408" height="550" alt="Text Filter Options" src="https://github.com/user-attachments/assets/28835cc1-6644-494e-b4a9-854bf3e7e2a1" />
 
-* Figure 3: Symbol Tree Text Filter Options, with a Regular Expression option *
+*Figure 3: Symbol Tree Text Filter Options, with a Regular Expression option *
 
 The Symbol Tree has filter options beyond plain text match. While basic searches are typically sufficient, advanced filter settings, such as regular expressions, are available.
 
@@ -335,7 +335,7 @@ Offset │ Type              │ Name
 
 *Figure 4: The Structure Editor for CSWSObject, showing its fields, types, and offsets.*
 
-When a structure is defined, any code that accesses it through a typed pointer immediately reflects the field names in the Decompiler view. Instead of `*(int*)(obj + 0x4)`, you see `obj->m_nObjectID`.
+When a structure is defined, any code that accesses it through a typed pointer immediately reflects the field names in the Decompiler view. Instead of `*(int*)(obj + 0xc)`, you see `obj->last_name`.
 
 ### Example 2: `GameEffects` Enum
 
@@ -343,57 +343,30 @@ Enums are kept in their own directory within the archive — `swkotor.exe → En
 
 ```c
 enum GameEffects {
-    EFFECT_ENTANGLE         = 0,
-    EFFECT_POISON           = 1,
-    EFFECT_ABILITY_INCREASE = 2,
-    EFFECT_ABILITY_DECREASE = 3,
-    EFFECT_DAMAGE           = 4,
-    EFFECT_HEAL             = 5,
+    ENTANGLE         = 1,
+    POISON           = 2,
+    ABILITY_DECREASE = 3,
+    ATTACK_DECREASE  = 4,
     // ... 100+ values
 };
 ```
 
 Organizing enums into a dedicated directory facilitates reference to various game effects (entangle, poison, ability modifications, etc.), which are represented numerically in the compiled code.
 
-<img width="640" height="360" alt="frame_0013" src="https://github.com/user-attachments/assets/b9a6ab93-e14c-4199-975b-b28b2cdddc61" />
+**IMAGE HERE**
 
-*Figure 5c: The GameEffects enum in the Data Type Manager, mapping numeric values to readable names.*
+*Figure 5: The GameEffects enum in the Data Type Manager, mapping numeric values to readable names.*
 
 The value of this is immediately visible in decompiled code: before applying the enum, you see `effectType == 5`. After applying it to the relevant function parameter, you see `effectType == EFFECT_HEAL`. All the magic numbers become readable.
 
-### Example 3: The `CRes` Union — When the Optimizer Sees Two Things at Once
+### Example 3: The `CResRef` Union — When the Optimizer Sees Two Things at Once
 
-This is one of the more interesting uses of unions in KotOR. The resource name stored in a `CRes` object is 16 bytes long. Depending on the operation, the MSVC optimizer will treat those 16 bytes as:
+This is one of the more interesting uses of unions in KotOR. The resource name stored in a `CResRef` object is 16 bytes long. Depending on the operation, the MSVC optimizer will treat those 16 bytes as:
 
 - `char[16]` — for string comparisons and operations
 - `uint32[4]` — for fast 4-at-a-time integer comparisons
 
-Without a union, the decompiler is forced to emit ugly casts every time it sees the integer access pattern:
-
-```cpp
-// Without union — forced cast, messy
-if (*(uint32*)(&res->name[0]) == 0x0) { ... }
-```
-
-With `CResInternal` defined as a union:
-
-```c
-union CResInternal {
-    char  asString[16];    // 16-byte name as characters
-    uint32 asInts[4];      // 16-byte name as 4 uint32s
-};
-```
-
-The decompiler can now express both access patterns cleanly:
-
-```cpp
-// With union — readable
-if (res->internal.asInts[0] == 0x0) { ... }
-```
-
-Unions are particularly useful when the optimizer treats a resource as four integers in some contexts and as sixteen characters in others. Implementing a union significantly improves the clarity and readability of the decompiled code.
-
-This is a recurring pattern in KotOR analysis: the compiler performs type-punning that is perfectly valid at the machine level but confusing without the right type definition. Unions are the solution.
+Without a union, the decompiler is forced to emit ugly casts every time it sees the integer access pattern. Implementing a union significantly improves the clarity and readability of the decompiled code.
 
 ### "Find Uses Of" — Tracing a Type Through the Codebase
 
@@ -409,7 +382,7 @@ The results list every callsite. Clicking one navigates directly to that locatio
 
 This iterative refinement cycle — define a type, run Find Uses Of, validate each usage, confirm correctness — progressively improves decompiler readability.
 
-<img width="640" height="360" alt="frame_0012" src="https://github.com/user-attachments/assets/c6fc3284-00d9-4013-a00c-b20ea10baf40" />
+**IMAGE HERE**
 
 *Figure 6: After running "Find Uses Of" on an inventory slot enum, Ghidra shows every function that passes or receives that type. The highlighted callsite shows the magic number `16` now labeled as `MAINHAND`.*
 
