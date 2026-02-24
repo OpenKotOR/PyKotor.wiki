@@ -167,7 +167,7 @@ Ghidra's best attempt at reconstructing readable code from the assembly. Navigat
 
 ### Overview
 
-The Symbol Tree ([implementation](https://github.com/NationalSecurityAgency/ghidra/tree/master/Ghidra/Features/Base/src/main/java/ghidra/app/plugin/core/symboltree)) lets you **search through all of the symbols in the entire game** — every class, namespace, function, label, import, and export in the binary. It serves as your primary entry point whenever you need to locate something within the executable.
+The Symbol Tree lets you **search through all of the symbols in the entire game** — every class, namespace, function, label, import, and export in the binary. It serves as your primary entry point whenever you need to locate something within the executable.
 
 The categories the Symbol Tree exposes:
 
