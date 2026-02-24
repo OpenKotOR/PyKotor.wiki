@@ -143,17 +143,17 @@ flowchart LR
     D[Data Type Manager] -->|"types propagate into"| C
 ```
 
-**Symbol Tree** (left-top)
-Your primary entry point for finding things. Search all classes, namespaces, functions, labels, imports, and exports across the entire binary. When you know what you're looking for — a class name, a function, a global variable — this is where you start.
+**Symbol Tree** (top-left)
+Your primary entry point for finding things. Search all classes, namespaces, functions, labels, imports, and exports across the entire binary. When you know what you're looking for (class name, function, global variable, etc) this is where you start.
 
-**Data Type Manager** (left-bottom)
+**Data Type Manager** (bottom-left)
 All the type definitions for the repo: structures, unions, enums, typedefs, and function signatures. Shows multiple archives (the game's own types, Windows headers, Ghidra built-ins). This is where you define and refine the shape of memory.
 
 **Listing View** (center)
-The assembly-level view. This is ground truth — the actual machine code. Everything else in Ghidra is inference built on top of what's here. Trust the Listing above the decompiler.
+The assembly-level view. This is our "ground truth"; the actual machine code. Everything else in Ghidra is inference built on top of what's here. Trust the Listing above the decompiler.
 
 **Decompiler View** (right)
-Ghidra's best attempt at reconstructing readable C from the assembly. Navigate-aware: clicking a function in the listing updates the decompiler, and vice versa. Useful for intuition, not gospel. "It's a heuristic, not an algorithm."
+Ghidra's best attempt at reconstructing readable code from the assembly. Navigate-aware: clicking a function in the listing updates the decompiler, and vice versa. Useful for intuition, not gospel. "It's a heuristic, not an algorithm."
 
 ### Workflow: How These Panels Connect
 
