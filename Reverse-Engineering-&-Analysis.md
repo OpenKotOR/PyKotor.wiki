@@ -178,9 +178,9 @@ Symbol Tree
 │   │   ├── CreateFileA
 │   │   ├── ReadFile
 │   │   └── ...
-│   └── MSVCR71.DLL
-│       ├── malloc
-│       ├── free
+│   └── IMM32.DLL
+│       ├── ImmGetCandidateListA
+│       ├── ImmGetCompositionStringA
 │       └── ...
 ├── Exports        ← For a Windows .exe, this is usually just the entry point
 │   └── entry
@@ -198,7 +198,7 @@ Symbol Tree
 │   ├── CExoArrayList<T>
 │   └── ...
 ├── Labels         ← Named data addresses (global variables, jump targets, etc)
-│   ├── g_AppManager
+│   ├── AppManager
 │   └── ...
 └── Namespaces
     ├── std
@@ -213,21 +213,24 @@ Symbol Tree
 
 **Approach**:
 ```
-Symbol Tree Search: "CSWSCreature"
+Symbol Tree Search: "CreatureStats"
 Results:
-- CSWSCreature (class namespace)
-  ├── SetSTR (set strength)
-  ├── GetSTR (get strength)
-  ├── SetDEX (set dexterity)
-  ├── GetDEX
-  └── ... (all methods prefixed with class name or in class namespace)
+- CSWSCreatureStats (class namespace)
+  ├── CSWSCreatureStats (Constructor)
+  ├── ~CSWSCreatureStats (Destructor 1)
+  └── ~CSWSCreatureStats (Destructor 2)
 ```
 
-When searching for components related to server-side creatures, querying `CSWSCreature` will return the class namespace. Expanding this namespace reveals all the functions implemented by the class, which for server creatures encompasses a vast array of methods.
+Selecting this `CSWSCreatureStats` class, and then removing your search term, will reveal the full set of functions in that class:
+```
+- CSWSCreatureStats (class namespace)
+  ├── AddKnownSpell
+  ├── CalculateNumAttacks
+  └── CheckCustomPortrait
+```
+
 
 <img width="640" height="360" alt="frame_0007" src="https://github.com/user-attachments/assets/cae4b95e-f5be-47ff-8526-de8fc85f46d2" />
-
-*Figure 3: Searching for "CSWSCreature" in the Symbol Tree reveals all methods implemented by the server-side creature class.*
 
 In heavily analyzed builds, class methods are organized under their class namespace. In stripped builds, you may need to use naming patterns:
 
