@@ -2,7 +2,7 @@
 
 **A practitioner's deep dive into static binary analysis with Ghidra, focused on analyzing Star Wars: Knights of the Old Republic (KotOR) game binaries**
 
-*By [th3w1zard1/OldRepublicDevs] and [LaneDibello/OpenKotOR] | Updated February 2026*
+*By [th3w1zard1](https://github.com/th3w1zard1) and [Lane](https://github.com/LaneDibello) | Updated February 2026*
 
 ---
 
@@ -100,7 +100,7 @@ A Ghidra **project** is made up of different **repos** (repositories). Each repo
 
 ### What We'll be using
 
-In this guide we're using the Windows (GoG) version of of Kotor 1. This is hosted and available on our Ghidra server. Please contact [th3w1zard1/OldRepublicDevs] for access.
+In this guide we're using the Windows (GoG) version of of Kotor 1. This is hosted and available on our Ghidra server. Please contact [th3w1zard1](https://github.com/th3w1zard1) for access.
 
 > **Why GOG Windows, not Steam or disc?** The GOG 1.03b build is the most stable and most-studied. It's been the foundation for hundreds of community reverse engineering hours, meaning the symbol database is far more complete than any other platform build. That accumulated labeling work — ~155,000 symbols identified — is what enables the kind of clean decompilation output you'll see throughout this guide.
 
