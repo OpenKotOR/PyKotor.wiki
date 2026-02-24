@@ -169,6 +169,10 @@ Ghidra's best attempt at reconstructing readable code from the assembly. Navigat
 
 The Symbol Tree lets you **search through all of the symbols in the entire game**. This includes every class, namespace, function, label, import, and export in the binary. This should usually be your starting point if you're trying to find something in the binary.
 
+<img width="640" height="360" alt="frame_0007" src="https://github.com/user-attachments/assets/cae4b95e-f5be-47ff-8526-de8fc85f46d2" />
+
+*Figure 2: Powerpoint slide with the Symbol tree shown*
+
 The categories the Symbol Tree exposes:
 
 ```
@@ -229,11 +233,6 @@ Selecting this `CSWSCreatureStats` class, and then removing your search term, wi
   └── CheckCustomPortrait
 ```
 
-
-<img width="640" height="360" alt="frame_0007" src="https://github.com/user-attachments/assets/cae4b95e-f5be-47ff-8526-de8fc85f46d2" />
-
-*Figure 2: Powerpoint slide with the Symbol tree shown*
-
 In heavily analyzed builds, class methods are organized under their class namespace. In stripped builds, you may need to use naming patterns:
 
 ```
@@ -260,9 +259,13 @@ Searching for keywords and then labels category reveals global flags and configu
 
 #### 3. Advanced Filters: Regex
 
+<img width="408" height="550" alt="Text Filter Options" src="https://github.com/user-attachments/assets/28835cc1-6644-494e-b4a9-854bf3e7e2a1" />
+
+* Figure 3: Symbol Tree Text Filter Options, with a Regular Expression option *
+
 The Symbol Tree has filter options beyond plain text match. While basic searches are typically sufficient, advanced filter settings, such as regular expressions, are available.
 
-Activating the regex filter (the `.*` toggle in the filter bar) lets you write patterns:
+Activating the regex filter lets you write patterns:
 
 ```
 ^Get[A-Z].*    →  all getter methods across every class
@@ -328,9 +331,9 @@ Offset │ Type              │ Name
 0x??   │ ...               │ ...
 ```
 
-<img width="640" height="360" alt="frame_0011" src="https://github.com/user-attachments/assets/bee15a5f-b9b1-4ec4-97ba-fd47644fbf55" />
+<img width="1348" height="1030" alt="CSWSObject in the Structure editor" src="https://github.com/user-attachments/assets/be693055-d545-444b-baf3-a24b1e6c58ee" />
 
-*Figure 5b: The Structure Editor for CSWSObject, showing its fields, types, and offsets.*
+*Figure 4: The Structure Editor for CSWSObject, showing its fields, types, and offsets.*
 
 When a structure is defined, any code that accesses it through a typed pointer immediately reflects the field names in the Decompiler view. Instead of `*(int*)(obj + 0x4)`, you see `obj->m_nObjectID`.
 
