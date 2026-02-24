@@ -138,9 +138,9 @@ Opening any repository from the project browser launches the **Code Browser** â€
 
 ```mermaid
 flowchart LR
-    A[Symbol Tree\nleft-top] -->|"entry point for search"| B[Listing View\ncenter]
-    B -->|"ground truth"| C[Decompiler View\nright]
-    D[Data Type Manager\nleft-bottom] -->|"types propagate into"| C
+    A[Symbol Tree] -->|"entry point for search"| B[Listing View]
+    B -->|"ground truth"| C[Decompiler View]
+    D[Data Type Manager] -->|"types propagate into"| C
 ```
 
 **Symbol Tree** (left-top)
