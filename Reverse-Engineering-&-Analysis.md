@@ -248,18 +248,15 @@ Another powerful search pattern involves querying for subsystem keywords and scr
 ```
 Symbol Tree search: "enable"
 
-Results (past class methods):
-- g_EnableShadows     ← global flag in .data
-- g_EnableBeams       ← global flag in .data
-- EnableAI            ← function
-- DisableAI           ← function
+Results (in the 'Labels' category):
+- enableAurPostString 
+- ...
+- enableRender    
 ```
 
-Searching for subsystem keywords and then scrolling past the class section reveals global flags and configuration variables. In KotOR, these subsystem toggles are typically plain globals in the `.data` section, each accessed by many functions and serving as a central hub of cross-references.
+Searching for keywords and then labels category reveals global flags and configuration variables. In KotOR, these subsystem toggles are typically plain globals in the `.data` section, each accessed by many functions and serving as a central hub of cross-references.
 
 <img width="640" height="360" alt="frame_0009" src="https://github.com/user-attachments/assets/066b5896-9e35-4014-9be3-419f85fa8625" />
-
-*Figure 4: Searching "enable" in the Symbol Tree turns up global rendering enable flags. The same search across the class section would also surface any method or label with "enable" in the name.*
 
 #### 3. Advanced Filters: Regex
 
@@ -272,12 +269,6 @@ Activating the regex filter (the `.*` toggle in the filter bar) lets you write p
 .*Damage.*     →  every symbol with "Damage" anywhere in the name
 ^CSWS.*        →  every server-side class
 ```
-
-### What's Covered by a "Heavily Analyzed" Symbol Tree
-
-In the extensively analyzed GOG Windows KotOR repository used as the reference, you'll find approximately **~155,000 symbols labeled**. When you pull up `CSWSCreature`, you see the result of that work: every method named, every class organized into a corresponding namespace, every global variable labeled. In a raw import, you'd see `FUN_00401234` everywhere.
-
-The Symbol Tree is only as useful as the accumulated analysis behind it — which is exactly why having access to the shared Ghidra server repo (or working from a community-built export) makes such a large practical difference.
 
 ---
 
