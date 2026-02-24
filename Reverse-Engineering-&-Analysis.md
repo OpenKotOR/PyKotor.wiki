@@ -98,8 +98,6 @@ Ghidra operates as a database-backed analysis framework. When you import a binar
 
 A Ghidra **project** is made up of different **repos** (repositories). Each repo represents a single executable binary. Whenever you double-click one of those repos, it opens the **Code Browser** for that binary — your primary analysis workspace.
 
-That's the core of it. No special setup ritual required. Import a binary, Ghidra writes it into a project repo, and from there everything else — symbol recovery, data typing, decompilation — is associated with that specific repo on disk.
-
 ### Real-World Organization: The KotOR Ghidra Server
 
 In the original internal analysis workflow, repos were organized by **version and platform**. For KotOR, that looked like this:
