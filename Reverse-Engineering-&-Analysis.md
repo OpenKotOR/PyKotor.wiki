@@ -2,7 +2,7 @@
 
 **A practitioner's deep dive into static binary analysis with Ghidra, focused on analyzing Star Wars: Knights of the Old Republic (KotOR) game binaries**
 
-*By [th3w1zard1](https://github.com/th3w1zard1) and [Lane](https://github.com/LaneDibello) | Updated February 2026*
+*By [th3w1zard1](https://github.com/th3w1zard1) | Updated February 2026*
 
 ---
 
