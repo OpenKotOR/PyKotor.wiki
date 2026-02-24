@@ -155,17 +155,6 @@ The assembly-level view. This is our "ground truth"; the actual machine code. Ev
 **Decompiler View** (right)
 Ghidra's best attempt at reconstructing readable code from the assembly. Navigate-aware: clicking a function in the listing updates the decompiler, and vice versa. Useful for intuition, not gospel. "It's a heuristic, not an algorithm."
 
-### Workflow: How These Panels Connect
-
-The standard workflow flows from left to right:
-
-1. **Symbol Tree** → Search for a class or function name
-2. **Listing** → Navigate to it, verify the actual machine instructions
-3. **Data Type Manager** → Define or refine types: structures, enums, calling conventions
-4. **Decompiler** → Read the reconstructed code after typing is applied
-
-Changes in the Data Type Manager propagate immediately into both the Listing annotations and the Decompiler output. Rename a field in a structure, and every reference to that field across the decompiler updates live.
-
 ### Window Management Tips
 
 - **Coupled cursor**: Keep the Listing and Decompiler linked so clicking any instruction auto-updates the decompiled view
