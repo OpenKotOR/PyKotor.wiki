@@ -5,7 +5,7 @@ The standalone KotorDiff tool now ships inside PyKotor CLI and follows the same 
 ## Behavior
 
 - Supplying any diff paths keeps execution headless; omitting paths or passing `--gui` launches the Tkinter UI (`Libraries/PyKotor/src/pykotor/diff_tool/__main__.py` L20-L120).
-- CLI arguments are shared between the dedicated scripts (`kotordiff`, `kotor-diff`, `diff`) and the `pykotorcli diff` subcommand (`Libraries/PyKotor/src/pykotor/diff_tool/cli.py` L26-L147).
+- CLI arguments are shared between the dedicated scripts (`kotordiff`, `kotordiff`, `diff`) and the `pykotorcli diff` subcommand (`Libraries/PyKotor/src/pykotor/diff_tool/cli.py` L26-L147).
 - Headless execution builds a `KotorDiffConfig` and routes to the n-way differ (`Libraries/PyKotor/src/pykotor/diff_tool/cli.py` L168-L238).
 
 ## CLI Usage
@@ -27,7 +27,7 @@ pykotorcli diff "D:\workspace\Dantooine_Modifications\danm13" "C:\Program Files 
 pykotorcli diff "C:\Program Files (x86)\Steam\steamapps\common\swkotor" "D:\workspace\folder_with_various_gffs_2das_etc\"
 ```
 
-[KEY](KEY-File-Format) [flags](GFF-File-Format#gff-data-types):
+[KEY](KEY-File-Format) flags:
 
 - `--path1/--path2/--path3/--path` for multi-path comparisons
 - `--filter` to constrain resources/modules

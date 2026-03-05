@@ -4,10 +4,10 @@ This document provides a detailed description of the MDL/MDX file format used in
 
 **Related formats:** models are referenced by [GFF files](GFF-File-Format) such as [UTC (Creature)](GFF-File-Format#utc-creature), [UTI (Item)](GFF-File-Format#uti-item), and [UTP (Placeable)](GFF-File-Format#utp-placeable) templates. models may also use [TPC texture files](TPC-File-Format) and [TXI texture info files](TXI-File-Format).
 
-## Table Of Contents 
+## Table Of Contents
 
 - KotOR MDL/MDX File Format Documentation
-  - [Table Of Contents](#table-of-contents)
+  - Table Of Contents
   - [File Structure Overview](#file-structure-overview)
   - [File Headers](#file-headers)
     - [MDL File Header](#mdl-file-header)
@@ -175,9 +175,9 @@ The MDL file header is 12 bytes in size and contains the following fields:
 
 | Name         | type    | offset | Description            |
 | ------------ | ------- | ------ | ---------------------- |
-| Unused       | uint32  | 0 (0x0)     | Always set to `0`.     |
-| MDL size     | uint32  | 4 (0x4)     | size of the MDL file.  |
-| MDX size     | uint32  | 8 (0x8)     | size of the MDX file.  |
+| Unused       | [uint32](GFF-File-Format#gff-data-types)  | 0 (0x0)     | Always set to `0`.     |
+| MDL size     | [uint32](GFF-File-Format#gff-data-types)  | 4 (0x4)     | size of the MDL file.  |
+| MDX size     | [uint32](GFF-File-Format#gff-data-types)  | 8 (0x8)     | size of the MDX file.  |
 
 **Reference**: [`vendor/mdlops/MDLOpsM.pm:162`](https://github.com/th3w1zard1/mdlops/blob/master/MDLOpsM.pm#L162) - file header structure definition  
 **Reference**: [`vendor/reone/src/libs/graphics/format/mdlmdxreader.cpp:56-59`](https://github.com/th3w1zard1/reone/blob/master/src/libs/graphics/format/mdlmdxreader.cpp#L56-L59) - file header reading  
@@ -191,27 +191,27 @@ The model header is 116 bytes in size and immediately follows the [geometry](MDL
 
 | Name                         | type            | offset | Description                                                                 |
 | ---------------------------- | --------------- | ------ | --------------------------------------------------------------------------- |
-| Classification               | uint8           | 0 (0x0)     | model classification type (see [Model Classification Flags](#model-classification-flags)). |
-| Subclassification            | uint8           | 1 (0x1)     | model subclassification value.                                              |
-| Unknown                      | uint8           | 2 (0x2)     | Purpose unknown (possibly smoothing-related).                               |
-| Affected By Fog              | uint8           | 3 (0x3)     | `0`: Not affected by fog, `1`: Affected by fog.                             |
-| Child model count            | uint32          | 4 (0x4)     | Number of child models.                                                     |
-| [animation](MDL-MDX-File-Format#animation-header) array offset       | uint32          | 8 (0x8)     | offset to the [animation](MDL-MDX-File-Format#animation-header) array.                                              |
-| [animation](MDL-MDX-File-Format#animation-header) count              | uint32          | 12 (0xC)    | Number of [animations](MDL-MDX-File-Format#animation-header).                                                       |
-| [animation](MDL-MDX-File-Format#animation-header) Count (duplicate)  | uint32          | 16 (0x10)    | Duplicate value of [animation](MDL-MDX-File-Format#animation-header) count.                                         |
-| Parent model pointer         | uint32          | 20 (0x14)    | pointer to parent model (context-dependent).                                |
-| [Bounding Box](MDL-MDX-File-Format#model-header) Min             | float        | 24 (0x18)    | Minimum coordinates of the [bounding box](MDL-MDX-File-Format#model-header) (X, Y, Z).                          |
-| [Bounding Box](MDL-MDX-File-Format#model-header) Max             | float        | 36 (0x24)    | Maximum coordinates of the [bounding box](MDL-MDX-File-Format#model-header) (X, Y, Z).                          |
-| Radius                       | float           | 48 (0x30)    | Radius of the model's bounding sphere.                                      |
-| [animation](MDL-MDX-File-Format#animation-header) scale              | float           | 52 (0x34)    | scale factor for animations (typically 1.0).                                |
-| Supermodel Name              | byte        | 56 (0x38)    | Name of the supermodel ([null-terminated string](https://en.cppreference.com/w/c/string/byte)).                            |
-| Super Root Offset            | uint32          | 88 (0x58)    | offset to super root node (for model inheritance).                          |
-| Unknown                      | uint32          | 92 (0x5C)    | Unknown field from Names array header. Purpose unknown but preserved for format compatibility. |
-| MDX Size                     | uint32          | 96 (0x60)    | Size of the MDX file data.                                                  |
-| MDX Offset                   | uint32          | 100 (0x64)   | offset to MDX data within the MDX file.                                     |
-| Name Offsets Offset          | uint32          | 104 (0x68)   | offset to name offsets array.                                               |
-| Name Offsets Count           | uint32          | 108 (0x6C)   | Number of name offsets.                                                     |
-| Name Offsets Count (duplicate) | uint32        | 112 (0x70)   | Duplicate value of name offsets count.                                      |
+| Classification               | [uint8](GFF-File-Format#gff-data-types)           | 0 (0x0)     | model classification type (see [Model Classification Flags](#model-classification-flags)). |
+| Subclassification            | [uint8](GFF-File-Format#gff-data-types)           | 1 (0x1)     | model subclassification value.                                              |
+| Unknown                      | [uint8](GFF-File-Format#gff-data-types)           | 2 (0x2)     | Purpose unknown (possibly smoothing-related).                               |
+| Affected By Fog              | [uint8](GFF-File-Format#gff-data-types)           | 3 (0x3)     | `0`: Not affected by fog, `1`: Affected by fog.                             |
+| Child model count            | [uint32](GFF-File-Format#gff-data-types)          | 4 (0x4)     | Number of child models.                                                     |
+| [animation](MDL-MDX-File-Format#animation-header) array offset       | [uint32](GFF-File-Format#gff-data-types)          | 8 (0x8)     | offset to the [animation](MDL-MDX-File-Format#animation-header) array.                                              |
+| [animation](MDL-MDX-File-Format#animation-header) count              | [uint32](GFF-File-Format#gff-data-types)          | 12 (0xC)    | Number of [animations](MDL-MDX-File-Format#animation-header).                                                       |
+| [animation](MDL-MDX-File-Format#animation-header) Count (duplicate)  | [uint32](GFF-File-Format#gff-data-types)          | 16 (0x10)    | Duplicate value of [animation](MDL-MDX-File-Format#animation-header) count.                                         |
+| Parent model pointer         | [uint32](GFF-File-Format#gff-data-types)          | 20 (0x14)    | pointer to parent model (context-dependent).                                |
+| [Bounding Box](MDL-MDX-File-Format#model-header) Min             | [float](GFF-File-Format#gff-data-types)        | 24 (0x18)    | Minimum coordinates of the [bounding box](MDL-MDX-File-Format#model-header) (X, Y, Z).                          |
+| [Bounding Box](MDL-MDX-File-Format#model-header) Max             | [float](GFF-File-Format#gff-data-types)        | 36 (0x24)    | Maximum coordinates of the [bounding box](MDL-MDX-File-Format#model-header) (X, Y, Z).                          |
+| Radius                       | [float](GFF-File-Format#gff-data-types)           | 48 (0x30)    | Radius of the model's bounding sphere.                                      |
+| [animation](MDL-MDX-File-Format#animation-header) scale              | [float](GFF-File-Format#gff-data-types)           | 52 (0x34)    | scale factor for animations (typically 1.0).                                |
+| Supermodel Name              | [byte](GFF-File-Format#gff-data-types)        | 56 (0x38)    | Name of the supermodel ([null-terminated string](https://en.cppreference.com/w/c/string/byte)).                            |
+| Super Root Offset            | [uint32](GFF-File-Format#gff-data-types)          | 88 (0x58)    | offset to super root node (for model inheritance).                          |
+| Unknown                      | [uint32](GFF-File-Format#gff-data-types)          | 92 (0x5C)    | Unknown field from Names array header. Purpose unknown but preserved for format compatibility. |
+| MDX Size                     | [uint32](GFF-File-Format#gff-data-types)          | 96 (0x60)    | Size of the MDX file data.                                                  |
+| MDX Offset                   | [uint32](GFF-File-Format#gff-data-types)          | 100 (0x64)   | offset to MDX data within the MDX file.                                     |
+| Name Offsets Offset          | [uint32](GFF-File-Format#gff-data-types)          | 104 (0x68)   | offset to name offsets array.                                               |
+| Name Offsets Count           | [uint32](GFF-File-Format#gff-data-types)          | 108 (0x6C)   | Number of name offsets.                                                     |
+| Name Offsets Count (duplicate) | [uint32](GFF-File-Format#gff-data-types)        | 112 (0x70)   | Duplicate value of name offsets count.                                      |
 
 **Reference**: [`vendor/mdlops/MDLOpsM.pm:164`](https://github.com/th3w1zard1/mdlops/blob/master/MDLOpsM.pm#L164) - model header structure definition
 **Reference**: [`vendor/mdlops/MDLOpsM.pm:786-805`](https://github.com/th3w1zard1/mdlops/blob/master/MDLOpsM.pm#L786-L805) - model header reading and parsing
@@ -229,16 +229,16 @@ The geometry header is 80 bytes in size and is located at offset 12 in the file 
 
 | Name                        | type        | offset | Description                                                                                     |
 | --------------------------- | ----------- | ------ | ----------------------------------------------------------------------------------------------- |
-| Function pointer 0          | uint32      | 0 (0x0)     | Game engine version identifier (see [KotOR 1 vs KotOR 2 Models](#kotor-1-vs-kotor-2-models)).  |
-| Function pointer 1          | uint32      | 4 (0x4)     | Function pointer to parse ASCII model lines (used by the game engine's ASCII model parser).                                             |
-| model Name                  | byte    | 8 (0x8)     | Name of the model ([null-terminated string](https://en.cppreference.com/w/c/string/byte)).                                                     |
-| Root [node](MDL-MDX-File-Format#node-structures) offset            | uint32      | 40 (0x28)    | offset to the root [node](MDL-MDX-File-Format#node-structures) structure (relative to MDL data offset 12).                             |
-| [node](MDL-MDX-File-Format#node-structures) count                  | uint32      | 44 (0x2C)    | Total number of [nodes](MDL-MDX-File-Format#node-structures) in the model hierarchy.                                                   |
-| Unknown array Definition 1  | uint32   | 48 (0x30)    | array definition structure (offset, count, count duplicate). Purpose unknown.                   |
-| Unknown array Definition 2  | uint32   | 60 (0x3C)    | array definition structure (offset, count, count duplicate). Purpose unknown.                   |
-| Reference count             | uint32      | 72 (0x48)    | Reference count initialized to 0. When another model references this model, this value is incremented. When the referencing model dereferences this model, the count is decremented. When this count goes to zero, the model can be deleted since it is no longer needed.                                                 |
-| [geometry](MDL-MDX-File-Format#geometry-header) type               | uint8       | 76 (0x4C)    | type of [geometry](MDL-MDX-File-Format#geometry-header) header: `0x01`: Basic [geometry](MDL-MDX-File-Format#geometry-header) header (not in models), `0x02`: model [geometry](MDL-MDX-File-Format#geometry-header), `0x05`: [animation](MDL-MDX-File-Format#animation-header) [geometry](MDL-MDX-File-Format#geometry-header). If bit 7 (0x80) is set, the model is a compiled binary model loaded from disk and converted to absolute addresses.                    |
-| Padding                     | uint8    | 77 (0x4D)    | Padding bytes for alignment.                                                                    |
+| Function pointer 0          | [uint32](GFF-File-Format#gff-data-types)      | 0 (0x0)     | Game engine version identifier (see [KotOR 1 vs KotOR 2 Models](#kotor-1-vs-kotor-2-models)).  |
+| Function pointer 1          | [uint32](GFF-File-Format#gff-data-types)      | 4 (0x4)     | Function pointer to parse ASCII model lines (used by the game engine's ASCII model parser).                                             |
+| model Name                  | [byte](GFF-File-Format#gff-data-types)    | 8 (0x8)     | Name of the model ([null-terminated string](https://en.cppreference.com/w/c/string/byte)).                                                     |
+| Root [node](MDL-MDX-File-Format#node-structures) offset            | [uint32](GFF-File-Format#gff-data-types)      | 40 (0x28)    | offset to the root [node](MDL-MDX-File-Format#node-structures) structure (relative to MDL data offset 12).                             |
+| [node](MDL-MDX-File-Format#node-structures) count                  | [uint32](GFF-File-Format#gff-data-types)      | 44 (0x2C)    | Total number of [nodes](MDL-MDX-File-Format#node-structures) in the model hierarchy.                                                   |
+| Unknown array Definition 1  | [uint32](GFF-File-Format#gff-data-types)   | 48 (0x30)    | array definition structure (offset, count, count duplicate). Purpose unknown.                   |
+| Unknown array Definition 2  | [uint32](GFF-File-Format#gff-data-types)   | 60 (0x3C)    | array definition structure (offset, count, count duplicate). Purpose unknown.                   |
+| Reference count             | [uint32](GFF-File-Format#gff-data-types)      | 72 (0x48)    | Reference count initialized to 0. When another model references this model, this value is incremented. When the referencing model dereferences this model, the count is decremented. When this count goes to zero, the model can be deleted since it is no longer needed.                                                 |
+| [geometry](MDL-MDX-File-Format#geometry-header) type               | [uint8](GFF-File-Format#gff-data-types)       | 76 (0x4C)    | type of [geometry](MDL-MDX-File-Format#geometry-header) header: `0x01`: Basic [geometry](MDL-MDX-File-Format#geometry-header) header (not in models), `0x02`: model [geometry](MDL-MDX-File-Format#geometry-header), `0x05`: [animation](MDL-MDX-File-Format#animation-header) [geometry](MDL-MDX-File-Format#geometry-header). If bit 7 (0x80) is set, the model is a compiled binary model loaded from disk and converted to absolute addresses.                    |
+| Padding                     | [uint8](GFF-File-Format#gff-data-types)    | 77 (0x4D)    | Padding bytes for alignment.                                                                    |
 
 **Reference**: [`vendor/mdlops/MDLOpsM.pm:163`](https://github.com/th3w1zard1/mdlops/blob/master/MDLOpsM.pm#L163) - [geometry](MDL-MDX-File-Format#geometry-header) header structure definition  
 **Reference**: [`vendor/mdlops/MDLOpsM.pm:770-784`](https://github.com/th3w1zard1/mdlops/blob/master/MDLOpsM.pm#L770-L784) - [geometry](MDL-MDX-File-Format#geometry-header) header reading  
@@ -253,13 +253,13 @@ The Names header is located at file offset 180 (28 bytes). It contains metadata 
 
 | Name                | type    | offset | Description                                                                 |
 | ------------------- | ------- | ------ | --------------------------------------------------------------------------- |
-| Root [node](MDL-MDX-File-Format#node-structures) offset    | uint32  | 0 (0x0)     | offset to the root [node](MDL-MDX-File-Format#node-structures) (often a duplicate of the [geometry header](MDL-MDX-File-Format#geometry-header) value).   |
-| Unknown/Padding     | uint32  | 4 (0x4)     | Unknown field, typically unused or padding.                                 |
-| MDX data size       | uint32  | 8 (0x8)     | size of the MDX file data in bytes.                                         |
-| MDX data offset     | uint32  | 12 (0xC)    | offset to MDX data within the MDX file (typically 0).                       |
-| Names array offset  | uint32  | 16 (0x10)    | offset to the array of name string offsets.                                 |
-| Names count         | uint32  | 20 (0x14)    | Number of [node](MDL-MDX-File-Format#node-structures) names in the array.                                          |
-| Names Count (dup)   | uint32  | 24 (0x18)    | Duplicate value of names count.                                             |
+| Root [node](MDL-MDX-File-Format#node-structures) offset    | [uint32](GFF-File-Format#gff-data-types)  | 0 (0x0)     | offset to the root [node](MDL-MDX-File-Format#node-structures) (often a duplicate of the [geometry header](MDL-MDX-File-Format#geometry-header) value).   |
+| Unknown/Padding     | [uint32](GFF-File-Format#gff-data-types)  | 4 (0x4)     | Unknown field, typically unused or padding.                                 |
+| MDX data size       | [uint32](GFF-File-Format#gff-data-types)  | 8 (0x8)     | size of the MDX file data in bytes.                                         |
+| MDX data offset     | [uint32](GFF-File-Format#gff-data-types)  | 12 (0xC)    | offset to MDX data within the MDX file (typically 0).                       |
+| Names array offset  | [uint32](GFF-File-Format#gff-data-types)  | 16 (0x10)    | offset to the array of name string offsets.                                 |
+| Names count         | [uint32](GFF-File-Format#gff-data-types)  | 20 (0x14)    | Number of [node](MDL-MDX-File-Format#node-structures) names in the array.                                          |
+| Names Count (dup)   | [uint32](GFF-File-Format#gff-data-types)  | 24 (0x18)    | Duplicate value of names count.                                             |
 
 **Reference**: [`vendor/mdlops/MDLOpsM.pm:165`](https://github.com/th3w1zard1/mdlops/blob/master/MDLOpsM.pm#L165) - Names header structure definition  
 **Reference**: [`vendor/mdlops/MDLOpsM.pm:810-843`](https://github.com/th3w1zard1/mdlops/blob/master/MDLOpsM.pm#L810-L843) - Names header and name array reading  
@@ -275,14 +275,14 @@ Each animation begins with a [Geometry Header](MDL-MDX-File-Format#geometry-head
 
 | Name                  | type            | offset | Description                                                |
 | --------------------- | --------------- | ------ | ---------------------------------------------------------- |
-| [geometry](MDL-MDX-File-Format#geometry-header) header       | GeometryHeader  | 0 (0x0)     | Standard 80-byte [Geometry Header](MDL-MDX-File-Format#geometry-header) ([geometry](MDL-MDX-File-Format#geometry-header) type = `0x01`).|
-| animation Length      | float           | 80 (0x50)    | Duration of the animation in seconds.                      |
-| Transition Time       | float           | 84 (0x54)    | Transition/blend time to this animation in seconds.        |
-| animation Root        | byte        | 88 (0x58)    | Root [node](MDL-MDX-File-Format#node-structures) name for the animation ([null-terminated](https://en.cppreference.com/w/c/string/byte) string). |
-| Event array offset    | uint32          | 120 (0x78)   | offset to animation events array.                          |
-| Event count           | uint32          | 124 (0x7C)   | Number of [animation](MDL-MDX-File-Format#animation-header) events.                                |
-| Event Count (dup)     | uint32          | 128 (0x80)   | Duplicate value of event count.                            |
-| Unknown               | uint32          | 132 (0x84)   | Purpose unknown.                                           |
+| [geometry](MDL-MDX-File-Format#geometry-header) header       | GeometryHeader  | 0 (0x0)     | Standard 80-[byte](GFF-File-Format#gff-data-types) [Geometry Header](MDL-MDX-File-Format#geometry-header) ([geometry](MDL-MDX-File-Format#geometry-header) type = `0x01`).|
+| animation Length      | [float](GFF-File-Format#gff-data-types)           | 80 (0x50)    | Duration of the animation in seconds.                      |
+| Transition Time       | [float](GFF-File-Format#gff-data-types)           | 84 (0x54)    | Transition/blend time to this animation in seconds.        |
+| animation Root        | [byte](GFF-File-Format#gff-data-types)        | 88 (0x58)    | Root [node](MDL-MDX-File-Format#node-structures) name for the animation ([null-terminated](https://en.cppreference.com/w/c/string/byte) string). |
+| Event array offset    | [uint32](GFF-File-Format#gff-data-types)          | 120 (0x78)   | offset to animation events array.                          |
+| Event count           | [uint32](GFF-File-Format#gff-data-types)          | 124 (0x7C)   | Number of [animation](MDL-MDX-File-Format#animation-header) events.                                |
+| Event Count (dup)     | [uint32](GFF-File-Format#gff-data-types)          | 128 (0x80)   | Duplicate value of event count.                            |
+| Unknown               | [uint32](GFF-File-Format#gff-data-types)          | 132 (0x84)   | Purpose unknown.                                           |
 
 **Reference**: [`vendor/mdlops/MDLOpsM.pm:169`](https://github.com/th3w1zard1/mdlops/blob/master/MDLOpsM.pm#L169) - [animation](MDL-MDX-File-Format#animation-header) header structure definition  
 **Reference**: [`vendor/mdlops/MDLOpsM.pm:1339-1363`](https://github.com/th3w1zard1/mdlops/blob/master/MDLOpsM.pm#L1339-L1363) - [animation](MDL-MDX-File-Format#animation-header) header reading  
@@ -296,8 +296,8 @@ Each [animation](MDL-MDX-File-Format#animation-header) event is 36 bytes in size
 
 | Name            | type      | offset | Description                                                          |
 | --------------- | --------- | ------ | -------------------------------------------------------------------- |
-| Activation Time | float     | 0 (0x0)     | Time in seconds when the event triggers during [animation](MDL-MDX-File-Format#animation-header) playback. Field #1 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) event structure ("activation time?").   |
-| Event Name      | byte  | 4 (0x4)     | Name of the event ([null-terminated string](https://en.cppreference.com/w/c/string/byte), e.g., "detonate"). Field #2 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) event structure ("event").        |
+| Activation Time | [float](GFF-File-Format#gff-data-types)     | 0 (0x0)     | Time in seconds when the event triggers during [animation](MDL-MDX-File-Format#animation-header) playback. Field #1 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) event structure ("activation time?").   |
+| Event Name      | [byte](GFF-File-Format#gff-data-types)  | 4 (0x4)     | Name of the event ([null-terminated string](https://en.cppreference.com/w/c/string/byte), e.g., "detonate"). Field #2 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) event structure ("event").        |
 
 **Reference**: [`vendor/mdlops/MDLOpsM.pm:170`](https://github.com/th3w1zard1/mdlops/blob/master/MDLOpsM.pm#L170) - Event structure definition  
 **Reference**: [`vendor/mdlops/MDLOpsM.pm:1365`](https://github.com/th3w1zard1/mdlops/blob/master/MDLOpsM.pm#L1365) - [animation](MDL-MDX-File-Format#animation-header) events reading  
@@ -313,106 +313,106 @@ The Node Header is 80 bytes in size and is present in all node types. It defines
 
 | Name                     | type        | offset | Description                                                                        |
 | ------------------------ | ----------- | ------ | ---------------------------------------------------------------------------------- |
-| node type flags          | uint16      | 0 (0x0)     | bitmask indicating node features (see [Node Type Bitmasks](#node-type-bitmasks)). Field #1 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) node header structure ("node type"). |
-| node index               | uint16      | 2 (0x2)     | Sequential index of this node in the model. Field #3 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) node header structure ("node number").                                        |
-| node Name index          | uint16      | 4 (0x4)     | index into the names array for this node's name. Field #2 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) node header structure ("supernode").                                   |
-| Padding                  | uint16      | 6 (0x6)     | Padding for alignment. Fields #4-5 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) node header structure (described as "unknown").                                                             |
-| Root [node](MDL-MDX-File-Format#node-structures) offset         | uint32      | 8 (0x8)     | offset to the model's root [node](MDL-MDX-File-Format#node-structures).                                                   |
-| Parent [node](MDL-MDX-File-Format#node-structures) offset       | uint32      | 12 (0xC)    | offset to this [node](MDL-MDX-File-Format#node-structures)'s parent node (0 if root). Field #6 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) node header structure ("location of parent node").                                     |
-| position                 | float    | 16 (0x10)    | [node](MDL-MDX-File-Format#node-structures) position in local space (X, Y, Z). Fields #7-9 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) node header structure ("position X/Y/Z, same value as position controller").                                            |
-| orientation              | float    | 28 (0x1C)    | [node](MDL-MDX-File-Format#node-structures) orientation as quaternion (W, X, Y, Z). Fields #10-13 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) node header structure ("rotation W/X/Y/Z, same value as rotation controller").                                       |
-| Child array offset       | uint32      | 44 (0x2C)    | offset to array of child [node](MDL-MDX-File-Format#node-structures) offsets. Field #14 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) node header structure ("location of the array of child node locations").                                             |
-| Child count              | uint32      | 48 (0x30)    | Number of child [nodes](MDL-MDX-File-Format#node-structures). Field #15 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) node header structure ("number of items in array in item 8").                                                             |
-| Child Count (dup)        | uint32      | 52 (0x34)    | Duplicate value of child count. Field #16 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) node header structure ("duplicate of item 9").                                                    |
-| [controller](MDL-MDX-File-Format#controllers) array offset  | uint32      | 56 (0x38)    | offset to array of [controller](MDL-MDX-File-Format#controllers) structures. Field #17 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) node header structure ("location of the array of controllers").                                          |
-| [controller](MDL-MDX-File-Format#controllers) count         | uint32      | 60 (0x3C)    | Number of [controllers](MDL-MDX-File-Format#controllers) attached to this [node](MDL-MDX-File-Format#node-structures). Field #18 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) node header structure ("number of items in array in item 11").                                       |
-| [controller](MDL-MDX-File-Format#controllers) Count (dup)   | uint32      | 64 (0x40)    | Duplicate value of [controller](MDL-MDX-File-Format#controllers) count. Field #19 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) node header structure ("duplicate of item 12").                                               |
-| [controller](MDL-MDX-File-Format#controllers) data offset   | uint32      | 68 (0x44)    | offset to [controller](MDL-MDX-File-Format#controllers) [keyframe](MDL-MDX-File-Format#controller-structure)/data array. Field #20 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) node header structure ("location of the array of controller data").                                          |
-| [controller](MDL-MDX-File-Format#controllers) data count    | uint32      | 72 (0x48)    | Number of floats in [controller](MDL-MDX-File-Format#controllers) data array. Field #21 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) node header structure ("number of items in array in item 14").                                         |
-| [controller](MDL-MDX-File-Format#controllers) data count    | uint32      | 76 (0x4C)    | Duplicate value of [controller](MDL-MDX-File-Format#controllers) data count. Field #22 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) node header structure ("duplicate of item 15").                                          |
+| node type flags          | [uint16](GFF-File-Format#gff-data-types)      | 0 (0x0)     | [bitmask](GFF-File-Format#gff-data-types) indicating node features (see [Node Type Bitmasks](#node-type-bitmasks)). Field #1 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) node header structure ("node type"). |
+| node index               | [uint16](GFF-File-Format#gff-data-types)      | 2 (0x2)     | Sequential index of this node in the model. Field #3 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) node header structure ("node number").                                        |
+| node Name index          | [uint16](GFF-File-Format#gff-data-types)      | 4 (0x4)     | index into the names array for this node's name. Field #2 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) node header structure ("supernode").                                   |
+| Padding                  | [uint16](GFF-File-Format#gff-data-types)      | 6 (0x6)     | Padding for alignment. Fields #4-5 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) node header structure (described as "unknown").                                                             |
+| Root [node](MDL-MDX-File-Format#node-structures) offset         | [uint32](GFF-File-Format#gff-data-types)      | 8 (0x8)     | offset to the model's root [node](MDL-MDX-File-Format#node-structures).                                                   |
+| Parent [node](MDL-MDX-File-Format#node-structures) offset       | [uint32](GFF-File-Format#gff-data-types)      | 12 (0xC)    | offset to this [node](MDL-MDX-File-Format#node-structures)'s parent node (0 if root). Field #6 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) node header structure ("location of parent node").                                     |
+| position                 | [float](GFF-File-Format#gff-data-types)    | 16 (0x10)    | [node](MDL-MDX-File-Format#node-structures) position in local space (X, Y, Z). Fields #7-9 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) node header structure ("position X/Y/Z, same value as position controller").                                            |
+| orientation              | [float](GFF-File-Format#gff-data-types)    | 28 (0x1C)    | [node](MDL-MDX-File-Format#node-structures) orientation as quaternion (W, X, Y, Z). Fields #10-13 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) node header structure ("rotation W/X/Y/Z, same value as rotation controller").                                       |
+| Child array offset       | [uint32](GFF-File-Format#gff-data-types)      | 44 (0x2C)    | offset to array of child [node](MDL-MDX-File-Format#node-structures) offsets. Field #14 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) node header structure ("location of the array of child node locations").                                             |
+| Child count              | [uint32](GFF-File-Format#gff-data-types)      | 48 (0x30)    | Number of child [nodes](MDL-MDX-File-Format#node-structures). Field #15 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) node header structure ("number of items in array in item 8").                                                             |
+| Child Count (dup)        | [uint32](GFF-File-Format#gff-data-types)      | 52 (0x34)    | Duplicate value of child count. Field #16 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) node header structure ("duplicate of item 9").                                                    |
+| [controller](MDL-MDX-File-Format#controllers) array offset  | [uint32](GFF-File-Format#gff-data-types)      | 56 (0x38)    | offset to array of [controller](MDL-MDX-File-Format#controllers) structures. Field #17 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) node header structure ("location of the array of controllers").                                          |
+| [controller](MDL-MDX-File-Format#controllers) count         | [uint32](GFF-File-Format#gff-data-types)      | 60 (0x3C)    | Number of [controllers](MDL-MDX-File-Format#controllers) attached to this [node](MDL-MDX-File-Format#node-structures). Field #18 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) node header structure ("number of items in array in item 11").                                       |
+| [controller](MDL-MDX-File-Format#controllers) Count (dup)   | [uint32](GFF-File-Format#gff-data-types)      | 64 (0x40)    | Duplicate value of [controller](MDL-MDX-File-Format#controllers) count. Field #19 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) node header structure ("duplicate of item 12").                                               |
+| [controller](MDL-MDX-File-Format#controllers) data offset   | [uint32](GFF-File-Format#gff-data-types)      | 68 (0x44)    | offset to [controller](MDL-MDX-File-Format#controllers) [keyframe](MDL-MDX-File-Format#controller-structure)/data array. Field #20 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) node header structure ("location of the array of controller data").                                          |
+| [controller](MDL-MDX-File-Format#controllers) data count    | [uint32](GFF-File-Format#gff-data-types)      | 72 (0x48)    | Number of floats in [controller](MDL-MDX-File-Format#controllers) data array. Field #21 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) node header structure ("number of items in array in item 14").                                         |
+| [controller](MDL-MDX-File-Format#controllers) data count    | [uint32](GFF-File-Format#gff-data-types)      | 76 (0x4C)    | Duplicate value of [controller](MDL-MDX-File-Format#controllers) data count. Field #22 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) node header structure ("duplicate of item 15").                                          |
 
 **Reference**: [`vendor/mdlops/MDLOpsM.pm:172`](https://github.com/th3w1zard1/mdlops/blob/master/MDLOpsM.pm#L172) - [node](MDL-MDX-File-Format#node-structures) header structure definition  
 **Reference**: [`vendor/mdlops/MDLOpsM.pm:1590-1622`](https://github.com/th3w1zard1/mdlops/blob/master/MDLOpsM.pm#L1590-L1622) - [node](MDL-MDX-File-Format#node-structures) header reading  
 **Reference**: [`vendor/reone/src/libs/graphics/format/mdlmdxreader.cpp:135-150`](https://github.com/th3w1zard1/reone/blob/master/src/libs/graphics/format/mdlmdxreader.cpp#L135-L150) - [node](MDL-MDX-File-Format#node-structures) header reading  
 **Reference**: [`vendor/kotorblender/io_scene_kotor/format/mdl/reader.py:189-250`](https://github.com/th3w1zard1/kotorblender/blob/master/io_scene_kotor/format/mdl/reader.py#L189-L250) - [node](MDL-MDX-File-Format#node-structures) header reading and [node](MDL-MDX-File-Format#node-structures) type processing  
 **Reference**: [`vendor/reone/src/libs/graphics/format/mdlmdxreader.cpp:153-155`](https://github.com/th3w1zard1/reone/blob/master/src/libs/graphics/format/mdlmdxreader.cpp#L153-L155) - Unsupported [node](MDL-MDX-File-Format#node-structures) flags validation  
-**Reference**: [`vendor/kotor/docs/mdl.md:9-27`](https://github.com/th3w1zard1/kotor/blob/master/docs/mdl.md#node-chunk) - [node](MDL-MDX-File-Format#node-structures) chunk structure analysis with byte-level layout
+**Reference**: [`vendor/kotor/docs/mdl.md:9-27`](https://github.com/th3w1zard1/kotor/blob/master/docs/mdl.md#node-chunk) - [node](MDL-MDX-File-Format#node-structures) chunk structure analysis with [byte](GFF-File-Format#gff-data-types)-level layout
 
 **Note:** The orientation [quaternion](MDL-MDX-File-Format#node-header) is stored in W, X, Y, Z order. The [node](MDL-MDX-File-Format#node-structures) index (offset 2) is a sequential identifier used for [node](MDL-MDX-File-Format#node-structures) lookup. [controllers](MDL-MDX-File-Format#controllers) are stored separately from the [node](MDL-MDX-File-Format#node-structures) structure and referenced via offsets.
 
 ### Trimesh header
 
-The Trimesh header defines static mesh [geometry](MDL-MDX-File-Format#geometry-header) and is 332 bytes in KotOR 1 and 340 bytes in KotOR 2 models. This header immediately follows the 80-byte [node](MDL-MDX-File-Format#node-structures) header.
+The Trimesh header defines static mesh [geometry](MDL-MDX-File-Format#geometry-header) and is 332 bytes in KotOR 1 and 340 bytes in KotOR 2 models. This header immediately follows the 80-[byte](GFF-File-Format#gff-data-types) [node](MDL-MDX-File-Format#node-structures) header.
 
 | Name                         | type         | offset     | Description                                                                                 |
 | ---------------------------- | ------------ | ---------- | ------------------------------------------------------------------------------------------- |
-| Function pointer 0           | uint32       | 0 (0x0)         | Game engine function pointer (version-specific).                                            |
-| Function pointer 1           | uint32       | 4 (0x4)         | Secondary game engine function pointer.                                                     |
-| [faces](MDL-MDX-File-Format#face-structure) array offset           | uint32       | 8 (0x8)         | offset to [face](MDL-MDX-File-Format#face-structure) definitions array.                                                           |
-| [faces](MDL-MDX-File-Format#face-structure) count                  | uint32       | 12 (0xC)        | Number of triangular [faces](MDL-MDX-File-Format#face-structure) in the mesh.                                                     |
-| [faces](MDL-MDX-File-Format#face-structure) Count (dup)            | uint32       | 16 (0x10)        | Duplicate of [faces](MDL-MDX-File-Format#face-structure) count.                                                                   |
-| [bounding box](MDL-MDX-File-Format#model-header) Min             | float     | 20 (0x14)        | Minimum [bounding box](MDL-MDX-File-Format#model-header) coordinates (X, Y, Z).                                                 |
-| [bounding box](MDL-MDX-File-Format#model-header) Max             | float     | 32 (0x20)        | Maximum [bounding box](MDL-MDX-File-Format#model-header) coordinates (X, Y, Z).                                                 |
-| Radius                       | float        | 44 (0x2C)        | Bounding sphere radius.                                                                     |
-| Average Point X               | float     | 48 (0x30)        | Average [vertex](MDL-MDX-File-Format#vertex-structure) position X coordinate (centroid). Field #13 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) trimesh header structure.                                                         |
-| Average Point Y               | float     | 52 (0x34)        | Average [vertex](MDL-MDX-File-Format#vertex-structure) position Y coordinate (centroid). Field #14 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) trimesh header structure.                                                         |
-| Average Point Z               | float     | 56 (0x38)        | Average [vertex](MDL-MDX-File-Format#vertex-structure) position Z coordinate (centroid). Field #15 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) trimesh header structure.                                                         |
-| Diffuse color R              | float     | 60 (0x3C)        | [material](MDL-MDX-File-Format#trimesh-header) diffuse color red component (range 0.0-1.0). Fields #16-18 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) trimesh header structure.                                            |
-| Diffuse color G              | float     | 64 (0x40)        | [material](MDL-MDX-File-Format#trimesh-header) diffuse color green component (range 0.0-1.0).                                            |
-| Diffuse color B              | float     | 68 (0x44)        | [material](MDL-MDX-File-Format#trimesh-header) diffuse color blue component (range 0.0-1.0).                                            |
-| Ambient color R               | float     | 72 (0x48)        | [material](MDL-MDX-File-Format#trimesh-header) ambient color red component (range 0.0-1.0). Fields #19-21 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) trimesh header structure.                                            |
-| Ambient color G               | float     | 76 (0x4C)        | [material](MDL-MDX-File-Format#trimesh-header) ambient color green component (range 0.0-1.0).                                            |
-| Ambient color B               | float     | 80 (0x50)        | [material](MDL-MDX-File-Format#trimesh-header) ambient color blue component (range 0.0-1.0).                                            |
-| Transparency Hint            | uint32       | 84 (0x54)        | Transparency rendering mode. Field #22 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) trimesh header structure (described as "unknown" float).                                                                |
-| [texture](TPC-File-Format) 0 Name               | byte     | 88 (0x58)        | Primary diffuse [texture](TPC-File-Format) name ([null-terminated](https://en.cppreference.com/w/c/string/byte)). Field #23 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) trimesh header structure ("name for texture map 1").                                             |
-| [texture](TPC-File-Format) 1 Name               | byte     | 120 (0x78)       | Secondary [texture](TPC-File-Format) name, often lightmap ([null-terminated](https://en.cppreference.com/w/c/string/byte)). Field #24 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) trimesh header structure ("name for texture map 2").                                   |
-| [texture](TPC-File-Format) 2 Name               | byte     | 152 (0x98)       | Tertiary [texture](TPC-File-Format) name ([null-terminated](https://en.cppreference.com/w/c/string/byte)). Note: Field #25 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) describes offset 152 as "unknown" (24 bytes), which may include texture 2 and 3 names.                                                    |
-| [texture](TPC-File-Format) 3 Name               | byte     | 164 (0xA4)       | Quaternary [texture](TPC-File-Format) name ([null-terminated](https://en.cppreference.com/w/c/string/byte)).                                                  |
-| indices count array offset   | uint32       | 176 (0xB0)       | offset to [vertex](MDL-MDX-File-Format#vertex-structure) indices count array.                                                       |
-| indices count array count    | uint32       | 180 (0xB4)       | Number of entries in indices count array.                                                   |
-| indices count array count    | uint32       | 184 (0xB8)       | Duplicate of indices count array count.                                                     |
-| indices offset array offset  | uint32       | 188 (0xBC)       | offset to [vertex](MDL-MDX-File-Format#vertex-structure) indices offset array.                                                      |
-| indices offset array count   | uint32       | 192 (0xC0)       | Number of entries in indices offset array.                                                  |
-| indices offset array count   | uint32       | 196 (0xC4)       | Duplicate of indices offset array count.                                                    |
-| Inverted Counter array offset| uint32       | 200 (0xC8)       | offset to inverted counter array.                                                           |
-| Inverted Counter array count | uint32       | 204 (0xCC)       | Number of entries in inverted counter array.                                                |
-| Inverted Counter array count | uint32       | 208 (0xD0)       | Duplicate of inverted counter array count.                                                  |
-| Unknown values               | int32     | 212 (0xD4)       | Typically `{-1, -1, 0}`. Purpose unknown.                                                   |
-| Saber Unknown data           | byte      | 224 (0xE0)       | data specific to lightsaber [meshes](MDL-MDX-File-Format#trimesh-header).                                                         |
-| Unknown                      | uint32       | 232 (0xE8)       | Purpose unknown.                                                                            |
-| UV Direction X               | float        | 236 (0xEC)       | UV [animation](MDL-MDX-File-Format#animation-header) direction X component.                                                         |
-| UV Direction Y               | float        | 240 (0xF0)       | UV [animation](MDL-MDX-File-Format#animation-header) direction Y component.                                                         |
-| UV Jitter                    | float        | 244 (0xF4)       | UV [animation](MDL-MDX-File-Format#animation-header) jitter amount.                                                                 |
-| UV Jitter Speed              | float        | 248 (0xF8)       | UV [animation](MDL-MDX-File-Format#animation-header) jitter speed.                                                                  |
-| MDX [vertex](MDL-MDX-File-Format#vertex-structure) size              | uint32       | 252 (0xFC)       | size in bytes of each [vertex](MDL-MDX-File-Format#vertex-structure) in MDX data.                                                   |
-| MDX data flags               | uint32       | 256 (0x100)       | bitmask of present [vertex](MDL-MDX-File-Format#vertex-structure) attributes (see [MDX Data Bitmap Masks](#mdx-data-bitmap-masks)).|
-| MDX [vertices](MDL-MDX-File-Format#vertex-structure) offset          | int32        | 260 (0x104)       | Relative offset to [vertex](MDL-MDX-File-Format#vertex-structure) positions in MDX (or -1 if none).                                 |
-| MDX Normals offset           | int32        | 264 (0x108)       | Relative offset to [vertex](MDL-MDX-File-Format#vertex-structure) normals in MDX (or -1 if none).                                   |
-| MDX [vertex](MDL-MDX-File-Format#vertex-structure) colors offset     | int32        | 268 (0x10C)       | Relative offset to [vertex](MDL-MDX-File-Format#vertex-structure) colors in MDX (or -1 if none).                                    |
-| MDX Tex 0 UVs offset         | int32        | 272 (0x110)       | Relative offset to primary [texture](TPC-File-Format) UVs in MDX (or -1 if none).                              |
-| MDX Tex 1 UVs offset         | int32        | 276 (0x114)       | Relative offset to secondary [texture](TPC-File-Format) UVs in MDX (or -1 if none).                            |
-| MDX Tex 2 UVs offset         | int32        | 280 (0x118)       | Relative offset to tertiary [texture](TPC-File-Format) UVs in MDX (or -1 if none).                             |
-| MDX Tex 3 UVs offset         | int32        | 284 (0x11C)       | Relative offset to quaternary [texture](TPC-File-Format) UVs in MDX (or -1 if none).                           |
-| MDX Tangent Space offset     | int32        | 288 (0x120)       | Relative offset to tangent space data in MDX (or -1 if none).                               |
-| MDX Unknown offset 1         | int32        | 292 (0x124)       | Relative offset to unknown MDX data (or -1 if none).                                        |
-| MDX Unknown offset 2         | int32        | 296 (0x128)       | Relative offset to unknown MDX data (or -1 if none).                                        |
-| MDX Unknown offset 3         | int32        | 300 (0x12C)       | Relative offset to unknown MDX data (or -1 if none).                                        |
-| [vertex](MDL-MDX-File-Format#vertex-structure) count                 | uint16       | 304 (0x130)       | Number of [vertices](MDL-MDX-File-Format#vertex-structure) in the [mesh](MDL-MDX-File-Format#trimesh-header).                                                             |
-| [texture](TPC-File-Format) count                | uint16       | 306 (0x132)       | Number of [textures](TPC-File-Format) used by the [mesh](MDL-MDX-File-Format#trimesh-header).                                                        |
-| Lightmapped                  | uint8        | 308 (0x134)       | `1` if [mesh](MDL-MDX-File-Format#trimesh-header) uses lightmap, `0` otherwise.                                                   |
-| Rotate [texture](TPC-File-Format)               | uint8        | 309 (0x135)       | `1` if [texture](TPC-File-Format) should rotate, `0` otherwise.                                                |
-| Background [geometry](MDL-MDX-File-Format#geometry-header)          | uint8        | 310 (0x136)       | `1` if background [geometry](MDL-MDX-File-Format#geometry-header), `0` otherwise.                                                  |
-| Shadow                       | uint8        | 311 (0x137)       | `1` if [mesh](MDL-MDX-File-Format#trimesh-header) casts shadows, `0` otherwise.                                                   |
-| Beaming                      | uint8        | 312 (0x138)       | `1` if beaming effect enabled, `0` otherwise.                                               |
-| Render                       | uint8        | 313 (0x139)       | `1` if [mesh](MDL-MDX-File-Format#trimesh-header) is renderable, `0` if hidden.                                                   |
-| Unknown flag                 | uint8        | 314 (0x13A)       | Purpose unknown (possibly UV [animation](MDL-MDX-File-Format#animation-header) enable).                                             |
-| Padding                      | uint8        | 315 (0x13B)       | Padding byte.                                                                               |
-| Total Area                   | float        | 316 (0x13C)       | Total surface area of all [faces](MDL-MDX-File-Format#face-structure).                                                            |
-| Unknown                      | uint32       | 320 (0x140)       | Purpose unknown.                                                                            |
-| **K2 Unknown 1**             | **uint32**   | **324**    | **KotOR 2 only:** Additional unknown field.                                                 |
-| **K2 Unknown 2**             | **uint32**   | **328**    | **KotOR 2 only:** Additional unknown field.                                                 |
-| MDX data offset              | uint32       | 324/332    | Absolute offset to this [mesh](MDL-MDX-File-Format#trimesh-header)'s [vertex](MDL-MDX-File-Format#vertex-structure) data in the MDX files.                                 |
-| MDL [vertices](MDL-MDX-File-Format#vertex-structure) offset          | uint32       | 328/336    | offset to [vertex](MDL-MDX-File-Format#vertex-structure) coordinate array in MDL file (for [walkmesh](BWM-File-Format)/[AABB](BWM-File-Format#aabb-tree) [nodes](MDL-MDX-File-Format#node-structures)).                    |
+| Function pointer 0           | [uint32](GFF-File-Format#gff-data-types)       | 0 (0x0)         | Game engine function pointer (version-specific).                                            |
+| Function pointer 1           | [uint32](GFF-File-Format#gff-data-types)       | 4 (0x4)         | Secondary game engine function pointer.                                                     |
+| [faces](MDL-MDX-File-Format#face-structure) array offset           | [uint32](GFF-File-Format#gff-data-types)       | 8 (0x8)         | offset to [face](MDL-MDX-File-Format#face-structure) definitions array.                                                           |
+| [faces](MDL-MDX-File-Format#face-structure) count                  | [uint32](GFF-File-Format#gff-data-types)       | 12 (0xC)        | Number of triangular [faces](MDL-MDX-File-Format#face-structure) in the mesh.                                                     |
+| [faces](MDL-MDX-File-Format#face-structure) Count (dup)            | [uint32](GFF-File-Format#gff-data-types)       | 16 (0x10)        | Duplicate of [faces](MDL-MDX-File-Format#face-structure) count.                                                                   |
+| [bounding box](MDL-MDX-File-Format#model-header) Min             | [float](GFF-File-Format#gff-data-types)     | 20 (0x14)        | Minimum [bounding box](MDL-MDX-File-Format#model-header) coordinates (X, Y, Z).                                                 |
+| [bounding box](MDL-MDX-File-Format#model-header) Max             | [float](GFF-File-Format#gff-data-types)     | 32 (0x20)        | Maximum [bounding box](MDL-MDX-File-Format#model-header) coordinates (X, Y, Z).                                                 |
+| Radius                       | [float](GFF-File-Format#gff-data-types)        | 44 (0x2C)        | Bounding sphere radius.                                                                     |
+| Average Point X               | [float](GFF-File-Format#gff-data-types)     | 48 (0x30)        | Average [vertex](MDL-MDX-File-Format#vertex-structure) position X coordinate (centroid). Field #13 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) trimesh header structure.                                                         |
+| Average Point Y               | [float](GFF-File-Format#gff-data-types)     | 52 (0x34)        | Average [vertex](MDL-MDX-File-Format#vertex-structure) position Y coordinate (centroid). Field #14 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) trimesh header structure.                                                         |
+| Average Point Z               | [float](GFF-File-Format#gff-data-types)     | 56 (0x38)        | Average [vertex](MDL-MDX-File-Format#vertex-structure) position Z coordinate (centroid). Field #15 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) trimesh header structure.                                                         |
+| Diffuse color R              | [float](GFF-File-Format#gff-data-types)     | 60 (0x3C)        | [material](MDL-MDX-File-Format#trimesh-header) diffuse color red component (range 0.0-1.0). Fields #16-18 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) trimesh header structure.                                            |
+| Diffuse color G              | [float](GFF-File-Format#gff-data-types)     | 64 (0x40)        | [material](MDL-MDX-File-Format#trimesh-header) diffuse color green component (range 0.0-1.0).                                            |
+| Diffuse color B              | [float](GFF-File-Format#gff-data-types)     | 68 (0x44)        | [material](MDL-MDX-File-Format#trimesh-header) diffuse color blue component (range 0.0-1.0).                                            |
+| Ambient color R               | [float](GFF-File-Format#gff-data-types)     | 72 (0x48)        | [material](MDL-MDX-File-Format#trimesh-header) ambient color red component (range 0.0-1.0). Fields #19-21 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) trimesh header structure.                                            |
+| Ambient color G               | [float](GFF-File-Format#gff-data-types)     | 76 (0x4C)        | [material](MDL-MDX-File-Format#trimesh-header) ambient color green component (range 0.0-1.0).                                            |
+| Ambient color B               | [float](GFF-File-Format#gff-data-types)     | 80 (0x50)        | [material](MDL-MDX-File-Format#trimesh-header) ambient color blue component (range 0.0-1.0).                                            |
+| Transparency Hint            | [uint32](GFF-File-Format#gff-data-types)       | 84 (0x54)        | Transparency rendering mode. Field #22 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) trimesh header structure (described as "unknown" float).                                                                |
+| [texture](TPC-File-Format) 0 Name               | [byte](GFF-File-Format#gff-data-types)     | 88 (0x58)        | Primary diffuse [texture](TPC-File-Format) name ([null-terminated](https://en.cppreference.com/w/c/string/byte)). Field #23 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) trimesh header structure ("name for texture map 1").                                             |
+| [texture](TPC-File-Format) 1 Name               | [byte](GFF-File-Format#gff-data-types)     | 120 (0x78)       | Secondary [texture](TPC-File-Format) name, often lightmap ([null-terminated](https://en.cppreference.com/w/c/string/byte)). Field #24 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) trimesh header structure ("name for texture map 2").                                   |
+| [texture](TPC-File-Format) 2 Name               | [byte](GFF-File-Format#gff-data-types)     | 152 (0x98)       | Tertiary [texture](TPC-File-Format) name ([null-terminated](https://en.cppreference.com/w/c/string/byte)). Note: Field #25 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) describes offset 152 as "unknown" (24 bytes), which may include texture 2 and 3 names.                                                    |
+| [texture](TPC-File-Format) 3 Name               | [byte](GFF-File-Format#gff-data-types)     | 164 (0xA4)       | Quaternary [texture](TPC-File-Format) name ([null-terminated](https://en.cppreference.com/w/c/string/byte)).                                                  |
+| indices count array offset   | [uint32](GFF-File-Format#gff-data-types)       | 176 (0xB0)       | offset to [vertex](MDL-MDX-File-Format#vertex-structure) indices count array.                                                       |
+| indices count array count    | [uint32](GFF-File-Format#gff-data-types)       | 180 (0xB4)       | Number of entries in indices count array.                                                   |
+| indices count array count    | [uint32](GFF-File-Format#gff-data-types)       | 184 (0xB8)       | Duplicate of indices count array count.                                                     |
+| indices offset array offset  | [uint32](GFF-File-Format#gff-data-types)       | 188 (0xBC)       | offset to [vertex](MDL-MDX-File-Format#vertex-structure) indices offset array.                                                      |
+| indices offset array count   | [uint32](GFF-File-Format#gff-data-types)       | 192 (0xC0)       | Number of entries in indices offset array.                                                  |
+| indices offset array count   | [uint32](GFF-File-Format#gff-data-types)       | 196 (0xC4)       | Duplicate of indices offset array count.                                                    |
+| Inverted Counter array offset| [uint32](GFF-File-Format#gff-data-types)       | 200 (0xC8)       | offset to inverted counter array.                                                           |
+| Inverted Counter array count | [uint32](GFF-File-Format#gff-data-types)       | 204 (0xCC)       | Number of entries in inverted counter array.                                                |
+| Inverted Counter array count | [uint32](GFF-File-Format#gff-data-types)       | 208 (0xD0)       | Duplicate of inverted counter array count.                                                  |
+| Unknown values               | [int32](GFF-File-Format#gff-data-types)     | 212 (0xD4)       | Typically `{-1, -1, 0}`. Purpose unknown.                                                   |
+| Saber Unknown data           | [byte](GFF-File-Format#gff-data-types)      | 224 (0xE0)       | data specific to lightsaber [meshes](MDL-MDX-File-Format#trimesh-header).                                                         |
+| Unknown                      | [uint32](GFF-File-Format#gff-data-types)       | 232 (0xE8)       | Purpose unknown.                                                                            |
+| UV Direction X               | [float](GFF-File-Format#gff-data-types)        | 236 (0xEC)       | UV [animation](MDL-MDX-File-Format#animation-header) direction X component.                                                         |
+| UV Direction Y               | [float](GFF-File-Format#gff-data-types)        | 240 (0xF0)       | UV [animation](MDL-MDX-File-Format#animation-header) direction Y component.                                                         |
+| UV Jitter                    | [float](GFF-File-Format#gff-data-types)        | 244 (0xF4)       | UV [animation](MDL-MDX-File-Format#animation-header) jitter amount.                                                                 |
+| UV Jitter Speed              | [float](GFF-File-Format#gff-data-types)        | 248 (0xF8)       | UV [animation](MDL-MDX-File-Format#animation-header) jitter speed.                                                                  |
+| MDX [vertex](MDL-MDX-File-Format#vertex-structure) size              | [uint32](GFF-File-Format#gff-data-types)       | 252 (0xFC)       | size in bytes of each [vertex](MDL-MDX-File-Format#vertex-structure) in MDX data.                                                   |
+| MDX data flags               | [uint32](GFF-File-Format#gff-data-types)       | 256 (0x100)       | [bitmask](GFF-File-Format#gff-data-types) of present [vertex](MDL-MDX-File-Format#vertex-structure) attributes (see [MDX Data Bitmap Masks](#mdx-data-bitmap-masks)).|
+| MDX [vertices](MDL-MDX-File-Format#vertex-structure) offset          | [int32](GFF-File-Format#gff-data-types)        | 260 (0x104)       | Relative offset to [vertex](MDL-MDX-File-Format#vertex-structure) positions in MDX (or -1 if none).                                 |
+| MDX Normals offset           | [int32](GFF-File-Format#gff-data-types)        | 264 (0x108)       | Relative offset to [vertex](MDL-MDX-File-Format#vertex-structure) normals in MDX (or -1 if none).                                   |
+| MDX [vertex](MDL-MDX-File-Format#vertex-structure) colors offset     | [int32](GFF-File-Format#gff-data-types)        | 268 (0x10C)       | Relative offset to [vertex](MDL-MDX-File-Format#vertex-structure) colors in MDX (or -1 if none).                                    |
+| MDX Tex 0 UVs offset         | [int32](GFF-File-Format#gff-data-types)        | 272 (0x110)       | Relative offset to primary [texture](TPC-File-Format) UVs in MDX (or -1 if none).                              |
+| MDX Tex 1 UVs offset         | [int32](GFF-File-Format#gff-data-types)        | 276 (0x114)       | Relative offset to secondary [texture](TPC-File-Format) UVs in MDX (or -1 if none).                            |
+| MDX Tex 2 UVs offset         | [int32](GFF-File-Format#gff-data-types)        | 280 (0x118)       | Relative offset to tertiary [texture](TPC-File-Format) UVs in MDX (or -1 if none).                             |
+| MDX Tex 3 UVs offset         | [int32](GFF-File-Format#gff-data-types)        | 284 (0x11C)       | Relative offset to quaternary [texture](TPC-File-Format) UVs in MDX (or -1 if none).                           |
+| MDX Tangent Space offset     | [int32](GFF-File-Format#gff-data-types)        | 288 (0x120)       | Relative offset to tangent space data in MDX (or -1 if none).                               |
+| MDX Unknown offset 1         | [int32](GFF-File-Format#gff-data-types)        | 292 (0x124)       | Relative offset to unknown MDX data (or -1 if none).                                        |
+| MDX Unknown offset 2         | [int32](GFF-File-Format#gff-data-types)        | 296 (0x128)       | Relative offset to unknown MDX data (or -1 if none).                                        |
+| MDX Unknown offset 3         | [int32](GFF-File-Format#gff-data-types)        | 300 (0x12C)       | Relative offset to unknown MDX data (or -1 if none).                                        |
+| [vertex](MDL-MDX-File-Format#vertex-structure) count                 | [uint16](GFF-File-Format#gff-data-types)       | 304 (0x130)       | Number of [vertices](MDL-MDX-File-Format#vertex-structure) in the [mesh](MDL-MDX-File-Format#trimesh-header).                                                             |
+| [texture](TPC-File-Format) count                | [uint16](GFF-File-Format#gff-data-types)       | 306 (0x132)       | Number of [textures](TPC-File-Format) used by the [mesh](MDL-MDX-File-Format#trimesh-header).                                                        |
+| Lightmapped                  | [uint8](GFF-File-Format#gff-data-types)        | 308 (0x134)       | `1` if [mesh](MDL-MDX-File-Format#trimesh-header) uses lightmap, `0` otherwise.                                                   |
+| Rotate [texture](TPC-File-Format)               | [uint8](GFF-File-Format#gff-data-types)        | 309 (0x135)       | `1` if [texture](TPC-File-Format) should rotate, `0` otherwise.                                                |
+| Background [geometry](MDL-MDX-File-Format#geometry-header)          | [uint8](GFF-File-Format#gff-data-types)        | 310 (0x136)       | `1` if background [geometry](MDL-MDX-File-Format#geometry-header), `0` otherwise.                                                  |
+| Shadow                       | [uint8](GFF-File-Format#gff-data-types)        | 311 (0x137)       | `1` if [mesh](MDL-MDX-File-Format#trimesh-header) casts shadows, `0` otherwise.                                                   |
+| Beaming                      | [uint8](GFF-File-Format#gff-data-types)        | 312 (0x138)       | `1` if beaming effect enabled, `0` otherwise.                                               |
+| Render                       | [uint8](GFF-File-Format#gff-data-types)        | 313 (0x139)       | `1` if [mesh](MDL-MDX-File-Format#trimesh-header) is renderable, `0` if hidden.                                                   |
+| Unknown [flag](GFF-File-Format#gff-data-types)                 | [uint8](GFF-File-Format#gff-data-types)        | 314 (0x13A)       | Purpose unknown (possibly UV [animation](MDL-MDX-File-Format#animation-header) enable).                                             |
+| Padding                      | [uint8](GFF-File-Format#gff-data-types)        | 315 (0x13B)       | Padding [byte](GFF-File-Format#gff-data-types).                                                                               |
+| Total Area                   | [float](GFF-File-Format#gff-data-types)        | 316 (0x13C)       | Total surface area of all [faces](MDL-MDX-File-Format#face-structure).                                                            |
+| Unknown                      | [uint32](GFF-File-Format#gff-data-types)       | 320 (0x140)       | Purpose unknown.                                                                            |
+| **K2 Unknown 1**             | **[uint32](GFF-File-Format#gff-data-types)**   | **324**    | **KotOR 2 only:** Additional unknown field.                                                 |
+| **K2 Unknown 2**             | **[uint32](GFF-File-Format#gff-data-types)**   | **328**    | **KotOR 2 only:** Additional unknown field.                                                 |
+| MDX data offset              | [uint32](GFF-File-Format#gff-data-types)       | 324/332    | Absolute offset to this [mesh](MDL-MDX-File-Format#trimesh-header)'s [vertex](MDL-MDX-File-Format#vertex-structure) data in the MDX files.                                 |
+| MDL [vertices](MDL-MDX-File-Format#vertex-structure) offset          | [uint32](GFF-File-Format#gff-data-types)       | 328/336    | offset to [vertex](MDL-MDX-File-Format#vertex-structure) coordinate array in MDL file (for [walkmesh](BWM-File-Format)/[AABB](BWM-File-Format#aabb-tree) [nodes](MDL-MDX-File-Format#node-structures)).                    |
 
 ### Danglymesh header
 
@@ -421,13 +421,13 @@ The Danglymesh header extends the Trimesh header with 28 additional bytes for ph
 | Name                   | type    | offset     | Description                                                                      |
 | ---------------------- | ------- | ---------- | -------------------------------------------------------------------------------- |
 | *Trimesh header*       | *...*   | *0-331*    | *Standard Trimesh Header (332 bytes K1, 340 bytes K2).*                          |
-| Constraints offset     | uint32  | 332/340    | offset to [vertex](MDL-MDX-File-Format#vertex-structure) constraint values array.                                        |
-| Constraints count      | uint32  | 336/344    | Number of [vertex](MDL-MDX-File-Format#vertex-structure) constraints (matches [vertex](MDL-MDX-File-Format#vertex-structure) count).                             |
-| Constraints Count (dup)| uint32  | 340/348    | Duplicate of constraints count.                                                  |
-| Displacement           | float   | 344/352    | Maximum displacement distance for physics simulation.                            |
-| Tightness              | float   | 348/356    | Tightness/stiffness of the spring simulation (0.0-1.0).                          |
-| Period                 | float   | 352/360    | Oscillation period in seconds.                                                   |
-| Unknown                | uint32  | 356/364    | Purpose unknown. Field #7 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) danglymesh header structure.                                                                 |
+| Constraints offset     | [uint32](GFF-File-Format#gff-data-types)  | 332/340    | offset to [vertex](MDL-MDX-File-Format#vertex-structure) constraint values array.                                        |
+| Constraints count      | [uint32](GFF-File-Format#gff-data-types)  | 336/344    | Number of [vertex](MDL-MDX-File-Format#vertex-structure) constraints (matches [vertex](MDL-MDX-File-Format#vertex-structure) count).                             |
+| Constraints Count (dup)| [uint32](GFF-File-Format#gff-data-types)  | 340/348    | Duplicate of constraints count.                                                  |
+| Displacement           | [float](GFF-File-Format#gff-data-types)   | 344/352    | Maximum displacement distance for physics simulation.                            |
+| Tightness              | [float](GFF-File-Format#gff-data-types)   | 348/356    | Tightness/stiffness of the spring simulation (0.0-1.0).                          |
+| Period                 | [float](GFF-File-Format#gff-data-types)   | 352/360    | Oscillation period in seconds.                                                   |
+| Unknown                | [uint32](GFF-File-Format#gff-data-types)  | 356/364    | Purpose unknown. Field #7 in [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) danglymesh header structure.                                                                 |
 
 **Reference**: [`vendor/mdlops/MDLOpsM.pm:289`](https://github.com/th3w1zard1/mdlops/blob/master/MDLOpsM.pm#L289) - Danglymesh header structure definition  
 **Reference**: [`vendor/reone/src/libs/graphics/format/mdlmdxreader.cpp:297-320`](https://github.com/th3w1zard1/reone/blob/master/src/libs/graphics/format/mdlmdxreader.cpp#L297-L320) - Danglymesh constraint and [vertex](MDL-MDX-File-Format#vertex-structure) position reading  
@@ -440,20 +440,20 @@ The Skinmesh header extends the Trimesh header with 100 additional bytes for ske
 | Name                                  | type       | offset     | Description                                                                      |
 | ------------------------------------- | ---------- | ---------- | -------------------------------------------------------------------------------- |
 | *Trimesh header*                      | *...*      | *0-331*    | *Standard Trimesh Header (332 bytes K1, 340 bytes K2).*                          |
-| Unknown Weights                       | int32   | 332/340    | Purpose unknown (possibly compilation weights).                                  |
-| MDX Bone Weights offset               | uint32     | 344/352    | offset to bone weight data in MDX file (4 floats per [vertex](MDL-MDX-File-Format#vertex-structure)).                    |
-| MDX Bone indices offset               | uint32     | 348/356    | offset to bone index data in MDX file (4 floats per [vertex](MDL-MDX-File-Format#vertex-structure), cast to uint16).    |
-| Bone Map offset                       | uint32     | 352/360    | offset to bone map array (maps local bone indices to skeleton bone numbers).    |
-| Bone Map count                        | uint32     | 356/364    | Number of bones referenced by this mesh (max 16).                                |
-| QBones offset                         | uint32     | 360/368    | offset to [quaternion](MDL-MDX-File-Format#node-header) bind pose array (4 floats per bone).                        |
-| QBones count                          | uint32     | 364/372    | Number of [quaternion](MDL-MDX-File-Format#node-header) bind poses.                                                 |
-| QBones Count (dup)                    | uint32     | 368/376    | Duplicate of QBones count.                                                       |
-| TBones offset                         | uint32     | 372/380    | offset to translation bind pose array (3 floats per bone).                       |
-| TBones count                          | uint32     | 376/384    | Number of translation bind poses.                                                |
-| TBones Count (dup)                    | uint32     | 380/388    | Duplicate of TBones count.                                                       |
-| Unknown array                         | uint32  | 384/392    | Purpose unknown.                                                                 |
-| Bone [node](MDL-MDX-File-Format#node-structures) Serial Numbers              | uint16 | 396/404    | Serial indices of bone nodes (0xFFFF for unused slots).                          |
-| Padding                               | uint16     | 428/436    | Padding for alignment.                                                           |
+| Unknown Weights                       | [int32](GFF-File-Format#gff-data-types)   | 332/340    | Purpose unknown (possibly compilation weights).                                  |
+| MDX Bone Weights offset               | [uint32](GFF-File-Format#gff-data-types)     | 344/352    | offset to bone weight data in MDX file (4 floats per [vertex](MDL-MDX-File-Format#vertex-structure)).                    |
+| MDX Bone indices offset               | [uint32](GFF-File-Format#gff-data-types)     | 348/356    | offset to bone index data in MDX file (4 floats per [vertex](MDL-MDX-File-Format#vertex-structure), cast to [uint16](GFF-File-Format#gff-data-types)).    |
+| Bone Map offset                       | [uint32](GFF-File-Format#gff-data-types)     | 352/360    | offset to bone map array (maps local bone indices to skeleton bone numbers).    |
+| Bone Map count                        | [uint32](GFF-File-Format#gff-data-types)     | 356/364    | Number of bones referenced by this mesh (max 16).                                |
+| QBones offset                         | [uint32](GFF-File-Format#gff-data-types)     | 360/368    | offset to [quaternion](MDL-MDX-File-Format#node-header) bind pose array (4 floats per bone).                        |
+| QBones count                          | [uint32](GFF-File-Format#gff-data-types)     | 364/372    | Number of [quaternion](MDL-MDX-File-Format#node-header) bind poses.                                                 |
+| QBones Count (dup)                    | [uint32](GFF-File-Format#gff-data-types)     | 368/376    | Duplicate of QBones count.                                                       |
+| TBones offset                         | [uint32](GFF-File-Format#gff-data-types)     | 372/380    | offset to translation bind pose array (3 floats per bone).                       |
+| TBones count                          | [uint32](GFF-File-Format#gff-data-types)     | 376/384    | Number of translation bind poses.                                                |
+| TBones Count (dup)                    | [uint32](GFF-File-Format#gff-data-types)     | 380/388    | Duplicate of TBones count.                                                       |
+| Unknown array                         | [uint32](GFF-File-Format#gff-data-types)  | 384/392    | Purpose unknown.                                                                 |
+| Bone [node](MDL-MDX-File-Format#node-structures) Serial Numbers              | [uint16](GFF-File-Format#gff-data-types) | 396/404    | Serial indices of bone nodes (0xFFFF for unused slots).                          |
+| Padding                               | [uint16](GFF-File-Format#gff-data-types)     | 428/436    | Padding for alignment.                                                           |
 
 **Reference**: [`vendor/mdlops/MDLOpsM.pm:181,193`](https://github.com/th3w1zard1/mdlops/blob/master/MDLOpsM.pm#L181-L193) - Skinmesh header structure definitions for K1 and K2  
 **Reference**: [`vendor/reone/src/libs/graphics/format/mdlmdxreader.cpp:263-295`](https://github.com/th3w1zard1/reone/blob/master/src/libs/graphics/format/mdlmdxreader.cpp#L263-L295) - Skinmesh header reading and bone [matrix](BWM-File-Format#walkable-adjacencies) computation  
@@ -466,11 +466,11 @@ The Lightsaber header extends the Trimesh header with 20 additional bytes for li
 | Name                   | type    | offset     | Description                                                                      |
 | ---------------------- | ------- | ---------- | -------------------------------------------------------------------------------- |
 | *Trimesh header*       | *...*   | *0-331*    | *Standard Trimesh Header (332 bytes K1, 340 bytes K2).*                          |
-| [vertices](MDL-MDX-File-Format#vertex-structure) offset        | uint32  | 332/340    | offset to [vertex](MDL-MDX-File-Format#vertex-structure) position array in MDL file (3 floats × 8 [vertices](MDL-MDX-File-Format#vertex-structure) × 20 pieces).|
-| TexCoords offset       | uint32  | 336/344    | offset to [texture](TPC-File-Format) coordinates array in MDL file (2 floats × 8 [vertices](MDL-MDX-File-Format#vertex-structure) × 20).   |
-| Normals offset         | uint32  | 340/348    | offset to [vertex](MDL-MDX-File-Format#vertex-structure) normals array in MDL file (3 floats × 8 [vertices](MDL-MDX-File-Format#vertex-structure) × 20).        |
-| Unknown 1              | uint32  | 344/352    | Purpose unknown.                                                                 |
-| Unknown 2              | uint32  | 348/356    | Purpose unknown.                                                                 |
+| [vertices](MDL-MDX-File-Format#vertex-structure) offset        | [uint32](GFF-File-Format#gff-data-types)  | 332/340    | offset to [vertex](MDL-MDX-File-Format#vertex-structure) position array in MDL file (3 floats × 8 [vertices](MDL-MDX-File-Format#vertex-structure) × 20 pieces).|
+| TexCoords offset       | [uint32](GFF-File-Format#gff-data-types)  | 336/344    | offset to [texture](TPC-File-Format) coordinates array in MDL file (2 floats × 8 [vertices](MDL-MDX-File-Format#vertex-structure) × 20).   |
+| Normals offset         | [uint32](GFF-File-Format#gff-data-types)  | 340/348    | offset to [vertex](MDL-MDX-File-Format#vertex-structure) normals array in MDL file (3 floats × 8 [vertices](MDL-MDX-File-Format#vertex-structure) × 20).        |
+| Unknown 1              | [uint32](GFF-File-Format#gff-data-types)  | 344/352    | Purpose unknown.                                                                 |
+| Unknown 2              | [uint32](GFF-File-Format#gff-data-types)  | 348/356    | Purpose unknown.                                                                 |
 
 **Reference**: [`vendor/mdlops/MDLOpsM.pm:2081`](https://github.com/th3w1zard1/mdlops/blob/master/MDLOpsM.pm#L2081) - Lightsaber header structure definition  
 **Reference**: [`vendor/reone/src/libs/graphics/format/mdlmdxreader.cpp:327-378`](https://github.com/th3w1zard1/reone/blob/master/src/libs/graphics/format/mdlmdxreader.cpp#L327-L378) - Lightsaber [vertex](MDL-MDX-File-Format#vertex-structure) data reading and reorganization
@@ -481,27 +481,27 @@ The Light header follows the [node](MDL-MDX-File-Format#node-structures) header 
 
 | Name                        | type    | offset | Description                                                                      |
 | --------------------------- | ------- | ------ | -------------------------------------------------------------------------------- |
-| Unknown/Padding             | float| 0 (0x0)     | Purpose unknown, possibly padding or reserved values.                            |
-| Flare Sizes offset          | uint32  | 16 (0x10)    | offset to flare sizes array (floats).                                            |
-| Flare Sizes count           | uint32  | 20 (0x14)    | Number of flare size entries.                                                    |
-| Flare Sizes Count (dup)     | uint32  | 24 (0x18)    | Duplicate of flare sizes count.                                                  |
-| Flare positions offset      | uint32  | 28 (0x1C)    | offset to flare positions array (floats, 0.0-1.0 along light ray).               |
-| Flare positions count       | uint32  | 32 (0x20)    | Number of flare position entries.                                                |
-| Flare positions Count (dup) | uint32  | 36 (0x24)    | Duplicate of flare positions count.                                              |
-| Flare color Shifts offset   | uint32  | 40 (0x28)    | offset to flare color shift array (RGB floats).                                  |
-| Flare color Shifts count    | uint32  | 44 (0x2C)    | Number of flare color shift entries.                                             |
-| Flare color Shifts count    | uint32  | 48 (0x30)    | Duplicate of flare color shifts count.                                           |
-| Flare [texture](TPC-File-Format) Names offset  | uint32  | 52 (0x34)    | offset to flare [texture](TPC-File-Format) name string offsets array.                               |
-| Flare [texture](TPC-File-Format) Names count   | uint32  | 56 (0x38)    | Number of flare [texture](TPC-File-Format) names.                                                   |
-| Flare [texture](TPC-File-Format) Names count   | uint32  | 60 (0x3C)    | Duplicate of flare [texture](TPC-File-Format) names count.                                          |
-| Flare Radius                | float   | 64 (0x40)    | Radius of the flare effect.                                                      |
-| Light Priority              | uint32  | 68 (0x44)    | Rendering priority for light culling/sorting.                                    |
-| Ambient Only                | uint32  | 72 (0x48)    | `1` if light only affects ambient, `0` for full lighting.                        |
-| Dynamic type                | uint32  | 76 (0x4C)    | type of dynamic lighting behavior.                                               |
-| Affect Dynamic              | uint32  | 80 (0x50)    | `1` if light affects dynamic objects, `0` otherwise.                             |
-| Shadow                      | uint32  | 84 (0x54)    | `1` if light casts shadows, `0` otherwise.                                       |
-| Flare                       | uint32  | 88 (0x58)    | `1` if lens flare effect enabled, `0` otherwise.                                 |
-| Fading Light                | uint32  | 92 (0x5C)    | `1` if light intensity fades with distance, `0` otherwise.                       |
+| Unknown/Padding             | [float](GFF-File-Format#gff-data-types)| 0 (0x0)     | Purpose unknown, possibly padding or reserved values.                            |
+| Flare Sizes offset          | [uint32](GFF-File-Format#gff-data-types)  | 16 (0x10)    | offset to flare sizes array (floats).                                            |
+| Flare Sizes count           | [uint32](GFF-File-Format#gff-data-types)  | 20 (0x14)    | Number of flare size entries.                                                    |
+| Flare Sizes Count (dup)     | [uint32](GFF-File-Format#gff-data-types)  | 24 (0x18)    | Duplicate of flare sizes count.                                                  |
+| Flare positions offset      | [uint32](GFF-File-Format#gff-data-types)  | 28 (0x1C)    | offset to flare positions array (floats, 0.0-1.0 along light ray).               |
+| Flare positions count       | [uint32](GFF-File-Format#gff-data-types)  | 32 (0x20)    | Number of flare position entries.                                                |
+| Flare positions Count (dup) | [uint32](GFF-File-Format#gff-data-types)  | 36 (0x24)    | Duplicate of flare positions count.                                              |
+| Flare color Shifts offset   | [uint32](GFF-File-Format#gff-data-types)  | 40 (0x28)    | offset to flare color shift array (RGB floats).                                  |
+| Flare color Shifts count    | [uint32](GFF-File-Format#gff-data-types)  | 44 (0x2C)    | Number of flare color shift entries.                                             |
+| Flare color Shifts count    | [uint32](GFF-File-Format#gff-data-types)  | 48 (0x30)    | Duplicate of flare color shifts count.                                           |
+| Flare [texture](TPC-File-Format) Names offset  | [uint32](GFF-File-Format#gff-data-types)  | 52 (0x34)    | offset to flare [texture](TPC-File-Format) name string offsets array.                               |
+| Flare [texture](TPC-File-Format) Names count   | [uint32](GFF-File-Format#gff-data-types)  | 56 (0x38)    | Number of flare [texture](TPC-File-Format) names.                                                   |
+| Flare [texture](TPC-File-Format) Names count   | [uint32](GFF-File-Format#gff-data-types)  | 60 (0x3C)    | Duplicate of flare [texture](TPC-File-Format) names count.                                          |
+| Flare Radius                | [float](GFF-File-Format#gff-data-types)   | 64 (0x40)    | Radius of the flare effect.                                                      |
+| Light Priority              | [uint32](GFF-File-Format#gff-data-types)  | 68 (0x44)    | Rendering priority for light culling/sorting.                                    |
+| Ambient Only                | [uint32](GFF-File-Format#gff-data-types)  | 72 (0x48)    | `1` if light only affects ambient, `0` for full lighting.                        |
+| Dynamic type                | [uint32](GFF-File-Format#gff-data-types)  | 76 (0x4C)    | type of dynamic lighting behavior.                                               |
+| Affect Dynamic              | [uint32](GFF-File-Format#gff-data-types)  | 80 (0x50)    | `1` if light affects dynamic objects, `0` otherwise.                             |
+| Shadow                      | [uint32](GFF-File-Format#gff-data-types)  | 84 (0x54)    | `1` if light casts shadows, `0` otherwise.                                       |
+| Flare                       | [uint32](GFF-File-Format#gff-data-types)  | 88 (0x58)    | `1` if lens flare effect enabled, `0` otherwise.                                 |
+| Fading Light                | [uint32](GFF-File-Format#gff-data-types)  | 92 (0x5C)    | `1` if light intensity fades with distance, `0` otherwise.                       |
 
 **Reference**: [`vendor/mdlops/MDLOpsM.pm:175`](https://github.com/th3w1zard1/mdlops/blob/master/MDLOpsM.pm#L175) - Light header structure definition  
 **Reference**: [`vendor/reone/src/libs/graphics/format/mdlmdxreader.cpp`](https://github.com/th3w1zard1/reone/blob/master/src/libs/graphics/format/mdlmdxreader.cpp) - Light [node](MDL-MDX-File-Format#node-structures) reading (see light processing)  
@@ -515,26 +515,26 @@ The Emitter header follows the [node](MDL-MDX-File-Format#node-structures) heade
 
 | Name                     | type         | offset | Description                                                                      |
 | ------------------------ | ------------ | ------ | -------------------------------------------------------------------------------- |
-| Dead Space               | float        | 0 (0x0)     | Minimum distance from emitter before particles become visible.                   |
-| Blast Radius             | float        | 4 (0x4)     | Radius of explosive/blast particle effects.                                      |
-| Blast Length             | float        | 8 (0x8)     | Length/duration of blast effects.                                                |
-| Branch count             | uint32       | 12 (0xC)    | Number of branching paths for particle trails.                                   |
-| Control Point Smoothing  | float        | 16 (0x10)    | Smoothing factor for particle path control points.                               |
-| X Grid                   | uint32       | 20 (0x14)    | Grid subdivisions along X axis for particle spawning.                            |
-| Y Grid                   | uint32       | 24 (0x18)    | Grid subdivisions along Y axis for particle spawning.                            |
-| Padding/Unknown          | uint32       | 28 (0x1C)    | Purpose unknown or padding.                                                      |
-| Update Script            | byte     | 32 (0x20)    | Update behavior script name (e.g., "single", "fountain").                        |
-| Render Script            | byte     | 64 (0x40)    | Render mode script name (e.g., "normal", "billboard_to_local_z").                |
-| Blend Script             | byte     | 96 (0x60)    | Blend mode script name (e.g., "normal", "lighten").                              |
-| [texture](TPC-File-Format) Name             | byte     | 128 (0x80)   | Particle [texture](TPC-File-Format) name ([null-terminated](https://en.cppreference.com/w/c/string/byte)).                                         |
-| Chunk Name               | byte     | 160 (0xA0)   | Associated model chunk name ([null-terminated](https://en.cppreference.com/w/c/string/byte)).                                   |
-| Two-Sided [texture](TPC-File-Format)        | uint32       | 176 (0xB0)   | `1` if [texture](TPC-File-Format) should render two-sided, `0` for single-sided.                    |
-| Loop                     | uint32       | 180 (0xB4)   | `1` if particle system loops, `0` for single playback.                           |
-| Render Order             | uint16       | 184 (0xB8)   | Rendering priority/order for particle sorting.                                   |
-| Frame Blending           | uint8        | 186 (0xBA)   | `1` if frame blending enabled, `0` otherwise.                                    |
-| Depth [texture](TPC-File-Format) Name       | byte     | 187 (0xBB)   | Depth/softparticle [texture](TPC-File-Format) name ([null-terminated](https://en.cppreference.com/w/c/string/byte)).                               |
-| Padding                  | uint8        | 219 (0xDB)   | Padding byte for alignment.                                                      |
-| flags                    | uint32       | 220 (0xDC)   | Emitter behavior flags bitmask (P2P, bounce, inherit, etc.).                     |
+| Dead Space               | [float](GFF-File-Format#gff-data-types)        | 0 (0x0)     | Minimum distance from emitter before particles become visible.                   |
+| Blast Radius             | [float](GFF-File-Format#gff-data-types)        | 4 (0x4)     | Radius of explosive/blast particle effects.                                      |
+| Blast Length             | [float](GFF-File-Format#gff-data-types)        | 8 (0x8)     | Length/duration of blast effects.                                                |
+| Branch count             | [uint32](GFF-File-Format#gff-data-types)       | 12 (0xC)    | Number of branching paths for particle trails.                                   |
+| Control Point Smoothing  | [float](GFF-File-Format#gff-data-types)        | 16 (0x10)    | Smoothing factor for particle path control points.                               |
+| X Grid                   | [uint32](GFF-File-Format#gff-data-types)       | 20 (0x14)    | Grid subdivisions along X axis for particle spawning.                            |
+| Y Grid                   | [uint32](GFF-File-Format#gff-data-types)       | 24 (0x18)    | Grid subdivisions along Y axis for particle spawning.                            |
+| Padding/Unknown          | [uint32](GFF-File-Format#gff-data-types)       | 28 (0x1C)    | Purpose unknown or padding.                                                      |
+| Update Script            | [byte](GFF-File-Format#gff-data-types)     | 32 (0x20)    | Update behavior script name (e.g., "single", "fountain").                        |
+| Render Script            | [byte](GFF-File-Format#gff-data-types)     | 64 (0x40)    | Render mode script name (e.g., "normal", "billboard_to_local_z").                |
+| Blend Script             | [byte](GFF-File-Format#gff-data-types)     | 96 (0x60)    | Blend mode script name (e.g., "normal", "lighten").                              |
+| [texture](TPC-File-Format) Name             | [byte](GFF-File-Format#gff-data-types)     | 128 (0x80)   | Particle [texture](TPC-File-Format) name ([null-terminated](https://en.cppreference.com/w/c/string/byte)).                                         |
+| Chunk Name               | [byte](GFF-File-Format#gff-data-types)     | 160 (0xA0)   | Associated model chunk name ([null-terminated](https://en.cppreference.com/w/c/string/byte)).                                   |
+| Two-Sided [texture](TPC-File-Format)        | [uint32](GFF-File-Format#gff-data-types)       | 176 (0xB0)   | `1` if [texture](TPC-File-Format) should render two-sided, `0` for single-sided.                    |
+| Loop                     | [uint32](GFF-File-Format#gff-data-types)       | 180 (0xB4)   | `1` if particle system loops, `0` for single playback.                           |
+| Render Order             | [uint16](GFF-File-Format#gff-data-types)       | 184 (0xB8)   | Rendering priority/order for particle sorting.                                   |
+| Frame Blending           | [uint8](GFF-File-Format#gff-data-types)        | 186 (0xBA)   | `1` if frame blending enabled, `0` otherwise.                                    |
+| Depth [texture](TPC-File-Format) Name       | [byte](GFF-File-Format#gff-data-types)     | 187 (0xBB)   | Depth/softparticle [texture](TPC-File-Format) name ([null-terminated](https://en.cppreference.com/w/c/string/byte)).                               |
+| Padding                  | [uint8](GFF-File-Format#gff-data-types)        | 219 (0xDB)   | Padding [byte](GFF-File-Format#gff-data-types) for alignment.                                                      |
+| flags                    | [uint32](GFF-File-Format#gff-data-types)       | 220 (0xDC)   | Emitter behavior flags bitmask (P2P, bounce, inherit, etc.).                     |
 
 ### Reference header
 
@@ -542,8 +542,8 @@ The Reference header follows the [node](MDL-MDX-File-Format#node-structures) hea
 
 | Name          | type     | offset | Description                                                                      |
 | ------------- | -------- | ------ | -------------------------------------------------------------------------------- |
-| model ResRef  | byte | 0 (0x0)     | Referenced model resource name without extension ([null-terminated](https://en.cppreference.com/w/c/string/byte)).              |
-| Reattachable  | uint32   | 32 (0x20)    | `1` if model can be detached and reattached dynamically, `0` if permanent.       |
+| model [ResRef](GFF-File-Format#gff-data-types)  | [byte](GFF-File-Format#gff-data-types) | 0 (0x0)     | Referenced model resource name without extension ([null-terminated](https://en.cppreference.com/w/c/string/byte)).              |
+| Reattachable  | [uint32](GFF-File-Format#gff-data-types)   | 32 (0x20)    | `1` if model can be detached and reattached dynamically, `0` if permanent.       |
 
 **Reference**: [`vendor/mdlops/MDLOpsM.pm:178,190`](https://github.com/th3w1zard1/mdlops/blob/master/MDLOpsM.pm#L178-L190) - Reference header structure definitions for K1 and K2  
 **Reference**: [`vendor/reone/src/libs/graphics/format/mdlmdxreader.cpp:179-180`](https://github.com/th3w1zard1/reone/blob/master/src/libs/graphics/format/mdlmdxreader.cpp#L179-L180) - Reference [node](MDL-MDX-File-Format#node-structures) reading  
@@ -559,15 +559,15 @@ Each `Controller` is 16 bytes in size and defines [animation](MDL-MDX-File-Forma
 
 | Name              | type     | offset | Description                                                                                    |
 | ----------------- | -------- | ------ | ---------------------------------------------------------------------------------------------- |
-| type              | uint32   | 0 (0x0)     | `Controller` type identifier (e.g., 8=position, 20=orientation, 36=scale).                       |
-| Unknown           | uint16   | 4 (0x4)     | Purpose unknown, typically `0xFFFF`.                                                           |
-| Row count         | uint16   | 6 (0x6)     | Number of keyframe rows (timepoints) for this controller.                                      |
-| Time index        | uint16   | 8 (0x8)     | index into [controller](MDL-MDX-File-Format#controllers) data array where time values begin.                                      |
-| data index        | uint16   | 10 (0xA)    | index into [controller](MDL-MDX-File-Format#controllers) data array where property values begin.                                  |
-| Column count      | uint8    | 12 (0xC)    | Number of float values per keyframe (e.g., 3 for position XYZ, 4 for [quaternion](MDL-MDX-File-Format#node-header) WXYZ).        |
-| Padding           | uint8 | 13 (0xD)    | Padding bytes for 16-byte alignment.                                                           |
+| type              | [uint32](GFF-File-Format#gff-data-types)   | 0 (0x0)     | `Controller` type identifier (e.g., 8=position, 20=orientation, 36=scale).                       |
+| Unknown           | [uint16](GFF-File-Format#gff-data-types)   | 4 (0x4)     | Purpose unknown, typically `0xFFFF`.                                                           |
+| Row count         | [uint16](GFF-File-Format#gff-data-types)   | 6 (0x6)     | Number of keyframe rows (timepoints) for this controller.                                      |
+| Time index        | [uint16](GFF-File-Format#gff-data-types)   | 8 (0x8)     | index into [controller](MDL-MDX-File-Format#controllers) data array where time values begin.                                      |
+| data index        | [uint16](GFF-File-Format#gff-data-types)   | 10 (0xA)    | index into [controller](MDL-MDX-File-Format#controllers) data array where property values begin.                                  |
+| Column count      | [uint8](GFF-File-Format#gff-data-types)    | 12 (0xC)    | Number of [float](GFF-File-Format#gff-data-types) values per keyframe (e.g., 3 for position XYZ, 4 for [quaternion](MDL-MDX-File-Format#node-header) WXYZ).        |
+| Padding           | [uint8](GFF-File-Format#gff-data-types) | 13 (0xD)    | Padding bytes for 16-[byte](GFF-File-Format#gff-data-types) alignment.                                                           |
 
-**Note:** If bit 4 (value 0x10) is set in the column count byte, the [controller](MDL-MDX-File-Format#controllers) uses Bezier interpolation and stores 3× the data per keyframe (value, in-tangent, out-tangent).
+**Note:** If bit 4 (value 0x10) is set in the column count [byte](GFF-File-Format#gff-data-types), the [controller](MDL-MDX-File-Format#controllers) uses Bezier interpolation and stores 3× the data per keyframe (value, in-tangent, out-tangent).
 
 **Reference**: [`vendor/mdlops/MDLOpsM.pm:199`](https://github.com/th3w1zard1/mdlops/blob/master/MDLOpsM.pm#L199) - [controller](MDL-MDX-File-Format#controllers) structure definition  
 **Reference**: [`vendor/mdlops/MDLOpsM.pm:1633-1676`](https://github.com/th3w1zard1/mdlops/blob/master/MDLOpsM.pm#L1633-L1676) - [controller](MDL-MDX-File-Format#controllers) reading and parsing  
@@ -668,9 +668,9 @@ Each `Controller` is 16 bytes in size and defines [animation](MDL-MDX-File-Forma
 
 ## [node](MDL-MDX-File-Format#node-structures) types
 
-### [node](MDL-MDX-File-Format#node-structures) type bitmasks
+### [node](MDL-MDX-File-Format#node-structures) type [bitmasks](GFF-File-Format#gff-data-types)
 
-[node](MDL-MDX-File-Format#node-structures) types in KotOR models are defined using bitmask combinations. Each type of data a [node](MDL-MDX-File-Format#node-structures) contains corresponds to a specific bitmask.
+[node](MDL-MDX-File-Format#node-structures) types in KotOR models are defined using [bitmask](GFF-File-Format#gff-data-types) combinations. Each type of data a [node](MDL-MDX-File-Format#node-structures) contains corresponds to a specific [bitmask](GFF-File-Format#gff-data-types).
 
 ```c
 #define NODE_HAS_HEADER    0x00000001
@@ -686,15 +686,15 @@ Each `Controller` is 16 bytes in size and defines [animation](MDL-MDX-File-Forma
 #define NODE_HAS_SABER     0x00000800
 ```
 
-**Reference**: [`vendor/mdlops/MDLOpsM.pm:287-324`](https://github.com/th3w1zard1/mdlops/blob/master/MDLOpsM.pm#L287-L324) - [node](MDL-MDX-File-Format#node-structures) type bitmask definitions and constants  
-**Reference**: [`vendor/reone/src/libs/graphics/format/mdlmdxreader.cpp`](https://github.com/th3w1zard1/reone/blob/master/src/libs/graphics/format/mdlmdxreader.cpp) - [node](MDL-MDX-File-Format#node-structures) type flag checking (see MdlNodeFlags usage)  
+**Reference**: [`vendor/mdlops/MDLOpsM.pm:287-324`](https://github.com/th3w1zard1/mdlops/blob/master/MDLOpsM.pm#L287-L324) - [node](MDL-MDX-File-Format#node-structures) type [bitmask](GFF-File-Format#gff-data-types) definitions and constants  
+**Reference**: [`vendor/reone/src/libs/graphics/format/mdlmdxreader.cpp`](https://github.com/th3w1zard1/reone/blob/master/src/libs/graphics/format/mdlmdxreader.cpp) - [node](MDL-MDX-File-Format#node-structures) type [flag](GFF-File-Format#gff-data-types) checking (see MdlNodeFlags usage)  
 **Reference**: [`vendor/kotorblender/io_scene_kotor/format/mdl/reader.py`](https://github.com/th3w1zard1/kotorblender/blob/master/io_scene_kotor/format/mdl/reader.py) - [node](MDL-MDX-File-Format#node-structures) type detection and processing
 
 ### Common [node](MDL-MDX-File-Format#node-structures) type Combinations
 
-Common [node](MDL-MDX-File-Format#node-structures) types are created by combining these bitmasks:
+Common [node](MDL-MDX-File-Format#node-structures) types are created by combining these [bitmasks](GFF-File-Format#gff-data-types):
 
-| [node](MDL-MDX-File-Format#node-structures) type   | bitmask Combination                                      | value  |
+| [node](MDL-MDX-File-Format#node-structures) type   | [bitmask](GFF-File-Format#gff-data-types) Combination                                      | value  |
 | ----------- | -------------------------------------------------------- | ------ |
 | Dummy       | `NODE_HAS_HEADER`                                        | 0x001  |
 | Light       | `NODE_HAS_HEADER` \| `NODE_HAS_LIGHT`                    | 0x003  |
@@ -709,13 +709,13 @@ Common [node](MDL-MDX-File-Format#node-structures) types are created by combinin
 
 ---
 
-## MDX Data Format
+## MDX data format
 
 The MDX file contains additional [mesh](MDL-MDX-File-Format#trimesh-header) data that complements the MDL file. The data is organized based on flags indicating the presence of different data types.
 
-### MDX Data Bitmap Masks
+### MDX data Bitmap [masks](GFF-File-Format#gff-data-types)
 
-The `MDX Data Flags` field in the Trimesh header uses bitmask flags to indicate which [vertex](MDL-MDX-File-Format#vertex-structure) attributes are present in the MDX files:
+The `MDX Data Flags` field in the Trimesh header uses [bitmask](GFF-File-Format#gff-data-types) flags to indicate which [vertex](MDL-MDX-File-Format#vertex-structure) attributes are present in the MDX files:
 
 ```c
 #define MDX_VERTICES        0x00000001  // Vertex positions (3 floats: X, Y, Z)
@@ -737,7 +737,7 @@ The `MDX Data Flags` field in the Trimesh header uses bitmask flags to indicate 
 **Reference**: [`vendor/mdlops/MDLOpsM.pm:2324-2404`](https://github.com/th3w1zard1/mdlops/blob/master/MDLOpsM.pm#L2324-L2404) - MDX data reading with interleaved [vertex](MDL-MDX-File-Format#vertex-structure) attributes  
 **Reference**: [`vendor/reone/src/libs/graphics/format/mdlmdxreader.cpp:255-262`](https://github.com/th3w1zard1/reone/blob/master/src/libs/graphics/format/mdlmdxreader.cpp#L255-L262) - MDX [vertex](MDL-MDX-File-Format#vertex-structure) layout definition  
 **Reference**: [`vendor/reone/src/libs/graphics/format/mdlmdxreader.cpp:380-384`](https://github.com/th3w1zard1/reone/blob/master/src/libs/graphics/format/mdlmdxreader.cpp#L380-L384) - MDX [vertex](MDL-MDX-File-Format#vertex-structure) data reading  
-**Reference**: [`vendor/KotOR.js/src/enums/odyssey/OdysseyModelMDXFlag.ts`](https://github.com/th3w1zard1/KotOR.js/blob/master/src/enums/odyssey/OdysseyModelMDXFlag.ts) - MDX flag enumeration definitions
+**Reference**: [`vendor/KotOR.js/src/enums/odyssey/OdysseyModelMDXFlag.ts`](https://github.com/th3w1zard1/KotOR.js/blob/master/src/enums/odyssey/OdysseyModelMDXFlag.ts) - MDX [flag](GFF-File-Format#gff-data-types) enumeration definitions
 
 **Note:** MDX [vertex](MDL-MDX-File-Format#vertex-structure) data is stored in an interleaved format based on the MDX [vertex](MDL-MDX-File-Format#vertex-structure) size. Each [vertex](MDL-MDX-File-Format#vertex-structure) attribute is accessed via its relative offset within the [vertex](MDL-MDX-File-Format#vertex-structure) stride. The [vertex](MDL-MDX-File-Format#vertex-structure) data is read from the MDX files starting at the MDX data offset specified in the Trimesh header.
 
@@ -747,7 +747,7 @@ For skin [meshes](MDL-MDX-File-Format#trimesh-header), additional [vertex](MDL-M
 
 - **Bone Weights** (MDX Bone Weights offset): 4 floats per [vertex](MDL-MDX-File-Format#vertex-structure) representing influence weights. Weights sum to 1.0 and correspond to the bone indices. A weight of 0.0 indicates no influence.
   
-- **Bone indices** (MDX Bone indices offset): 4 floats per vertex (cast to uint16) representing indices into the [mesh](MDL-MDX-File-Format#trimesh-header)'s bone map array. Each index maps to a skeleton bone that influences the [vertex](MDL-MDX-File-Format#vertex-structure).
+- **Bone indices** (MDX Bone indices offset): 4 floats per vertex (cast to [uint16](GFF-File-Format#gff-data-types)) representing indices into the [mesh](MDL-MDX-File-Format#trimesh-header)'s bone map array. Each index maps to a skeleton bone that influences the [vertex](MDL-MDX-File-Format#vertex-structure).
 
 The MDX data for skin [meshes](MDL-MDX-File-Format#trimesh-header) is interleaved based on the MDX [vertex](MDL-MDX-File-Format#vertex-structure) size and the active flags. The bone weight and bone index data are stored as separate attributes and accessed via their respective offsets.
 
@@ -755,7 +755,7 @@ The MDX data for skin [meshes](MDL-MDX-File-Format#trimesh-header) is interleave
 **Reference**: [`vendor/reone/src/libs/graphics/format/mdlmdxreader.cpp:263-295`](https://github.com/th3w1zard1/reone/blob/master/src/libs/graphics/format/mdlmdxreader.cpp#L263-L295) - Skin [mesh](MDL-MDX-File-Format#trimesh-header) header and bone data reading  
 **Reference**: [`vendor/kotorblender/io_scene_kotor/format/mdl/reader.py:508-529`](https://github.com/th3w1zard1/kotorblender/blob/master/io_scene_kotor/format/mdl/reader.py#L508-L529) - Skin [mesh](MDL-MDX-File-Format#trimesh-header) bone map and bone [node](MDL-MDX-File-Format#node-structures) processing
 
-**Note:** Bone weights are stored as 4 floats per vertex and should sum to 1.0. Bone indices are stored as 4 floats but are cast to uint16 when used. A weight of 0.0 indicates no influence from that bone. The bone indices reference the bone map array, which maps to skeleton bone numbers.
+**Note:** Bone weights are stored as 4 floats per vertex and should sum to 1.0. Bone indices are stored as 4 floats but are cast to [uint16](GFF-File-Format#gff-data-types) when used. A weight of 0.0 indicates no influence from that bone. The bone indices reference the bone map array, which maps to skeleton bone numbers.
 
 ---
 
@@ -767,9 +767,9 @@ Each vertex has the following structure:
 
 | Name | type  | Description         |
 | ---- | ----- | ------------------- |
-| X    | float | X-coordinate        |
-| Y    | float | Y-coordinate        |
-| Z    | float | Z-coordinate        |
+| X    | [float](GFF-File-Format#gff-data-types) | X-coordinate        |
+| Y    | [float](GFF-File-Format#gff-data-types) | Y-coordinate        |
+| Z    | [float](GFF-File-Format#gff-data-types) | Z-coordinate        |
 
 ### face structure
 
@@ -778,14 +778,14 @@ Each face (triangle) is defined by:
 | Name                | type    | Description                                      |
 | ------------------- | ------- | ------------------------------------------------ |
 | Normal              | [vertex](MDL-MDX-File-Format#vertex-structure)  | Normal vector of the face plane.                 |
-| Plane Coefficient   | float   | D component of the face plane equation.          |
-| [material](MDL-MDX-File-Format#trimesh-header)            | uint32  | [material](MDL-MDX-File-Format#trimesh-header) index (refers to `surfacemat.2da`).     |
-| face [adjacency](BWM-File-Format#walkable-adjacencies) 1    | uint16  | index of adjacent face 1.                        |
-| face [adjacency](BWM-File-Format#walkable-adjacencies) 2    | uint16  | index of adjacent face 2.                        |
-| [face](MDL-MDX-File-Format#face-structure) [adjacency](BWM-File-Format#walkable-adjacencies) 3    | uint16  | index of adjacent [face](MDL-MDX-File-Format#face-structure) 3.                        |
-| [vertex](MDL-MDX-File-Format#vertex-structure) 1            | uint16  | index of the first [vertex](MDL-MDX-File-Format#vertex-structure).                       |
-| [vertex](MDL-MDX-File-Format#vertex-structure) 2            | uint16  | index of the second [vertex](MDL-MDX-File-Format#vertex-structure).                      |
-| [vertex](MDL-MDX-File-Format#vertex-structure) 3            | uint16  | index of the third [vertex](MDL-MDX-File-Format#vertex-structure).                       |
+| Plane Coefficient   | [float](GFF-File-Format#gff-data-types)   | D component of the face plane equation.          |
+| [material](MDL-MDX-File-Format#trimesh-header)            | [uint32](GFF-File-Format#gff-data-types)  | [material](MDL-MDX-File-Format#trimesh-header) index (refers to `surfacemat.2da`).     |
+| face [adjacency](BWM-File-Format#walkable-adjacencies) 1    | [uint16](GFF-File-Format#gff-data-types)  | index of adjacent face 1.                        |
+| face [adjacency](BWM-File-Format#walkable-adjacencies) 2    | [uint16](GFF-File-Format#gff-data-types)  | index of adjacent face 2.                        |
+| [face](MDL-MDX-File-Format#face-structure) [adjacency](BWM-File-Format#walkable-adjacencies) 3    | [uint16](GFF-File-Format#gff-data-types)  | index of adjacent [face](MDL-MDX-File-Format#face-structure) 3.                        |
+| [vertex](MDL-MDX-File-Format#vertex-structure) 1            | [uint16](GFF-File-Format#gff-data-types)  | index of the first [vertex](MDL-MDX-File-Format#vertex-structure).                       |
+| [vertex](MDL-MDX-File-Format#vertex-structure) 2            | [uint16](GFF-File-Format#gff-data-types)  | index of the second [vertex](MDL-MDX-File-Format#vertex-structure).                      |
+| [vertex](MDL-MDX-File-Format#vertex-structure) 3            | [uint16](GFF-File-Format#gff-data-types)  | index of the third [vertex](MDL-MDX-File-Format#vertex-structure).                       |
 
 **Reference**: [`vendor/mdlops/MDLOpsM.pm`](https://github.com/th3w1zard1/mdlops/blob/master/MDLOpsM.pm) - [face](MDL-MDX-File-Format#face-structure) structure reading (see [face](MDL-MDX-File-Format#face-structure) array processing)  
 **Reference**: [`vendor/reone/src/libs/graphics/format/mdlmdxreader.cpp:390-409`](https://github.com/th3w1zard1/reone/blob/master/src/libs/graphics/format/mdlmdxreader.cpp#L390-L409) - [face](MDL-MDX-File-Format#face-structure) structure reading  
@@ -799,11 +799,11 @@ Each face (triangle) is defined by:
 
 The Trimesh header contains arrays for organizing [vertex](MDL-MDX-File-Format#vertex-structure) indices used by [faces](MDL-MDX-File-Format#face-structure). These arrays allow efficient [vertex](MDL-MDX-File-Format#vertex-structure) sharing and indexing:
 
-- **indices count array**: Contains the number of [vertex](MDL-MDX-File-Format#vertex-structure) indices for each [vertex](MDL-MDX-File-Format#vertex-structure) group. Each entry is a uint32 indicating how many indices reference that [vertex](MDL-MDX-File-Format#vertex-structure) position.
+- **indices count array**: Contains the number of [vertex](MDL-MDX-File-Format#vertex-structure) indices for each [vertex](MDL-MDX-File-Format#vertex-structure) group. Each entry is a [uint32](GFF-File-Format#gff-data-types) indicating how many indices reference that [vertex](MDL-MDX-File-Format#vertex-structure) position.
 - **indices offset array**: Contains offsets into the [vertex](MDL-MDX-File-Format#vertex-structure) index data, allowing access to the actual index values for each [vertex](MDL-MDX-File-Format#vertex-structure) group.
 - **Inverted Counter array**: Used for optimization and culling, tracking [face](MDL-MDX-File-Format#face-structure) connectivity information.
 
-The [vertex](MDL-MDX-File-Format#vertex-structure) indices themselves are stored as uint16 values and reference positions in the [vertex](MDL-MDX-File-Format#vertex-structure) coordinate array (either in MDL or MDX depending on the [mesh](MDL-MDX-File-Format#trimesh-header) type).
+The [vertex](MDL-MDX-File-Format#vertex-structure) indices themselves are stored as [uint16](GFF-File-Format#gff-data-types) values and reference positions in the [vertex](MDL-MDX-File-Format#vertex-structure) coordinate array (either in MDL or MDX depending on the [mesh](MDL-MDX-File-Format#trimesh-header) type).
 
 **Reference**: [`vendor/mdlops/MDLOpsM.pm:221-227`](https://github.com/th3w1zard1/mdlops/blob/master/MDLOpsM.pm#L221-L227) - [vertex](MDL-MDX-File-Format#vertex-structure) index array structure definitions  
 **Reference**: [`vendor/kotor/docs/mdl.md:17-21`](https://github.com/th3w1zard1/kotor/blob/master/docs/mdl.md#node-chunk) - [vertex](MDL-MDX-File-Format#vertex-structure) index array layout analysis  
@@ -920,7 +920,7 @@ The model header's Classification byte (offset 0 in model header, offset 92 from
 | Placeable      | 0x20  | Placeable object model (furniture, containers, switches).      |
 | Flyer          | 0x40  | Flying vehicle or creature model.                              |
 
-**Note:** These values are not bitmask flags and should not be combined. Each model has exactly one classification value.
+**Note:** These values are not [bitmask](GFF-File-Format#gff-data-types) flags and should not be combined. Each model has exactly one classification value.
 
 ---
 
@@ -1018,9 +1018,9 @@ arrays in binary models consist of three elements:
 
 | offset | type   | Description                                    |
 | ------ | ------ | ---------------------------------------------- |
-| 0x0000 | uint32 | pointer/offset to the first element            |
-| 0x0004 | uint32 | Number of used entries in the array            |
-| 0x0008 | uint32 | Number of allocated entries in the array       |
+| 0x0000 | [uint32](GFF-File-Format#gff-data-types) | pointer/offset to the first element            |
+| 0x0004 | [uint32](GFF-File-Format#gff-data-types) | Number of used entries in the array            |
+| 0x0008 | [uint32](GFF-File-Format#gff-data-types) | Number of allocated entries in the array       |
 
 For binary model files, the number of used entries and allocated entries are always the same. During runtime or compilation, these values may differ as arrays grow dynamically.
 
@@ -1028,9 +1028,9 @@ For binary model files, the number of used entries and allocated entries are alw
 
 ### model Routines and [node](MDL-MDX-File-Format#node-structures) type Identification
 
-**Important**: Early reverse-engineering efforts incorrectly used "tokens" (six 4-byte values at the start of [nodes](MDL-MDX-File-Format#node-structures)) to identify [node](MDL-MDX-File-Format#node-structures) types. These values are actually function routine addresses from the Win32/NT image loader (which loads images at `0x0041000`), and should **not** be relied upon for [node](MDL-MDX-File-Format#node-structures) type identification.
+**Important**: Early reverse-engineering efforts incorrectly used "tokens" (six 4-[byte](GFF-File-Format#gff-data-types) values at the start of [nodes](MDL-MDX-File-Format#node-structures)) to identify [node](MDL-MDX-File-Format#node-structures) types. These values are actually function routine addresses from the Win32/NT image loader (which loads images at `0x0041000`), and should **not** be relied upon for [node](MDL-MDX-File-Format#node-structures) type identification.
 
-The proper method to identify [node](MDL-MDX-File-Format#node-structures) types is using the **32-bit bitmask** stored in each [node](MDL-MDX-File-Format#node-structures) header (offset 0x006C in the [node](MDL-MDX-File-Format#node-structures) structure). This bitmask identifies which structures make up the [node](MDL-MDX-File-Format#node-structures).
+The proper method to identify [node](MDL-MDX-File-Format#node-structures) types is using the **32-bit [bitmask](GFF-File-Format#gff-data-types)** stored in each [node](MDL-MDX-File-Format#node-structures) header (offset 0x006C in the [node](MDL-MDX-File-Format#node-structures) structure). This [bitmask](GFF-File-Format#gff-data-types) identifies which structures make up the [node](MDL-MDX-File-Format#node-structures).
 
 **Reference**: [`vendor/xoreos-docs/specs/torlack/binmdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/torlack/binmdl.html) - model routines and [node](MDL-MDX-File-Format#node-structures) type identification
 
@@ -1051,7 +1051,7 @@ Part numbers are values assigned to [nodes](MDL-MDX-File-Format#node-structures)
 1. **[controller](MDL-MDX-File-Format#controllers) structure array**: Contains metadata about each controller (type, row count, data indices)
 2. **Float array**: Contains the actual [controller](MDL-MDX-File-Format#controllers) data (time keys and property values)
 
-All time keys are stored contiguously, followed by all data values stored contiguously. For example, if a keyed [controller](MDL-MDX-File-Format#controllers) has 3 rows with time keys starting at float index 5, the time keys would be at indices 5, 6, and 7.
+All time keys are stored contiguously, followed by all data values stored contiguously. For example, if a keyed [controller](MDL-MDX-File-Format#controllers) has 3 rows with time keys starting at [float](GFF-File-Format#gff-data-types) index 5, the time keys would be at indices 5, 6, and 7.
 
 **Note**: [controllers](MDL-MDX-File-Format#controllers) that aren't time-keyed are still stored as if they are time-keyed but with a single row and a time [KEY](KEY-File-Format) value of zero. It's impossible to distinguish between a non-keyed [controller](MDL-MDX-File-Format#controllers) and a keyed [controller](MDL-MDX-File-Format#controllers) with one row at time zero.
 
@@ -1059,7 +1059,7 @@ All time keys are stored contiguously, followed by all data values stored contig
 
 ### Bezier Interpolation
 
-Bezier interpolation provides smooth, non-linear [animation](MDL-MDX-File-Format#animation-header) curves using control points (tangents). In the [controller](MDL-MDX-File-Format#controllers) structure, Bezier interpolation is indicated by ORing `0x10` into the column count byte. When this flag is set, the [controller](MDL-MDX-File-Format#controllers) stores 3 values per column per [keyframe](MDL-MDX-File-Format#controller-structure): (value, in-tangent, out-tangent).
+Bezier interpolation provides smooth, non-linear [animation](MDL-MDX-File-Format#animation-header) curves using control points (tangents). In the [controller](MDL-MDX-File-Format#controllers) structure, Bezier interpolation is indicated by ORing `0x10` into the column count [byte](GFF-File-Format#gff-data-types). When this [flag](GFF-File-Format#gff-data-types) is set, the [controller](MDL-MDX-File-Format#controllers) stores 3 values per column per [keyframe](MDL-MDX-File-Format#controller-structure): (value, in-tangent, out-tangent).
 
 **Note**: At the time of [`vendor/xoreos-docs/specs/kotor_mdl.html`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/kotor_mdl.html) documentation, it was unclear if any BioWare models actually use bezier interpolation or if the rendering engine supports it. However, the format specification includes support for it.
 
@@ -1072,14 +1072,14 @@ Bezier interpolation provides smooth, non-linear [animation](MDL-MDX-File-Format
 
 | offset | type           | Description                                    |
 | ------ | -------------- | ---------------------------------------------- |
-| 0x0000 | float       | Min [bounding box](MDL-MDX-File-Format#model-header) coordinates                   |
-| 0x000C | float       | Max [bounding box](MDL-MDX-File-Format#model-header) coordinates                   |
+| 0x0000 | [float](GFF-File-Format#gff-data-types)       | Min [bounding box](MDL-MDX-File-Format#model-header) coordinates                   |
+| 0x000C | [float](GFF-File-Format#gff-data-types)       | Max [bounding box](MDL-MDX-File-Format#model-header) coordinates                   |
 | 0x0018 | [AABB](BWM-File-Format#aabb-tree) Entry Ptr | Left child [node](MDL-MDX-File-Format#node-structures) pointer                        |
 | 0x001C | [AABB](BWM-File-Format#aabb-tree) Entry Ptr | Right child [node](MDL-MDX-File-Format#node-structures) pointer                       |
-| 0x0020 | int32          | Leaf [face](MDL-MDX-File-Format#face-structure) part number (or -1 if not a leaf)   |
-| 0x0024 | uint32         | Most significant plane bitmask                |
+| 0x0020 | [int32](GFF-File-Format#gff-data-types)          | Leaf [face](MDL-MDX-File-Format#face-structure) part number (or -1 if not a leaf)   |
+| 0x0024 | [uint32](GFF-File-Format#gff-data-types)         | Most significant plane [bitmask](GFF-File-Format#gff-data-types)                |
 
-The plane bitmask indicates which axis plane is used for tree splitting:
+The plane [bitmask](GFF-File-Format#gff-data-types) indicates which axis plane is used for tree splitting:
 
 - `0x01` = Positive X
 - `0x02` = Positive Y
@@ -1185,7 +1185,7 @@ For animated values that change over time:
 
 - **Bezier Interpolation**:
 
-  **Reference**: [`vendor/mdlops/MDLOpsM.pm:1704-1710, 1721-1756`](https://github.com/th3w1zard1/mdlops/blob/master/MDLOpsM.pm#L1704-L1756) - Bezier flag detection and data reading  
+  **Reference**: [`vendor/mdlops/MDLOpsM.pm:1704-1710, 1721-1756`](https://github.com/th3w1zard1/mdlops/blob/master/MDLOpsM.pm#L1704-L1756) - Bezier [flag](GFF-File-Format#gff-data-types) detection and data reading  
   **format**: Each [keyframe](MDL-MDX-File-Format#controller-structure) stores 3 values per column: (value, in_tangent, out_tangent)
 
   ```plaintext
@@ -1204,7 +1204,7 @@ For animated values that change over time:
   endlist
   ```
   
-  **Binary Storage**: Bezier [controllers](MDL-MDX-File-Format#controllers) use bit 4 (value 0x10) in the column count field to indicate bezier interpolation ([mdlops:1704-1710](https://github.com/th3w1zard1/mdlops/blob/master/MDLOpsM.pm#L1704-L1710)). When this flag is set, the data section contains 3 times as many floats per keyframe ([mdlops:1721-1723](https://github.com/th3w1zard1/mdlops/blob/master/MDLOpsM.pm#L1721-L1723)).
+  **Binary Storage**: Bezier [controllers](MDL-MDX-File-Format#controllers) use bit 4 (value 0x10) in the column count field to indicate bezier interpolation ([mdlops:1704-1710](https://github.com/th3w1zard1/mdlops/blob/master/MDLOpsM.pm#L1704-L1710)). When this [flag](GFF-File-Format#gff-data-types) is set, the data section contains 3 times as many floats per keyframe ([mdlops:1721-1723](https://github.com/th3w1zard1/mdlops/blob/master/MDLOpsM.pm#L1721-L1723)).
   
   **Interpolation**: Bezier curves provide smooth, non-linear interpolation between [keyframes](MDL-MDX-File-Format#controller-structure) using control points (tangents) that define the curve shape entering and leaving each [keyframe](MDL-MDX-File-Format#controller-structure).
 
@@ -1223,7 +1223,7 @@ For animated values that change over time:
    ```
 
    Decompression: [`vendor/kotorblender/io_scene_kotor/format/mdl/reader.py:850-868`](https://github.com/th3w1zard1/kotorblender/blob/master/io_scene_kotor/format/mdl/reader.py#L850-L868)
-   **Decompression**: Extract bits using bitmasks, divide by effective range (1023 for X/Y, 511 for Z), then subtract 1.0 to map to [-1, 1] range.
+   **Decompression**: Extract bits using [bitmasks](GFF-File-Format#gff-data-types), divide by effective range (1023 for X/Y, 511 for Z), then subtract 1.0 to map to [-1, 1] range.
 
 2. **position Delta Encoding** (ASCII only):
 
