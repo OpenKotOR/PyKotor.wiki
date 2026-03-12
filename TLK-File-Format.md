@@ -225,6 +225,13 @@ TLK files support multiple languages through the Language ID field:
 
 - structure: [`vendor/Kotor.NET/Kotor.NET/Formats/KotorTLK/TLKBinaryStructure.cs`](https://github.com/th3w1zard1/Kotor.NET/blob/master/Kotor.NET/Formats/KotorTLK/TLKBinaryStructure.cs)
 
+### See also
+
+- [TSLPatcher TLKList Syntax](TSLPatcher-TLKList-Syntax) — Modifying TLK via HoloPatcher/TSLPatcher
+- [2DA-File-Format](2DA-File-Format), [GFF-File-Format](GFF-File-Format) — StrRef consumers; [NSS-File-Format](NSS-File-Format) — Script strings
+- [Bioware-Aurora-TalkTable](Bioware-Aurora-TalkTable) — Aurora talk table spec
+- [KEY-File-Format](KEY-File-Format) — Resource resolution
+
 ---
 
 This documentation aims to provide a comprehensive overview of the KotOR TLK file format, focusing on the detailed file structure and data formats used within the games.

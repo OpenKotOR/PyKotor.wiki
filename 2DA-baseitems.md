@@ -106,4 +106,10 @@ The following columns are accessed by the reone engine:
 - [`vendor/reone/src/libs/game/object/item.cpp:126-136`](https://github.com/th3w1zard1/reone/blob/master/src/libs/game/object/item.cpp#L126-L136) - Base item column access
 - [`vendor/reone/src/libs/game/object/item.cpp:160-171`](https://github.com/th3w1zard1/reone/blob/master/src/libs/game/object/item.cpp#L160-L171) - Ammunition type lookup from baseitems.2da
 
+### See also
+
+- [2DA-File-Format](2DA-File-Format) — 2DA structure; [GFF-UTI](GFF-UTI) — Item templates
+- [2DA-itemprops](2DA-itemprops), [2DA-itempropdef](2DA-itempropdef) — Item properties; [TLK-File-Format](TLK-File-Format) — StrRef names
+- [TSLPatcher 2DAList Syntax](TSLPatcher-2DAList-Syntax) — Patching 2DA
+
 ---

@@ -646,9 +646,10 @@ Implications:
 - **ModuleKit (headless)**: `Libraries/PyKotor/src/pykotor/common/modulekit.py`
 - **ModuleKit preview (Toolset Qt)**: `Tools/HolocronToolset/src/toolset/data/indoorkit/qt_preview.py`
 
-### Related Documentation
+### See also
 
-- [LYT File Format](LYT-File-Format)
-- [BWM File Format](BWM-File-Format)
-- [GFF File Format](GFF-File-Format)
-- [ERF File Format](ERF-File-Format)
+- [Indoor Map Builder User Guide](Indoor-Map-Builder-User-Guide) — End-user workflow
+- [Kit-Structure-Documentation](Kit-Structure-Documentation) — Kit format and components
+- [LYT-File-Format](LYT-File-Format), [BWM-File-Format](BWM-File-Format), [VIS-File-Format](VIS-File-Format) — Generated formats
+- [GFF-File-Format](GFF-File-Format), [GFF-ARE](GFF-ARE), [ERF-File-Format](ERF-File-Format) — Module output
+- [Blender-Integration](Blender-Integration) — 3D editing bridge
