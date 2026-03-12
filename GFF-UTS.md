@@ -2,7 +2,7 @@
 
 Part of the [GFF File Format Documentation](GFF-File-Format).
 
-UTS files define [sound object templates](GFF-File-Format#uts-sound) for ambient and environmental audio. These can be positional 3D sounds or global stereo sounds, with looping, randomization, and volume control.
+UTS files define [sound object templates](GFF-File-Format#uts-sound) for ambient and environmental audio. These can be positional 3D sounds or global stereo sounds, with looping, randomization, and volume control. UTS files are loaded with the same [resource resolution order](KEY-File-Format#key-file-purpose) as other resources (override, MOD/SAV, KEY/BIF).
 
 **Official Bioware Documentation:** For the authoritative Bioware Aurora Engine Sound Object format specification, see [Bioware Aurora Sound Object Format](Bioware-Aurora-SoundObject).
 
@@ -12,7 +12,7 @@ UTS files define [sound object templates](GFF-File-Format#uts-sound) for ambient
 
 | field | type | Description |
 | ----- | ---- | ----------- |
-| `TemplateResRef` | [ResRef](GFF-File-Format#gff-data-types) | Template identifier for this sound |
+| `TemplateResRef` | *ResRef* | Template identifier for this sound |
 | `Tag` | [CExoString](GFF-File-Format#gff-data-types) | Unique tag for script references |
 | `LocName` | [CExoLocString](GFF-File-Format#gff-data-types) | Sound name (unused) |
 | `Comment` | [CExoString](GFF-File-Format#gff-data-types) | Developer comment/notes |
@@ -69,7 +69,7 @@ UTS files define [sound object templates](GFF-File-Format#uts-sound) for ambient
 
 **Sounds Struct fields:**
 
-- `Sound` ([ResRef](GFF-File-Format#gff-data-types)): Audio file resource
+- `Sound` (*ResRef*): Audio file resource
 
 **Randomization:**
 

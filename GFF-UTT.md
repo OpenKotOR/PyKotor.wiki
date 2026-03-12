@@ -2,7 +2,7 @@
 
 Part of the [GFF File Format Documentation](GFF-File-Format).
 
-UTT files define [trigger templates](GFF-File-Format#utt-trigger) for invisible volumes that fire scripts when entered, exited, or used. Triggers are essential for area transitions, cutscenes, traps, and game logic.
+UTT files define [trigger templates](GFF-File-Format#utt-trigger) for invisible volumes that fire scripts when entered, exited, or used. Triggers are essential for area transitions, cutscenes, traps, and game logic. UTT files are loaded with the same [resource resolution order](KEY-File-Format#key-file-purpose) as other resources (override, MOD/SAV, KEY/BIF).
 
 **Official Bioware Documentation:** For the authoritative Bioware Aurora Engine Trigger format specification, see [Bioware Aurora Trigger Format](Bioware-Aurora-Trigger).
 
@@ -12,7 +12,7 @@ UTT files define [trigger templates](GFF-File-Format#utt-trigger) for invisible 
 
 | field | type | Description |
 | ----- | ---- | ----------- |
-| `TemplateResRef` | [ResRef](GFF-File-Format#gff-data-types) | Template identifier for this trigger |
+| `TemplateResRef` | *ResRef* | Template identifier for this trigger |
 | `Tag` | [CExoString](GFF-File-Format#gff-data-types) | Unique tag for script references |
 | `LocName` | [CExoLocString](GFF-File-Format#gff-data-types) | Trigger name (localized) |
 | `Comment` | [CExoString](GFF-File-Format#gff-data-types) | Developer comment/notes |
@@ -37,7 +37,7 @@ UTT files define [trigger templates](GFF-File-Format#utt-trigger) for invisible 
 | field | type | Description |
 | ----- | ---- | ----------- |
 | `LinkedTo` | [CExoString](GFF-File-Format#gff-data-types) | Destination waypoint tag |
-| `LinkedToModule` | [ResRef](GFF-File-Format#gff-data-types) | Destination module [ResRef](GFF-File-Format#gff-data-types) |
+| `LinkedToModule` | *ResRef* | Destination module *ResRef* |
 | `LinkedToFlags` | Byte | Transition behavior flags |
 | `LoadScreenID` | Word | Loading screen ID |
 | `PortraitId` | Word | Portrait ID (unused) |
@@ -72,16 +72,24 @@ UTT files define [trigger templates](GFF-File-Format#utt-trigger) for invisible 
 
 | field | type | Description |
 | ----- | ---- | ----------- |
-| `OnClick` | [ResRef](GFF-File-Format#gff-data-types) | Fires when clicked |
-| `OnDisarm` | [ResRef](GFF-File-Format#gff-data-types) | Fires when disarmed |
-| `OnHeartbeat` | [ResRef](GFF-File-Format#gff-data-types) | Fires periodically |
-| `OnScriptEnter` | [ResRef](GFF-File-Format#gff-data-types) | Fires when object enters |
-| `OnScriptExit` | [ResRef](GFF-File-Format#gff-data-types) | Fires when object exits |
-| `OnTrapTriggered` | [ResRef](GFF-File-Format#gff-data-types) | Fires when trap activates |
-| `OnUserDefined` | [ResRef](GFF-File-Format#gff-data-types) | Fires on user event |
+| `OnClick` | *ResRef* | Fires when clicked |
+| `OnDisarm` | *ResRef* | Fires when disarmed |
+| `OnHeartbeat` | *ResRef* | Fires periodically |
+| `OnScriptEnter` | *ResRef* | Fires when object enters |
+| `OnScriptExit` | *ResRef* | Fires when object exits |
+| `OnTrapTriggered` | *ResRef* | Fires when trap activates |
+| `OnUserDefined` | *ResRef* | Fires on user event |
 
 **Scripting:**
 
 - **OnScriptEnter**: Most common hook (cutscenes, spawns)
 - **OnHeartbeat**: Area-of-effect damage/buffs
 - **OnClick**: Used for interactive transitions
+
+### See also
+
+- [GFF File Format](GFF-File-Format) - Parent format and [UTT trigger](GFF-File-Format#utt-trigger) definition
+- [GFF-GIT](GFF-GIT) - Game instance template (trigger placement)
+- [GFF-UTD](GFF-UTD) - Doors often linked to triggers
+- [NCS File Format](NCS-File-Format) - Scripts referenced by trigger hooks
+- [Bioware Aurora Trigger](Bioware-Aurora-Trigger) - Official trigger specification

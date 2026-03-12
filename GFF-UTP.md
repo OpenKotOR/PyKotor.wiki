@@ -2,17 +2,33 @@
 
 Part of the [GFF File Format Documentation](GFF-File-Format).
 
-[UTP files](GFF-File-Format#utp-placeable) define [placeable object templates](GFF-File-Format#utp-placeable) including containers, furniture, switches, workbenches, and interactive environmental objects. [Placeables](GFF-File-Format#utp-placeable) can have inventories, be destroyed, locked, trapped, and trigger [scripts](NCS-File-Format).
+[UTP files](GFF-File-Format#utp-placeable) define [placeable object templates](GFF-File-Format#utp-placeable) including containers, furniture, switches, workbenches, and interactive environmental objects. [Placeables](GFF-File-Format#utp-placeable) can have inventories, be destroyed, locked, trapped, and trigger [scripts](NCS-File-Format). UTP files are loaded with the same [resource resolution order](KEY-File-Format#key-file-purpose) as other resources (override, MOD/SAV, KEY/BIF).
 
 **Official Bioware Documentation:** For the authoritative Bioware Aurora Engine Door/Placeable format specification, see [Bioware Aurora Door/Placeable GFF Format](Bioware-Aurora-DoorPlaceableGFF).
 
-**Reference**: [`Libraries/PyKotor/src/pykotor/resource/generics/utp.py`](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/utp.py)
+**For mod developers:** To modify placeable templates in your mods, see the [TSLPatcher GFFList Syntax Guide](TSLPatcher-GFFList-Syntax). For general modding, see [HoloPatcher README for Mod Developers](HoloPatcher-README-for-mod-developers.).
+
+**Related formats:** UTP references [2DA placeables](2DA-placeables), [2DA traps](2DA-traps), [GFF-UTI](GFF-UTI), [GFF-UTD](GFF-UTD), [KEY](KEY-File-Format), [NCS](NCS-File-Format), [DLG](GFF-DLG), and [MDL](MDL-MDX-File-Format).
+
+## References
+
+**PyKotor:**
+
+- [`Libraries/PyKotor/src/pykotor/resource/generics/utp.py`](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/utp.py) - UTP [GFF](GFF-File-Format) parsing and field definitions
+
+**HolocronToolset:**
+
+- Placeable editor (instance placement and UTP editing in module)
+
+**Vendor Implementations:**
+
+- reone/xoreos GFF parsers (door/placeable shared struct)
 
 ## Core Identity fields
 
 | field | type | Description |
 | ----- | ---- | ----------- |
-| `TemplateResRef` | [ResRef](GFF-File-Format#gff-data-types) | Template identifier for this placeable |
+| `TemplateResRef` | *ResRef* | Template identifier for this placeable |
 | `Tag` | [CExoString](GFF-File-Format#gff-data-types) | Unique tag for script references |
 | `LocName` | [CExoLocString](GFF-File-Format#gff-data-types) | Placeable name (localized) |
 | `Description` | [CExoLocString](GFF-File-Format#gff-data-types) | Placeable description |
@@ -22,9 +38,9 @@ Part of the [GFF File Format Documentation](GFF-File-Format).
 
 | field | type | Description |
 | ----- | ---- | ----------- |
-| `Appearance` | DWord | index into [`placeables.2da`](2DA-placeables) |
-| `Type` | Byte | Placeable type category |
-| `AnimationState` | Byte | Current [animation](MDL-MDX-File-Format#animation-header) state |
+| `Appearance` | [uint32](GFF-File-Format#gff-data-types) | Index into [`placeables.2da`](2DA-placeables) |
+| `Type` | [byte](GFF-File-Format#gff-data-types) | Placeable type category |
+| `AnimationState` | [byte](GFF-File-Format#gff-data-types) | Current [animation](MDL-MDX-File-Format#animation-header) state |
 
 **Appearance System:**
 
@@ -36,16 +52,16 @@ Part of the [GFF File Format Documentation](GFF-File-Format).
 
 | field | type | Description |
 | ----- | ---- | ----------- |
-| `HasInventory` | Byte | Placeable contains items |
-| `ItemList` | List | Items in inventory |
-| `BodyBag` | Byte | Container for corpse loot |
+| `HasInventory` | [byte](GFF-File-Format#gff-data-types) | Placeable contains items |
+| `ItemList` | [List](GFF-File-Format#gff-data-types) | Items in inventory |
+| `BodyBag` | [byte](GFF-File-Format#gff-data-types) | Container for corpse loot |
 
 **ItemList Struct fields:**
 
-- `InventoryRes` ([ResRef](GFF-File-Format#gff-data-types)): [UTI](GFF-File-Format#uti-item) template [ResRef](GFF-File-Format#gff-data-types)
-- `Repos_PosX` (Word): Grid X position (optional)
-- `Repos_Posy` (Word): Grid Y position (optional)
-- `Dropable` (Byte): Can drop item
+- `InventoryRes` (*ResRef*): [UTI](GFF-File-Format#uti-item) template *ResRef*
+- `Repos_PosX` ([word](GFF-File-Format#gff-data-types)): Grid X position (optional)
+- `Repos_Posy` ([word](GFF-File-Format#gff-data-types)): Grid Y position (optional)
+- `Dropable` ([byte](GFF-File-Format#gff-data-types)): Can drop item
 
 **Container Behavior:**
 
@@ -58,15 +74,15 @@ Part of the [GFF File Format Documentation](GFF-File-Format).
 
 | field | type | Description |
 | ----- | ---- | ----------- |
-| `Locked` | Byte | Placeable is currently locked |
-| `Lockable` | Byte | Can be locked/unlocked |
-| `KeyRequired` | Byte | Requires specific [KEY](KEY-File-Format) item |
+| `Locked` | [byte](GFF-File-Format#gff-data-types) | Placeable is currently locked |
+| `Lockable` | [byte](GFF-File-Format#gff-data-types) | Can be locked/unlocked |
+| `KeyRequired` | [byte](GFF-File-Format#gff-data-types) | Requires specific [KEY](KEY-File-Format) item |
 | `KeyName` | [CExoString](GFF-File-Format#gff-data-types) | Tag of required [KEY](KEY-File-Format) [item](GFF-File-Format#uti-item) |
-| `AutoRemoveKey` | Byte | [KEY](KEY-File-Format) consumed on use |
-| `OpenLockDC` | Byte | Security skill DC to pick lock |
+| `AutoRemoveKey` | [byte](GFF-File-Format#gff-data-types) | [KEY](KEY-File-Format) consumed on use |
+| `OpenLockDC` | [byte](GFF-File-Format#gff-data-types) | Security skill DC to pick lock |
 | `CloseLockDC` (KotOR2) | [byte](GFF-File-Format#gff-data-types) | Security DC to lock |
-| `OpenLockDiff` (KotOR2) | Int | Additional difficulty modifier |
-| `OpenLockDiffMod` (KotOR2) | Int | Modifier to difficulty |
+| `OpenLockDiff` (KotOR2) | [int32](GFF-File-Format#gff-data-types) | Additional difficulty modifier |
+| `OpenLockDiffMod` (KotOR2) | [int32](GFF-File-Format#gff-data-types) | Modifier to difficulty |
 
 **Lock Mechanics:**
 
@@ -78,13 +94,13 @@ Part of the [GFF File Format Documentation](GFF-File-Format).
 
 | field | type | Description |
 | ----- | ---- | ----------- |
-| `HP` | Short | Maximum hit points |
-| `CurrentHP` | Short | Current hit points |
-| `Hardness` | Byte | Damage reduction |
+| `HP` | [int16](GFF-File-Format#gff-data-types) | Maximum hit points |
+| `CurrentHP` | [int16](GFF-File-Format#gff-data-types) | Current hit points |
+| `Hardness` | [byte](GFF-File-Format#gff-data-types) | Damage reduction |
 | `Min1HP` (KotOR2) | [byte](GFF-File-Format#gff-data-types) | Cannot drop below 1 HP |
-| `Fort` | Byte | Fortitude save (usually 0) |
-| `Ref` | Byte | Reflex save (usually 0) |
-| `Will` | Byte | Will save (usually 0) |
+| `Fort` | [byte](GFF-File-Format#gff-data-types) | Fortitude save (usually 0) |
+| `Ref` | [byte](GFF-File-Format#gff-data-types) | Reflex save (usually 0) |
+| `Will` | [byte](GFF-File-Format#gff-data-types) | Will save (usually 0) |
 
 **Destructible Placeables:**
 
@@ -96,12 +112,12 @@ Part of the [GFF File Format Documentation](GFF-File-Format).
 
 | field | type | Description |
 | ----- | ---- | ----------- |
-| `Plot` | Byte | Plot-critical (cannot be destroyed) |
-| `Static` | Byte | Static geometry (no interaction) |
-| `Useable` | Byte | Can be clicked/used |
-| `Conversation` | [ResRef](GFF-File-Format#gff-data-types) | [Dialog](GFF-DLG) file when used |
-| `Faction` | Word | Faction identifier |
-| `PartyInteract` | Byte | Requires party member selection |
+| `Plot` | [byte](GFF-File-Format#gff-data-types) | Plot-critical (cannot be destroyed) |
+| `Static` | [byte](GFF-File-Format#gff-data-types) | Static geometry (no interaction) |
+| `Useable` | [byte](GFF-File-Format#gff-data-types) | Can be clicked/used |
+| `Conversation` | *ResRef* | [Dialog](GFF-DLG) file when used |
+| `Faction` | [word](GFF-File-Format#gff-data-types) | Faction identifier |
+| `PartyInteract` | [byte](GFF-File-Format#gff-data-types) | Requires party member selection |
 | `NotBlastable` (KotOR2) | [byte](GFF-File-Format#gff-data-types) | Immune to area damage |
 
 **Usage Patterns:**
@@ -115,33 +131,33 @@ Part of the [GFF File Format Documentation](GFF-File-Format).
 
 | field | type | Description |
 | ----- | ---- | ----------- |
-| `OnClosed` | [ResRef](GFF-File-Format#gff-data-types) | Fires when container closes |
-| `OnDamaged` | [ResRef](GFF-File-Format#gff-data-types) | Fires when placeable takes damage |
-| `OnDeath` | [ResRef](GFF-File-Format#gff-data-types) | Fires when placeable is destroyed |
-| `OnDisarm` | [ResRef](GFF-File-Format#gff-data-types) | Fires when trap is disarmed |
-| `OnEndDialogue` | [ResRef](GFF-File-Format#gff-data-types) | Fires when conversation ends |
-| `OnHeartbeat` | [ResRef](GFF-File-Format#gff-data-types) | Fires periodically |
-| `OnInvDisturbed` | [ResRef](GFF-File-Format#gff-data-types) | Fires when inventory changed |
-| `OnLock` | [ResRef](GFF-File-Format#gff-data-types) | Fires when locked |
-| `OnMeleeAttacked` | [ResRef](GFF-File-Format#gff-data-types) | Fires when attacked in melee |
-| `OnOpen` | [ResRef](GFF-File-Format#gff-data-types) | Fires when opened |
-| `OnSpellCastAt` | [ResRef](GFF-File-Format#gff-data-types) | Fires when spell cast at placeable |
-| `OnUnlock` | [ResRef](GFF-File-Format#gff-data-types) | Fires when unlocked |
-| `OnUsed` | [ResRef](GFF-File-Format#gff-data-types) | Fires when used/clicked |
-| `OnUserDefined` | [ResRef](GFF-File-Format#gff-data-types) | Fires on user-defined events |
-| `OnFailToOpen` (KotOR2) | [ResRef](GFF-File-Format#gff-data-types) | Fires when opening fails |
+| `OnClosed` | *ResRef* | Fires when container closes |
+| `OnDamaged` | *ResRef* | Fires when placeable takes damage |
+| `OnDeath` | *ResRef* | Fires when placeable is destroyed |
+| `OnDisarm` | *ResRef* | Fires when trap is disarmed |
+| `OnEndDialogue` | *ResRef* | Fires when conversation ends |
+| `OnHeartbeat` | *ResRef* | Fires periodically |
+| `OnInvDisturbed` | *ResRef* | Fires when inventory changed |
+| `OnLock` | *ResRef* | Fires when locked |
+| `OnMeleeAttacked` | *ResRef* | Fires when attacked in melee |
+| `OnOpen` | *ResRef* | Fires when opened |
+| `OnSpellCastAt` | *ResRef* | Fires when spell cast at placeable |
+| `OnUnlock` | *ResRef* | Fires when unlocked |
+| `OnUsed` | *ResRef* | Fires when used/clicked |
+| `OnUserDefined` | *ResRef* | Fires on user-defined events |
+| `OnFailToOpen` (KotOR2) | *ResRef* | Fires when opening fails |
 
 ## Trap System
 
 | field | type | Description |
 | ----- | ---- | ----------- |
-| `TrapDetectable` | Byte | Trap can be detected |
-| `TrapDetectDC` | Byte | Awareness DC to detect trap |
-| `TrapDisarmable` | Byte | Trap can be disarmed |
-| `DisarmDC` | Byte | Security DC to disarm trap |
-| `TrapFlag` | Byte | Trap is active |
-| `TrapOneShot` | Byte | Trap triggers only once |
-| `TrapType` | Byte | index into [`traps.2da`](2DA-traps) ([trap definitions](2DA-traps)) |
+| `TrapDetectable` | [byte](GFF-File-Format#gff-data-types) | Trap can be detected |
+| `TrapDetectDC` | [byte](GFF-File-Format#gff-data-types) | Awareness DC to detect trap |
+| `TrapDisarmable` | [byte](GFF-File-Format#gff-data-types) | Trap can be disarmed |
+| `DisarmDC` | [byte](GFF-File-Format#gff-data-types) | Security DC to disarm trap |
+| `TrapFlag` | [byte](GFF-File-Format#gff-data-types) | Trap is active |
+| `TrapOneShot` | [byte](GFF-File-Format#gff-data-types) | Trap triggers only once |
+| `TrapType` | [byte](GFF-File-Format#gff-data-types) | Index into [`traps.2da`](2DA-traps) ([trap definitions](2DA-traps)) |
 
 **Trap Behavior:**
 
@@ -153,8 +169,8 @@ Part of the [GFF File Format Documentation](GFF-File-Format).
 
 | field | type | Description |
 | ----- | ---- | ----------- |
-| `PortraitId` | Word | Portrait icon identifier |
-| `PaletteID` | Byte | Toolset palette category |
+| `PortraitId` | [word](GFF-File-Format#gff-data-types) | Portrait icon identifier |
+| `PaletteID` | [byte](GFF-File-Format#gff-data-types) | Toolset palette category |
 
 **[model](MDL-MDX-File-Format) & Lighting:**
 
@@ -265,3 +281,11 @@ Part of the [GFF File Format Documentation](GFF-File-Format).
 - Trap properties define behavior
 - Can be detected and disarmed
 - Trigger on proximity or interaction
+
+## See also
+
+- [GFF File Format](GFF-File-Format) - Generic format underlying UTP
+- [GFF-UTD (Door)](GFF-UTD) - Door templates (shared lock/trap behavior)
+- [GFF-UTI (Item)](GFF-UTI) - Item templates in placeable inventory
+- [2DA placeables](2DA-placeables), [2DA traps](2DA-traps) - Lookup tables
+- [Bioware Aurora Door/Placeable GFF Format](Bioware-Aurora-DoorPlaceableGFF) - Official specification
