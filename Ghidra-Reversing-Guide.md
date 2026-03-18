@@ -89,9 +89,9 @@ The Data Type Manager contains several archives. The red archive *swkotor.exe* i
 Data Type Manager archives: swkotor.exe, Windows, Built-in types
 <img width="1920" height="720" alt="frame_00-03-35" src="https://github.com/user-attachments/assets/893bb115-bfb4-4991-9c60-b5ddf3537b92" />
 
-Opening *CSWMS object* (the server object structure) in the structure editor shows name, description, and size. Enums can be grouped in their own directory—for example game effects like entangle, poison, ability increase, used numerically.
+Opening `CSWSObject` (the server object structure) in the structure editor shows name, description, and size. Enums can be grouped in their own directory—for example game effects like entangle, poison, ability increase, used numerically.
 
-Structure editor for CSWMS object
+Structure editor for `CSWSObject`
 <img width="1920" height="720" alt="frame_00-04-10" src="https://github.com/user-attachments/assets/96efea08-adf9-402d-b174-f28360372723" />
 
 Unions are used where the code treats the same memory differently—e.g. *res internal* (Edit Component) can be four integers or 16 characters; the union keeps the decompile clear.
@@ -318,12 +318,12 @@ A trickier case is **extra out ECX** from a function like the C string helper: t
 
 **Stack parameter violations:** The compiler may overwrite a stack parameter slot for reuse as a local. In Ghidra, param one might then appear to change type (e.g. from server creature to message data), and you see casts (e.g. to message data) and destructor calls that look wrong. Ghidra has no built-in fix; there is a long-standing GitHub issue. A typical sign is the function storing param one immediately and reusing that slot later.
 
-Stack param violation: param one overwritten with message data](frames/frame_00-48-25.png
+Stack param violation: param one overwritten with message data
 <img width="1920" height="720" alt="frame_00-48-25" src="https://github.com/user-attachments/assets/e3235a19-ffea-471c-9323-f461b9cab48e" />
 
 **Unaffected (unaff) variables:** Variables like *unaff EBX* or *unaff return address* appear when a register or value is used without a clear definition—often due to an untyped vtable call or a wrong/non-standard calling convention. Ghidra does not know whether the callee or caller cleans up, so it shows these placeholder variables. Labeling the vtable function (and setting its convention) can remove them; otherwise they are hard to fix and may remain.
 
-Unaffected EBX and return value from vtable call](frames/frame_00-50-40.png
+Unaffected EBX and return value from vtable call
 <img width="1920" height="720" alt="frame_00-50-40" src="https://github.com/user-attachments/assets/edf8f43c-dbe5-4937-871e-2ec5b7aa0ec0" />
 
 ---
