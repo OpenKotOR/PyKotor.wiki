@@ -1,170 +1,273 @@
-# Store (UTM) format — BioWare Aurora Engine
+# Store
 
-*Official BioWare Aurora documentation (archived extract).*
+*Official Bioware Aurora Documentation*
 
----
+> **Note**: This official BioWare documentation was originally written for **Neverwinter Nights**, but the Store (UTM) format is **identical in KotOR**. All structures, fields, and behaviors described here apply to KotOR as well. The examples may reference NWN-specific features, but the core format is the same.
 
-## Table of contents
-
-- [About this document](#about-this-document)
-- [1. Introduction](#1-introduction)
-  - [1.1 Overview](#11-overview)
-- [2. Store struct](#2-store-struct)
-  - [2.1 Common store fields](#21-common-store-fields)
-    - [2.1.1 Fields in all stores (Table 2.1.1)](#211-fields-in-all-stores-table-211)
-    - [2.1.2 StoreContainer StructIDs (Table 2.1.2)](#212-storecontainer-structids-table-212)
-    - [2.1.3 StoreContainer fields (Table 2.1.3)](#213-storecontainer-fields-table-213)
-    - [2.1.4 Store InventoryObject extras (Table 2.1.4)](#214-store-inventoryobject-extras-table-214)
-    - [2.1.5 StoreBaseItem (Table 2.1.5)](#215-storebaseitem-table-215)
-  - [2.2 Store blueprint fields (Table 2.2)](#22-store-blueprint-fields-table-22)
-  - [2.3 Store instance fields (Table 2.3)](#23-store-instance-fields-table-23)
-  - [2.4 Store game instance fields (Table 2.4)](#24-store-game-instance-fields-table-24)
-- [See also](#see-also)
+**Source:** This documentation is extracted from the official BioWare Aurora Engine Store Format PDF, archived in [`vendor/xoreos-docs/specs/bioware/Store_Format.pdf`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/bioware/Store_Format.pdf). The original documentation was published on the now-defunct nwn.bioware.com developer site.
 
 ---
 
-## About this document
+## Page 1
 
-**Source:** Official BioWare Aurora Engine Store Format PDF, archived in [`vendor/xoreos-docs/specs/bioware/Store_Format.pdf`](https://github.com/xoreos/xoreos-docs/blob/master/specs/bioware/Store_Format.pdf) (mirror: [`th3w1zard1/xoreos-docs/.../Store_Format.pdf`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/bioware/Store_Format.pdf)). Originally published on `nwn.bioware.com`.
+BioWare Corp.
+<http://www.bioware.com>
+BioWare Aurora Engine
+Store Format
 
-> **Note:** Written for **Neverwinter Nights**; the **UTM / store struct matches KotOR**. NWN-specific scripting names still apply to the same fields.
+1. Introduction
+1.1. Overview
+A Store is an object that exchanges items and gold with the player. Stores contain the list of items they
+have in their inventory, the buy/sell markup and whether it will purchase from the player items marked
+as stolen. Note that merchants will buy any kind of item except those marked as Plot.
+Stores are stored in the game and toolset using BioWare's Generic File Format (GFF), and it is assumed
+that the reader of this document is familiar with GFF.
+Stores can be blueprints or instances. Store blueprints are saved as GFF files having a UTM extension
+and "UTM " as the FileType string in their header. Store instances are stored as Store Structs within a
+module's GIT files.
+2. Store Struct
+The tables in this section describe the GFF Struct for a Store. Some Fields are only present on Instances
+and others only on Blueprints.
+For List Fields, the tables indicate the StructID used by the List elements.
+2.1 Common Store Fields
+2.1.1. Store Fields in All Stores
+The Table below lists the Fields that are present in all Store Structs, regardless of whether they are
+found in blueprints, instances, toolset data, or game data.
+Table 2.1.1: Fields in all Store Structs
+Label
+Type
+Description
+BlackMarket
 
-*BioWare Corp. · [bioware.com](http://www.bioware.com) · BioWare Aurora Engine — Store format*
+### BYTE
 
----
+1 if blackmarket store. Blackmarket stores will
+purchase items marked as stolen.
+0 if normal store. Normal stores will not buy stolen
+items.
+BM_MarkDown
+INT
+If store is BlackMarket, this is the buy markdown
+percentage for stolen items. The store will buy stolen
+items for this percentage of their normal cost.
+IdentifyPrice
+INT
+-1 if the store will not identify items.
+0 or greater: store will identify items for the specified
+price.
+LocName
+CExoLocString
+Name of the Item as it appears on the toolset's Item
+palette, in the Name field of the toolset's Item
+Properties dialog, and in the game if it has been
+Identified.
+MarkDown
+INT
+Sell markdown percentage. Items sold from the store
+are sold at their normal cost multiplied by this
+percentage.
 
-## 1. Introduction
+## Page 2
 
-### 1.1 Overview
+BioWare Corp.
+<http://www.bioware.com>
+Usually 100 or greater.
+MarkUp
+INT
+Buy markup percentage. The store purchases items for
+this percentage of their normal cost.
+Usually 100 or less.
+MaxBuyPrice
+INT
+-1 if the store has no limit to how much it will pay for
+an item
+0 or greater: maximum price that store will pay for an
+item.
+OnOpenStore
+CResRef
+OnOpenStore event.
+To open a store for a player, use the OpenStore()
+scripting function.
+OnStoreClosed
+CResRef
+OnStoreClosed event.
+ResRef
+CResRef
+For blueprints (UTM files), this should be the same as
+the filename.
+For instances, this is the ResRef of the blueprint that
+the instance was created from.
+StoreGold
+INT
+-1 if the store has infinite gold for buying items
+0 or greater: amount of gold the store has. Buying items
+from players will deduct from this amount. Selling
+items to players will add to this amount. A store cannot
+buy items it cannot afford.
+StoreList
+List
+List of Store Container Structs (see Table 2.1.2 and
+Table 2.1.3)
+WillNotBuy
+List
+List of StoreBaseItem Structs (StructID 0x17E4D; see
+Table 2.1.5). The Store will not buy any items that
+have a BaseItem type included in this list. If the
+WillNotBuy list contains any elements, then the
+WillOnlyBuy list is ignored and assumed to be empty.
+WillOnlyBuy
+List
+List of StoreBaseItem Structs (StructID 0x17E4D; see
+Table 2.1.5) describing the only BaseItem types that
+the store will buy. If the WillNotBuy list is empty, then
+the WillOnlyBuy list is checked for elements.
+Otherwise, this list is ignored and should be empty.
+Tag
+CExoString
+Tag of the Item. Up to 32 characters.
+The StoreList of a Store describes what items the Store has for sale. It contains several StoreContainer
+Structs that contain lists of InventoryObject Structs (see Section 3 in the Items document for a
+description of an InventoryObject). Each InventoryObject corresponds to an item that is available for
+sale.
+Every StoreList contains the StoreContainers listed in Table 2.1.2.
+Table 2.1.2: StoreContainer Structs
+StructID
+Description
+0
+Armor Items
+1
+Miscellaneous Items
+2
+Potions
+3
+Rings
+4
+Weapons
+All Items have a BaseItem Field that serves as an index into baseitems.2da (see see Table 5.1 in the
+Items document). In baseitems.2da, there is a StorePanel column that contains an integer value that
+specifies a StoreContainer by StructID. When an Item is added to a store in the toolset, or sold to a store
+ingame, an InventoryObject is created for that Item and added to the appropriate StoreContainer as
+determined by the StorePanel for that Item's BaseItem.
 
-A **store** trades **items** and **gold** with the player. It holds inventory, **buy/sell** markups, and rules for **stolen** goods. Merchants buy any item **except** **plot** items.
+## Page 3
 
-Uses **[GFF](Bioware-Aurora-GFF)**.
+BioWare Corp.
+<http://www.bioware.com>
+Each StoreContainer Struct contains a list of InventoryObjects that specify the ResRef of the Items
+available for sale. Table 2.1.3 describes a StoreContainer.
+Table 2.1.3: Fields in StoreContainer Structs (variable StructID)
+Label
+Type
+Description
+ItemList
+List
+list of InventoryObject Blueprints (see Section 3 in the
+Items document), each having a StructID equal to its
+index in the list.
+Store Blueprints contain InventoryObject Blueprint Structs (see Section 3.2 in the Items document),
+while Store Instances contain InventoryObject Instance Structs (see Section 3.3 in the Items
+document). An InventoryObject in a Store may also contain additional Fields beyond those normally
+found in an InventoryObject, as given in Table 2.1.4.
+Table 2.1.4: Additional Fields in Store InventoryObject Structs (variable StructID)
+Label
+Type
+Description
+Infinite
 
-- **Blueprint** — **`.utm`**, **`FileType`** **`"UTM "`**.
-- **Instance** — **Store** struct in the area **GIT**.
+### BYTE
 
----
+1 if the item is available in infinite supply. The store
+will always be able to sell this item no matter how
+many are purchased
+0 if the item disappears from the store after purchase. If
+this Field is not present, the InventoryObject is treated
+as if the Field value were 0.
+A Store can have a list of restricted BaseItem types, referring to items that the Store will not buy or
+items that the store will only buy. These restricted item lists contain StoreBaseItem Structs, detailed in
+Table 2.1.5 below.
+Table 2.1.5: Fields in StoreBaseItem Structs (StructID 0x17E4D)
+Label
+Type
+Description
+BaseItem
+INT
+Index into baseitems.2da to refer to a BaseItem type
+2.2. Store Blueprint Fields
+The Top-Level Struct in a UTM file contains all the Fields in Table 2.1.1 above, plus those in Table
+2.2 below.
+Table 2.2: Fields in Store Blueprint Structs
+Label
+Type
+Description
+Comment
+CExoString
+Module designer comment.
+ID
 
-## 2. Store struct
+### BYTE
 
-Some fields are **blueprint-only** or **instance-only**. **List** elements note **StructID** where specified.
+ID of the node that the Item Blueprint appears under in
+the Store palette.
+ResRef
+CResRef
+The filename of the UTM file itself. It is an error if this
+is different. Certain applications check the value of this
+Field instead of the ResRef of the actual file.
+If you manually rename a UTM file outside of the
+toolset, then you must also update the ResRef Field
+inside it.
+2.3. Store Instance Fields
+A Store Instance Struct in a GIT file contains all the Fields in Table 2.1.1, plus those in Table 2.3
+below.
 
-### 2.1 Common store fields
+## Page 4
 
-#### 2.1.1 Fields in all stores (Table 2.1.1)
+BioWare Corp.
+<http://www.bioware.com>
+Table 2.3: Fields in Store Instance Structs
+Label
+Type
+Description
+TemplateResRef
+CResRef
+For instances, this is the ResRef of the blueprint that
+the instance was created from.
+XOrientation
+YOrientation
 
-| Label | Type | Description |
-|-------|------|-------------|
-| `BlackMarket` | BYTE | **1** = **black market** — will **buy stolen** items. **0** = normal — **refuses** stolen items. |
-| `BM_MarkDown` | INT | If black market: buy price for **stolen** goods = this **%** of normal value. |
-| `IdentifyPrice` | INT | **−1** = store does not identify. **≥ 0** = price per identify. |
-| `LocName` | CExoLocString | Store name in toolset palette / properties and in-game when identified. |
-| `MarkDown` | INT | Sell **markdown** % — price **from** store = item value × this % (often **≥ 100**). |
-| `MarkUp` | INT | Buy **markup** % — price **to** store when player sells = value × this % (often **≤ 100**). |
-| `MaxBuyPrice` | INT | **−1** = no per-item cap. **≥ 0** = max the store pays for **one** item. |
-| `OnOpenStore` | CResRef | `OnOpenStore` script (open with **`OpenStore()`** in NWScript). |
-| `OnStoreClosed` | CResRef | `OnStoreClosed` script. |
-| `ResRef` | CResRef | **Blueprint:** should match **`.utm`** filename. **Instance:** source blueprint ResRef. |
-| `StoreGold` | INT | **−1** = **infinite** gold for purchases from players. **≥ 0** = current gold (buying from player decreases it; selling to player increases). Cannot buy what it cannot afford. |
-| `StoreList` | List | **[StoreContainer](#213-storecontainer-fields-table-213)** children — see [Tables 2.1.2–2.1.3](#212-storecontainer-structids-table-212). |
-| `WillNotBuy` | List | **[StoreBaseItem](#215-storebaseitem-table-215)** structs (**StructID `0x17E4D`**). Store **refuses** these **base item types**. If this list is **non-empty**, **`WillOnlyBuy`** is **ignored** (treated empty). |
-| `WillOnlyBuy` | List | **StoreBaseItem** (**`0x17E4D`**). If **`WillNotBuy`** is **empty**, only these base types are purchased; otherwise ignore / keep empty. |
-| `Tag` | CExoString | Store tag (≤ **32** characters). |
+### FLOAT
 
-**`StoreList`** — sale stock: each **[StoreContainer](#213-storecontainer-fields-table-213)** holds **[InventoryObject](Bioware-Aurora-Item#3-inventoryobject-struct)** entries (blueprint vs instance per [Item §3](Bioware-Aurora-Item#3-inventoryobject-struct)). **`baseitems.2da`** **`StorePanel`** picks the container **StructID** when items are added in toolset or sold in-game.
+x,y vector pointing in the direction of the Store's
+orientation
+XPosition
+YPosition
+ZPosition
 
-#### 2.1.2 StoreContainer StructIDs (Table 2.1.2)
+### FLOAT
 
-| StructID | Category |
-|----------|----------|
-| 0 | Armor |
-| 1 | Miscellaneous |
-| 2 | Potions |
-| 3 | Rings |
-| 4 | Weapons |
+(x,y,z) coordinates of the Store within the Area that it is
+located in.
+2.4. Store Game Instance Fields
+After a GIT file has been saved by the game, the Store Instance Struct not only contains the Fields in
+Table 2.1.1 and Table 2.3, it also contains the Fields in Table 2.4.
+INVALID_OBJECT_ID is a special constant equal to 0x7f000000 in hex.
+Table 2.4: Fields in Item Instance Structs in SaveGames
+Label
+Type
+Description
+ObjectId
 
-#### 2.1.3 StoreContainer fields (Table 2.1.3)
+### DWORD
 
-| Label | Type | Description |
-|-------|------|-------------|
-| `ItemList` | List | **InventoryObject** blueprints or instances ([Item format](Bioware-Aurora-Item)); each element **StructID = its index** in the list. |
+Object ID used by game for this object.
+VarTable
+List
+List of scripting variables stored on this object.
+StructID 0. See Section 3 of the Common GFF
+Structs document.
 
-#### 2.1.4 Store InventoryObject extras (Table 2.1.4)
+### See also
 
-Optional fields on **InventoryObjects** inside a store (any **StructID**):
-
-| Label | Type | Description |
-|-------|------|-------------|
-| `Infinite` | BYTE | **1** = **infinite** stock (always available). **0** or **absent** = item **removed** from stock after purchase. |
-
-#### 2.1.5 StoreBaseItem (Table 2.1.5)
-
-**StructID `0x17E4D`**
-
-| Label | Type | Description |
-|-------|------|-------------|
-| `BaseItem` | INT | Row in **`baseitems.2da`**. |
-
-**`WillNotBuy` vs `WillOnlyBuy`**
-
-| `WillNotBuy` | Effect |
-|---------------|--------|
-| Has entries | Store **never** buys base types listed; **`WillOnlyBuy`** unused. |
-| Empty | Use **`WillOnlyBuy`**: if it has entries, store buys **only** those base types; if also empty, **no** buy-type restriction from these lists. |
-
----
-
-### 2.2 Store blueprint fields (Table 2.2)
-
-Top-level **UTM** = [Table 2.1.1](#211-fields-in-all-stores-table-211) **plus**:
-
-| Label | Type | Description |
-|-------|------|-------------|
-| `Comment` | CExoString | Designer comment. |
-| `ID` | BYTE | **Store** palette tree node ID. |
-| `ResRef` | CResRef | Must match **`.utm`** filename; update if renamed outside toolset. |
-
----
-
-### 2.3 Store instance fields (Table 2.3)
-
-GIT store instance = [Table 2.1.1](#211-fields-in-all-stores-table-211) **plus**:
-
-| Label | Type | Description |
-|-------|------|-------------|
-| `TemplateResRef` | CResRef | Source blueprint ResRef. |
-| `XOrientation` | FLOAT | Orientation (XY unit vector). |
-| `YOrientation` | FLOAT | |
-| `XPosition` | FLOAT | Position in area. |
-| `YPosition` | FLOAT | |
-| `ZPosition` | FLOAT | |
-
----
-
-### 2.4 Store game instance fields (Table 2.4)
-
-After the **game** saves GIT, the store instance also has:
-
-| Label | Type | Description |
-|-------|------|-------------|
-| `ObjectId` | DWORD | Engine object ID. |
-| `VarTable` | List | Script variables. **StructID 0.** See **§3** of [Bioware Aurora Common GFF Structs](Bioware-Aurora-CommonGFFStructs). |
-
-**`INVALID_OBJECT_ID`** = **`0x7F000000`**.
-
----
-
-## See also
-
-| Resource | Notes |
-|----------|--------|
-| [GFF-UTM](GFF-UTM) | KotOR merchant GFF |
-| [GFF-File-Format](GFF-File-Format) | GFF overview |
-| [Bioware-Aurora-Item](Bioware-Aurora-Item) | InventoryObject, `baseitems` / **StorePanel** |
-| [GFF-GIT](GFF-GIT) | Store instances |
-| [KEY-File-Format](KEY-File-Format) | Resource resolution |
-
----
-
-*Edition notes: Per-page headers removed. PDF copy-paste errors corrected: **`LocName`** / **`Tag`** referred to “Item” → **store**; blueprint **`ID`** referred to “Item Blueprint” → **store** palette; **Table 2.4** title said “Item Instance” → **store** instance. **`see see`** in prose → single “see”. Anchor **#3-inventoryobject-struct** targets the Item spec’s §3.*
+- [GFF-UTM](GFF-UTM) -- KotOR merchant implementation; [GFF-File-Format](GFF-File-Format) -- GFF structure
+- [GFF-UTI](GFF-UTI) -- Item format; [GFF-GIT](GFF-GIT) -- Store instances
+- [KEY-File-Format](KEY-File-Format) -- Resource resolution

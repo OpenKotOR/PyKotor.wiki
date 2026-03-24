@@ -1,125 +1,192 @@
-# Waypoint (UTW) format — BioWare Aurora Engine
+# Waypoint
 
-*Official BioWare Aurora documentation (archived extract).*
+*Official Bioware Aurora Documentation*
 
----
-
-## Table of contents
-
-- [About this document](#about-this-document)
-- [1. Introduction](#1-introduction)
-- [2. Waypoint struct](#2-waypoint-struct)
-  - [2.1 Toolset waypoint fields](#21-toolset-waypoint-fields)
-    - [2.1.1 Common waypoint fields (Table 2.1.1.1)](#211-common-waypoint-fields-table-2111)
-    - [2.1.1.2 `waypoint.2da` columns](#2112-waypoint2da-columns)
-    - [2.1.2 Waypoint blueprint fields (Table 2.1.2)](#212-waypoint-blueprint-fields-table-212)
-    - [2.1.3 Waypoint instance fields (Table 2.1.3)](#213-waypoint-instance-fields-table-213)
-  - [2.2 Game waypoint fields (Table 2.2)](#22-game-waypoint-fields-table-22)
-- [See also](#see-also)
+> **Note**: This official BioWare documentation was originally written for **Neverwinter Nights**, but the Waypoint (UTW) format is **identical in KotOR**. All structures, fields, and behaviors described here apply to KotOR as well. The examples may reference NWN-specific features, but the core format is the same.
 
 ---
 
-## About this document
+## Page 1
 
-**Source:** Official BioWare Aurora Engine Waypoint Format PDF, archived in [`vendor/xoreos-docs/specs/bioware/Waypoint_Format.pdf`](https://github.com/xoreos/xoreos-docs/blob/master/specs/bioware/Waypoint_Format.pdf) (mirror: [`th3w1zard1/xoreos-docs/.../Waypoint_Format.pdf`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/bioware/Waypoint_Format.pdf)). Originally published on `nwn.bioware.com`.
+BioWare Corp.
+<http://www.bioware.com>
+BioWare Aurora Engine
+Waypoint Format
 
-> **Note:** Written for **Neverwinter Nights**; the **UTW / waypoint struct matches KotOR**. Examples may mention NWN-specific UI; the **GFF fields** are the same.
+1. Introduction
+A Waypoint is a simple object type used for scripting and showing map notes to the player.
+Waypoints are stored in the game and toolset using BioWare's Generic File Format (GFF), and it is
+assumed that the reader of this document is familiar with GFF.
+Waypoint objects can be blueprints or instances. Waypoint blueprints are saved as GFF files having a
+UTW extension and "UTW " as the FileType string in their GFF header. Waypoint instances are stored
+as Waypoint Structs within the a module's GIT files.
+2. Waypoint Struct
+The tables in this section describe the GFF Struct for a Waypoint object. Some Fields are only present
+on Instances and others only on Blueprints.
+For List Fields, the tables indicate the StructID used by the List elements.
+2.1 Toolset Waypoint Fields
+2.1.1 Common Waypoint Fields
+The Table below lists the Fields that are present in all Waypoint Structs, regardless of where they are
+found.
+Table 2.1.1.1: Fields in all Waypoint Structs
+Label
+Type
+Description
+Appearance
 
-*BioWare Corp. · [bioware.com](http://www.bioware.com) · BioWare Aurora Engine — Waypoint format*
+### BYTE
 
----
+Index into waypoint.2da.
+Determines only what the waypoint model looks like in
+the toolset. Has no effect on game.
+Description
+CExoLocString
+Localized description of waypoint. Only visible in
+toolset.
+HasMapNote
 
-## 1. Introduction
+### BYTE
 
-A **waypoint** is a simple object for **scripting** and **map notes**.
+1 if Waypoint has a map note, 0 otherwise.
 
-Waypoints use **[GFF](Bioware-Aurora-GFF)**.
+If HasMapNote == 0, then in the toolset, the "Map
+Note Text" and "Map Note Enabled" controls will still
+have their proper values as stored in the MapNote and
+MapNoteEnabled Fields, but they will be greyed out.
+LinkedTo
+CExoString
+Tag of object that waypoint is linked to. Unused and
+always blank.
+LocalizedName
+CExoLocString
+Localized name of waypoint.
+This name appears in the Waypoint palette.
+MapNote
+CExoLocString
+Text that appears ingame when user mouses over the
+Waypoint in the Minimap.
+MapNoteEnabled
 
-- **Blueprint** — **`.utw`**, **`FileType`** **`"UTW "`**.
-- **Instance** — **Waypoint** struct in the module **[GIT](GFF-File-Format#git-game-instance-template)**.
+### BYTE
 
----
+1 if the Waypoint's Map Note is visible in the Minimap
+in the game, 0 otherwise.
+Tag
+CExoString
+Tag of the waypoint. Can be up to 32 characters long.
+The Appearance Field is an index into waypoint.2da, which is described by the table below:
 
-## 2. Waypoint struct
+## Page 2
 
-Some fields are **blueprint-only** or **instance-only**. **List** elements note **StructID** where specified.
+BioWare Corp.
+<http://www.bioware.com>
+Table 2.1.1.2: waypoint.2da columns
+Column
+Type
+Description
 
-### 2.1 Toolset waypoint fields
+### LABEL
 
-#### 2.1.1 Common waypoint fields (Table 2.1.1.1)
+String
+Programmer label
 
-Present in **all** waypoint structs (blueprint and instance).
+### RESREF
 
-| Label | Type | Description |
-|-------|------|-------------|
-| `Appearance` | BYTE | Index into **`waypoint.2da`**. **Toolset-only** model in the area viewer; **no** in-game effect. See [§2.1.1.2](#2112-waypoint2da-columns). |
-| `Description` | CExoLocString | Localized description; **toolset only**. |
-| `HasMapNote` | BYTE | **1** = waypoint has a map note; **0** = not. If **0**, toolset still stores **`MapNote`** / **`MapNoteEnabled`** but greys out “Map Note Text” / “Map Note Enabled”. |
-| `LinkedTo` | CExoString | Tag of linked object. **Unused**; **always blank**. |
-| `LocalizedName` | CExoLocString | Name in the **Waypoint** palette. |
-| `MapNote` | CExoLocString | Text shown **in-game** when the user mouses over the waypoint on the **minimap**. |
-| `MapNoteEnabled` | BYTE | **1** = map note **visible** on minimap in-game; **0** = hidden. |
-| `Tag` | CExoString | Waypoint tag (≤ **32** characters). |
+String
+ResRef of MDL file to use as the model for the waypoint
+in the toolset's area viewer.
 
-#### 2.1.1.2 `waypoint.2da` columns
+### STRREF
 
-| Column | Type | Description |
-|--------|------|-------------|
-| `LABEL` | String | Programmer label. |
-| `RESREF` | String | **MDL** ResRef for the waypoint model in the toolset area viewer. |
-| `STRREF` | Integer | **StrRef** for the appearance dropdown text in **Waypoint Properties**. |
+Integer
+StrRef of localized text description to show to user in the
+Appearance dropdown in the toolset's Waypoint Properties
+dialog.
+2.1.2. Waypoint Blueprint Fields
+The Top-Level Struct in a UTW file contains all the Fields in Table 2.1.1.1 above, plus those in Table
+2.1.2 below.
+Table 2.1.2: Fields in Waypoint Blueprint Structs
+Label
+Type
+Description
+Comment
+CExoString
+Module designer comment.
+PaletteID
 
----
+### BYTE
 
-#### 2.1.2 Waypoint blueprint fields (Table 2.1.2)
+ID of the node that the Waypoint Blueprint appears
+under in the Waypoint palette.
+TemplateResRef
+CResRef
+The filename of the UTW file itself. It is an error if this
+is different. Certain applications check the value of this
+Field instead of the ResRef of the actual file.
+If you manually rename a UTW file outside of the
+toolset, then you must also update the TemplateResRef
+Field inside it.
+2.1.3. Waypoint Instance Fields
+A Waypoint Instance Struct in a GIT file contains all the Fields in Table 2.1.1.1, plus those in Table
+2.1.3 below.
+Table 2.1.3: Fields in Waypoint Instance Structs (StructID 5)
+Label
+Type
+Description
+TemplateResRef
+CResRef
+The ResRef of the blueprint that the instance was
+created from.
+XOrientation
+YOrientation
 
-The **top-level struct** in a **`.utw`** file contains [Table 2.1.1.1](#211-common-waypoint-fields-table-2111) **plus**:
+### FLOAT
 
-| Label | Type | Description |
-|-------|------|-------------|
-| `Comment` | CExoString | Module designer comment. |
-| `PaletteID` | BYTE | Palette tree node ID for this blueprint. |
-| `TemplateResRef` | CResRef | Must match the **`.utw`** filename. Some tools validate this field rather than the file ResRef. If you rename the file outside the toolset, update this field. |
+x and y components of a unit vector that points in the
+direction that the waypoint faces.
+Or in other words, the cosine and sine, respectively, of
+the waypoint's bearing in the xy plane, measured as an
+angle counterclockwise from the positive x-axis.
+XPosition
+YPosition
+ZPosition
 
----
+### FLOAT
 
-#### 2.1.3 Waypoint instance fields (Table 2.1.3)
+(x,y,z) coordinates of the Waypoint within the Area
+that it is located in.
+2.2 Game Waypoint Fields
+The information discussed in this section is used only by saved games, and is not required by the
+toolset. Editing the fields listed in this section can readily lead to corrupted save games.
+After a GIT file has been saved by the game, the Waypoint Instance Struct contains not only the Fields
+in Table 2.1.1.1 and Table 2.1.3, it also contains the Fields in Table 2.2.
 
-A **GIT** waypoint instance (**StructID 5**) has [Table 2.1.1.1](#211-common-waypoint-fields-table-2111) **plus**:
+## Page 3
 
-| Label | Type | Description |
-|-------|------|-------------|
-| `TemplateResRef` | CResRef | ResRef of the blueprint this instance was created from. |
-| `XOrientation` | FLOAT | **X** and **Y** components of a **unit** vector along the waypoint’s facing direction — i.e. **cos θ** and **sin θ** for bearing **θ** in the **XY** plane, **counterclockwise** from **+X**. |
-| `YOrientation` | FLOAT | See **`XOrientation`**. |
-| `XPosition` | FLOAT | World **(x, y, z)** of the waypoint in the area. |
-| `YPosition` | FLOAT | See **`XPosition`**. |
-| `ZPosition` | FLOAT | See **`XPosition`**. |
+BioWare Corp.
+<http://www.bioware.com>
+Table 2.2: Fields in Waypoint Instance Structs in SaveGames
+Label
+Type
+Description
+ActionList
+List
+List of Actions stored on this object
+StructID 0. See See Section 6 of the Common GFF
+Structs document.
+ObjectId
 
----
+### DWORD
 
-### 2.2 Game waypoint fields (Table 2.2)
+Object ID used by game for this object.
+VarTable
+List
+List of scripting variables stored on this object.
+StructID 0. See Section 3 of the Common GFF
+Structs document.
 
-Used **only** after the **game** saves **GIT** — not required for the toolset. Editing these fields manually can **corrupt** saves.
+### See also
 
-After a save, the waypoint instance has [§2.1.1](#211-common-waypoint-fields-table-2111) and [§2.1.3](#213-waypoint-instance-fields-table-213) **plus**:
-
-| Label | Type | Description |
-|-------|------|-------------|
-| `ActionList` | List | Actions on this object. **StructID 0**. See **§6** of [Bioware Aurora Common GFF Structs](Bioware-Aurora-CommonGFFStructs). |
-| `ObjectId` | DWORD | Game **object ID** for this instance. |
-| `VarTable` | List | Script variables. **StructID 0**. See **§3** of [Bioware Aurora Common GFF Structs](Bioware-Aurora-CommonGFFStructs). |
-
----
-
-## See also
-
-- [GFF-File-Format — UTW (waypoint)](GFF-File-Format#utw-waypoint) — KotOR-oriented summary in the main GFF page  
-- [GFF-File-Format — GIT](GFF-File-Format#git-game-instance-template) — Instance placement  
-- [GFF-File-Format — PTH (path)](GFF-File-Format#pth-path) — Path / waypoint routes  
-- [Bioware-Aurora-GFF](Bioware-Aurora-GFF) — GFF specification  
-- [KEY-File-Format](KEY-File-Format) — Resource resolution  
-
----
-
-*Edition notes: Per-page BioWare letterheads and “Page N” breaks removed. **“within the a module's”** → **the module’s**. **“See See Section 6”** → single **See**. **ingame** → **in-game** where edited. Replaced **`GFF-GIT`** / missing **`GFF-UTW`** / **`GFF-PTH`** wiki targets with working **[GFF-File-Format](GFF-File-Format)** section anchors.*
+- [GFF-UTW](GFF-UTW) -- KotOR waypoint implementation; [GFF-File-Format](GFF-File-Format) -- GFF structure
+- [GFF-GIT](GFF-GIT) -- Waypoint instances; [GFF-PTH](GFF-PTH) -- Path data
+- [KEY-File-Format](KEY-File-Format) -- Resource resolution

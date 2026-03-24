@@ -1,330 +1,879 @@
-# Trigger (UTT) format — BioWare Aurora Engine
+# Trigger
 
-*Official BioWare Aurora documentation (archived extract).*
+*Official Bioware Aurora Documentation*
 
----
-
-## Table of contents
-
-- [About this document](#about-this-document)
-- [1. Introduction](#1-introduction)
-- [2. Trigger struct](#2-trigger-struct)
-  - [2.1 Common trigger fields (Table 2.1)](#21-common-trigger-fields-table-21)
-  - [2.2 Trigger blueprint fields (Table 2.2)](#22-trigger-blueprint-fields-table-22)
-  - [2.3 Trigger instance fields](#23-trigger-instance-fields)
-    - [2.3.1 Instance struct (Table 2.3.1)](#231-instance-struct-table-231)
-    - [2.3.2 Point struct (Table 2.3.2)](#232-point-struct-table-232)
-  - [2.4 Trigger game instance fields (Table 2.4)](#24-trigger-game-instance-fields-table-24)
-- [3. 2DA files referenced by trigger fields](#3-2da-files-referenced-by-trigger-fields)
-  - [3.1 Cursor (`cursors.2da`)](#31-cursor-cursors2da)
-  - [3.2 Portrait (`portraits.2da` and related)](#32-portrait-portraits2da-and-related)
-  - [3.3 Trap type (`traps.2da`)](#33-trap-type-traps2da)
-- [4. Geometry rules for the point list](#4-geometry-rules-for-the-point-list)
-  - [4.1 Minimum number of points](#41-minimum-number-of-points)
-  - [4.2 Single inner surface](#42-single-inner-surface)
-  - [4.3 No crossing lines](#43-no-crossing-lines)
-  - [4.4 Leftmost point first](#44-leftmost-point-first)
-- [See also](#see-also)
+> **Note**: This official BioWare documentation was originally written for **Neverwinter Nights**, but the Trigger (UTT) format is **identical in KotOR**. All structures, fields, and behaviors described here apply to KotOR as well. The examples may reference NWN-specific features, but the core format is the same.
 
 ---
 
-## About this document
+## Page 1
+
+BioWare Corp.
+<http://www.bioware.com>
+BioWare Aurora Engine
+Trigger Format
+
+1. Introduction
+A Trigger is a set of vertices defining a region that players and creatures can interact with. Two
+common types of Trigger are Area Transitions and Traps.
+Triggers are stored in the game and toolset using BioWare's Generic File Format (GFF), and it is
+assumed that the reader of this document is familiar with GFF.
+Trigger objects can be blueprints or instances. Trigger blueprints are saved as GFF files having a UTT
+extension and "UTT " as the FileType string in their header. Trigger instances are stored as Trigger
+Structs within a module's GIT files.
+2.Trigger Struct
+The tables in this section describe the GFF Struct for a Trigger object. Some Fields are only present on
+Instances and others only on Blueprints.
+For List Fields, the tables indicate the StructID used by the List elements.
+2.1 Common Trigger Fields
+The Table below lists the Fields that are present in all Trigger Structs, regardless of where they are
+found.
+Some Fields only make sense if the Trigger is an Area Transition, while other Fields make sense only if
+the Trigger is a Trap. See the Field desription for details.
+Table 2.1: Fields in all Trigger Structs
+Label
+Type
+Description
+AutoRemoveKey
+
+### BYTE
+
+Not used.
+Originally intended use: Property for Area Transition
+Triggers.
+1 = remove the key object from the player that uses this
+Area Transition
+0 = leave key on player after passing through the Area
+Transition
+Cursor
+
+### BYTE
+
+Index into cursors.2da.
+Specifies a special mouse cursor icon to use when the
+player mouses over the Trigger.
+0 means there is no mouseover cursor feedback.
+
+Game should use the specified cursor only if the
+OnClick event is non-empty.
+
+Area Transition triggers should always have the cursor
+set to 1 by the toolset. For Area Transitions, the game
+ignores the Cursor value anyway and always uses
+Cursor 1.
+
+## Page 2
+
+BioWare Corp.
+<http://www.bioware.com>
+See section below on cursors.2da.
+DisarmDC
+
+### BYTE
+
+If the Trigger is a Trap (Type == 2), then this is the DC
+to disarm the trap. Toolset enforces 1-250 range.
+Faction
+
+### DWORD
+
+ID of the Faction that the Trigger belongs to. A Trap
+Trigger will only go off for creatures that are hostile to
+its Faction.
+The Faction ID is the index of the Faction in the
+module's Faction.fac file.
+HighlightHeight
+
+### FLOAT
+
+Some Triggers have a highlight color ingame (Area
+Transitions are blue, Traps are red, and clickable
+generic triggers are green).
+If the trigger highlights, this is the height in metres
+above the ground that the highlight extends. Anything
+within the Trigger boundaries will be lit by the trigger
+highlight color up to this height.
+KeyName
+CExoString
+Not used.
+Originally intended use: If the Trigger is an Area
+Transition, this is the Tag of an item that the
+transitioning creature must be carrying in order to use
+the Area Transition.
+LinkedTo
+CExoString
+Tag of the object that this Area Transition links to.
+LinkedToFlags
+
+### BYTE
+
+0 if the Trigger does not link to anything
+1 if the Trigger is an Area Transition and links to a
+Door.
+2 if the Trigger is an Area Transition and links to a
+Waypoint.
+LoadScreenID
+
+### WORD
+
+Index into loadscreens.2da.
+Specifies a loading screen to use when following this
+Area Transition, if the transition causes the player to go
+to a different area.
+If LoadScreenID == 0, then use the default loading
+screen as specified by the destination area.
+See Section 2.3 in the Area GFF doc.
+LocalizedName
+CExoLocString
+Name of the trigger as it appears on the toolset's
+Trigger palette and in the Name field of the toolset's
+Trigger Properties dialog.
+Does not appear in game.
+OnClick
+CResRef
+ResRef of OnClick event. If this is not blank, then the
+Toolset will allow the Cursor Field to be set.
+OnDisarm
+CResRef
+OnDisarm event. Applies to Trap Triggers.
+OnTrapTriggered
+CResRef
+OnTrapTriggered event
+PortraitId
+
+### WORD
+
+Index into portraits.2da.
+See section below on portraits.2da.
+ScriptHeartbeat
+CResRef
+OnHeartbeat event
+ScriptOnEnter
+CResRef
+OnEnter event
+ScriptOnExit
+CResRef
+OnExit event
+ScriptUserDefine CResRef
+OnUserDefined event
+Tag
+CExoString
+Tag of the Trigger. Up to 32 characters
+TemplateResRef
+CResRef
+For blueprints (UTT files), this should be the same as
+the filename.
+For instances, this is the ResRef of the blueprint that
+the instance was created from.
+TrapDetectable
+
+### BYTE
+
+1 if Trap can be detected, 0 if not
+TrapDetectDC
+
+### BYTE
+
+DC to detect the Trap. Toolset enforces 1-250 range.
+TrapDisarmable
+
+### BYTE
+
+1 if Trap can be disarmed, 0 if not
+
+## Page 3
+
+BioWare Corp.
+<http://www.bioware.com>
+TrapFlag
+
+### BYTE
+
+1 if the Trigger is a Trap, 0 if not
+TrapOneShot
+
+### BYTE
+
+1 if the Trap disappears after firing, 0 otherwise
+TrapType
+
+### BYTE
+
+Index into traps.2da.
+Specifies the trap type, if the Trigger is a Trap.
+See section below on traps.2da.
+Type
+INT
+Trigger Type
+0 = Generic
+1 = Area Transition
+2 = Trap
+If the Type is 1 (Area Transition) then LinkedToFlags
+must be greater than 0.
+If the Type is 2 (Trap) then TrapFlag must also be 1.
+2.2. Trigger Blueprint Fields
+The Top-Level Struct in a UTW file contains all the Fields in Table 2.1 above, plus those in Table 2.2
+below.
+Table 2.2: Fields in Trigger Blueprint Structs
+Label
+Type
+Description
+Comment
+CExoString
+Module designer comment.
+PaletteID
+
+### BYTE
+
+ID of the node that the Trigger Blueprint appears under
+in the Trigger palette.
+TemplateResRef
+CResRef
+The filename of the UTT file itself. It is an error if this
+is different. Certain applications check the value of this
+Field instead of the ResRef of the actual file.
+If you manually rename a UTT file outside of the
+toolset, then you must also update the TemplateResRef
+Field inside it.
+2.3. Trigger Instance Fields
+A Trigger Instance Struct in a GIT file contains all the Fields in Table 2.1, plus those in Table 2.3.1
+below.
+Table 2.3.1: Fields in Trigger Instance Structs (Struct ID 1)
+Label
+Type
+Description
+Geometry
+List
+List of Point Structs (StructID 3) defining the vertices
+of the Trigger polygon. See Table 2.3.2.
+The polygon is drawn by starting at the first Point
+element and drawing a line to each subsequent Point,
+then connecting the last one back to the first.
+See section 4 for additional rules governing the
+Geometry of a Trigger.
+TemplateResRef
+CResRef
+For instances, this is the ResRef of the blueprint that
+the instance was created from.
+XOrientation
+YOrientation
+
+### FLOAT
+
+Orientation of the Trigger. The X and Y components
+should both always be zero. If not, the Trigger may
+render strangely and incorrectly in the toolset. The
+game ignores the orientation.
+XPosition
+YPosition
+ZPosition
+
+### FLOAT
+
+(x,y,z) coordinates of the Trigger within the Area that it
+is located in.
+The Points in the Trigger Geometry have their
+coordinates specified relative to the Trigger's own
+
+## Page 4
+
+BioWare Corp.
+<http://www.bioware.com>
+location.
+Table 2.3.2: Fields in Point Struct (Struct ID 3)
+Label
+Type
+Description
+PointX
+PointY
+PointZ
+
+### FLOAT
+
+(x,y,z) coordinates of the Point, assuming that the
+origin is at the owner Trigger's position.
+The points in the Trigger's Geometry List use a coordinate system where the origin is the Trigger's own
+position. For example, suppose that a Trigger has (XPosition, YPosition, ZPosition) = (10, 20, 30). If
+the Geometry contains a Point at (PointX, PointY, PointZ) = (0, 0, 0), then the actual coordinates of
+that Point are (10, 20, 30). Similarly, if there is another Point belonging to the same Trigger has
+coordinates (PointX, PointY, PointZ) = (1, 2, -10), then the actual coordinates of that Point are (11, 22,
+20).
+There is no requirement that any Point in the List be at (0,0,0), nor is there any requirement against it.
+2.4 Trigger Game Instance Fields
+After a GIT file has been saved by the game, the Trigger Instance Struct not only contains the Fields in
+Table 2.1 and Table 2.3.1, it also contains the Fields in Table 2.4.
+INVALID_OBJECT_ID is a special constant equal to 0x7f000000 in hex.
+Table 2.4: Fields in Trigger Instance Structs in SaveGames
+Label
+Type
+Description
+ActionList
+List
+List of Actions stored on this object
+StructID 0. See Section 6 of the Common GFF
+Structs document.
+CreatorId
+
+### DWORD
+
+Object ID of the Trigger's creator.
+For Traps set by a player, this is the player's Object ID.
+For Triggers painted in the toolset and loaded by the
+game, this is equal to the INVALID_OBJECT_ID
+constant.
+ObjectId
+
+### DWORD
+
+Object ID used by game for this object.
+VarTable
+List
+List of scripting variables stored on this object.
+StructID 0. See Section 3 of the Common GFF
+Structs document.
+3. The 2DA Files Referenced by Trigger Fields
+3.1. Cursor
+In a Trigger Struct, the Cursor Field is an index into cursors.2da.
+Cursors.2da is used mainly by the toolset in order to obtain a list of cursors that can be assigned to
+Triggers. The game maintains its own,much larger, internal list of cursors.
+Table 3.1: cursors.2da columns
+Column
+Type
+Description
+Label
+String
+Programmer label
+ResRef
+String
+ResRef of TGA texture to use as the icon for the mouse
+cursor when the user mouses over the Trigger. Used by
+toolset to show the selected icon, but not by game.
+
+## Page 5
+
+BioWare Corp.
+<http://www.bioware.com>
+CursorID
+Integer
+Index to game's internal cursor list
+Below is a list of the cursor types defined by the game, and referenced by the CursorID column of
+cursors.2da.
+
+### MOUSECURSOR_DEFAULT          1
+
+### MOUSECURSOR_DEFAULT_DOWN     2
+
+### MOUSECURSOR_WALK             3
+
+### MOUSECURSOR_WALK_DOWN        4
+
+### MOUSECURSOR_NOWALK           5
+
+### MOUSECURSOR_NOWALK_DOWN      6
 
-**Source:** Official BioWare Aurora Engine Trigger Format PDF, archived in [`vendor/xoreos-docs/specs/bioware/Trigger_Format.pdf`](https://github.com/xoreos/xoreos-docs/blob/master/specs/bioware/Trigger_Format.pdf) (mirror: [`th3w1zard1/xoreos-docs/.../Trigger_Format.pdf`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/bioware/Trigger_Format.pdf)). Originally published on `nwn.bioware.com`.
+### MOUSECURSOR_ATTACK           7
 
-> **Note:** Written for **Neverwinter Nights**; the **UTT / trigger struct matches KotOR**. Examples may mention NWN-specific UI or scripts; the **GFF fields** are the same.
+### MOUSECURSOR_ATTACK_DOWN      8
 
-*BioWare Corp. · [bioware.com](http://www.bioware.com) · BioWare Aurora Engine — Trigger format*
+### MOUSECURSOR_NOATTACK         9
 
----
+### MOUSECURSOR_NOATTACK_DOWN    10
 
-## 1. Introduction
+### MOUSECURSOR_TALK             11
 
-A **trigger** is a set of vertices defining a region that players and creatures interact with. Common kinds include **area transitions** and **traps**.
+### MOUSECURSOR_TALK_DOWN        12
 
-Triggers use **[GFF](Bioware-Aurora-GFF)**.
+### MOUSECURSOR_NOTALK           13
 
-- **Blueprint** — **`.utt`**, **`FileType`** **`"UTT "`**.
-- **Instance** — **Trigger** struct inside the module **[GIT](GFF-File-Format#git-game-instance-template)**.
+### MOUSECURSOR_NOTALK_DOWN      14
 
----
+### MOUSECURSOR_FOLLOW           15
 
-## 2. Trigger struct
+### MOUSECURSOR_FOLLOW_DOWN      16
 
-The tables describe the **GFF struct** for a trigger. Some fields exist only on **instances** or only on **blueprints**. For **List** fields, tables give the **StructID** of list elements.
+### MOUSECURSOR_EXAMINE          17
 
-### 2.1 Common trigger fields (Table 2.1)
+### MOUSECURSOR_EXAMINE_DOWN     18
 
-Fields present in **all** trigger structs. Some matter mainly for **area transitions**; others for **traps** — see each description.
+### MOUSECURSOR_NOEXAMINE        19
 
-| Label | Type | Description |
-|-------|------|-------------|
-| `AutoRemoveKey` | BYTE | **Unused.** Originally: area transition — **1** = remove key from user after use; **0** = keep key. |
-| `Cursor` | BYTE | Index into **`cursors.2da`**. Mouseover cursor when **`OnClick`** is **non-empty**. **0** = none. Game uses it only if **`OnClick`** is set. Area transitions: toolset sets **1**; game **ignores** and uses cursor **1** anyway. See [§3.1](#31-cursor-cursors2da). |
-| `DisarmDC` | BYTE | If **trap** (**`Type == 2`**): DC to disarm. Toolset range **1–250**. |
-| `Faction` | DWORD | Faction ID — trap only affects creatures **hostile** to that faction. Index into the module’s **faction** list (see [FAC / factions](GFF-File-Format#fac-faction)). |
-| `HighlightHeight` | FLOAT | If the trigger **highlights** in-game (blue transitions, red traps, green generic clickables): height **in metres** above ground for the highlight volume. |
-| `KeyName` | CExoString | **Unused.** Originally: area transition — **tag** of item the creature must carry. |
-| `LinkedTo` | CExoString | **Tag** of object this **area transition** links to. |
-| `LinkedToFlags` | BYTE | **0** — no link. **1** — transition links to a **door**. **2** — transition links to a **waypoint**. |
-| `LoadScreenID` | WORD | Index into **`loadscreens.2da`**. Loading screen when this transition moves the player to **another area**. **`0`** = use destination area default. See **§2.3** in the **Area** GFF documentation ([ARE](GFF-File-Format#are-area)). |
-| `LocalizedName` | CExoLocString | Name in toolset **trigger** palette / properties. **Not** shown in-game. |
-| `OnClick` | CResRef | **`OnClick`** script. If non-blank, toolset allows **`Cursor`** to be set. |
-| `OnDisarm` | CResRef | **`OnDisarm`** (traps). |
-| `OnTrapTriggered` | CResRef | **`OnTrapTriggered`**. |
-| `PortraitId` | WORD | Index into **`portraits.2da`**. See [§3.2](#32-portrait-portraits2da-and-related). |
-| `ScriptHeartbeat` | CResRef | **`OnHeartbeat`**. |
-| `ScriptOnEnter` | CResRef | **`OnEnter`**. |
-| `ScriptOnExit` | CResRef | **`OnExit`**. |
-| `ScriptUserDefine` | CResRef | **`OnUserDefined`**. |
-| `Tag` | CExoString | Trigger tag (≤ **32** characters). |
-| `TemplateResRef` | CResRef | **Blueprint:** should match **`.utt`** filename. **Instance:** ResRef of source blueprint. |
-| `TrapDetectable` | BYTE | **1** if trap can be detected, **0** if not. |
-| `TrapDetectDC` | BYTE | DC to detect trap. Toolset **1–250**. |
-| `TrapDisarmable` | BYTE | **1** if trap can be disarmed, **0** if not. |
-| `TrapFlag` | BYTE | **1** = this trigger is a **trap**, **0** = not. |
-| `TrapOneShot` | BYTE | **1** = trap removed after firing, **0** = not. |
-| `TrapType` | BYTE | Index into **`traps.2da`** when trigger is a trap. See [§3.3](#33-trap-type-traps2da). |
-| `Type` | INT | **0** = generic, **1** = area transition, **2** = trap. If **1**, **`LinkedToFlags`** must be **> 0**. If **2**, **`TrapFlag`** must be **1**. |
+### MOUSECURSOR_NOEXAMINE_DOWN   20
 
----
+### MOUSECURSOR_TRANSITION       21
 
-### 2.2 Trigger blueprint fields (Table 2.2)
-
-The **top-level struct** in a **`.utt`** file contains [Table 2.1](#21-common-trigger-fields-table-21) **plus**:
-
-| Label | Type | Description |
-|-------|------|-------------|
-| `Comment` | CExoString | Module designer comment. |
-| `PaletteID` | BYTE | Palette tree node ID for this blueprint. |
-| `TemplateResRef` | CResRef | Must match the **`.utt`** filename. Some tools validate this field rather than the file ResRef. If you rename the file outside the toolset, update this field. |
-
----
-
-### 2.3 Trigger instance fields
-
-#### 2.3.1 Instance struct (Table 2.3.1)
-
-A **GIT** trigger instance (**Struct ID 1**) has [Table 2.1](#21-common-trigger-fields-table-21) **plus**:
-
-| Label | Type | Description |
-|-------|------|-------------|
-| `Geometry` | List | Vertices (**[Point](#232-point-struct-table-232)** structs, **StructID 3**). Polygon: draw from first point through each next, then close to first. See [§4](#4-geometry-rules-for-the-point-list). |
-| `TemplateResRef` | CResRef | ResRef of blueprint this instance was created from. |
-| `XOrientation` | FLOAT | Trigger orientation. Should be **0** (with **`YOrientation`**). Non-zero may look wrong in toolset; **game ignores** orientation. |
-| `YOrientation` | FLOAT | See **`XOrientation`**. |
-| `XPosition` | FLOAT | World position **(x, y, z)** of the trigger in the area. |
-| `YPosition` | FLOAT | See **`XPosition`**. |
-| `ZPosition` | FLOAT | See **`XPosition`**. |
-
-**Geometry** points are stored **relative** to the trigger’s position: world point = trigger **(XPosition, YPosition, ZPosition)** + **(PointX, PointY, PointZ)**. Example: trigger at **(10, 20, 30)** with a point **(0, 0, 0)** → world **(10, 20, 30)**; point **(1, 2, −10)** → **(11, 22, 20)**. No requirement that any vertex be at **(0, 0, 0)**.
-
-#### 2.3.2 Point struct (Table 2.3.2)
-
-**Struct ID 3** — one vertex.
-
-| Label | Type | Description |
-|-------|------|-------------|
-| `PointX` | FLOAT | Local **x** (origin = owner trigger position). |
-| `PointY` | FLOAT | Local **y**. |
-| `PointZ` | FLOAT | Local **z**. |
-
----
-
-### 2.4 Trigger game instance fields (Table 2.4)
-
-After the **game** saves **GIT**, a trigger instance also has:
-
-**`INVALID_OBJECT_ID`** = **`0x7F000000`** (hex).
-
-| Label | Type | Description |
-|-------|------|-------------|
-| `ActionList` | List | Actions on this object. **StructID 0**. See **§6** of [Bioware Aurora Common GFF Structs](Bioware-Aurora-CommonGFFStructs). |
-| `CreatorId` | DWORD | Creator **object ID**. Player-set traps → player’s ID. Toolset-placed triggers → **`INVALID_OBJECT_ID`**. |
-| `ObjectId` | DWORD | Game **object ID** for this instance. |
-| `VarTable` | List | Script variables. **StructID 0**. See **§3** of [Bioware Aurora Common GFF Structs](Bioware-Aurora-CommonGFFStructs). |
-
----
-
-## 3. 2DA files referenced by trigger fields
-
-### 3.1 Cursor (`cursors.2da`)
-
-The **`Cursor`** field indexes **`cursors.2da`**. The toolset uses the table to offer cursors; the **game** uses a larger internal list. **`CursorID`** in the 2DA maps to that internal list.
-
-#### Table 3.1: `cursors.2da` columns
-
-| Column | Type | Description |
-|--------|------|-------------|
-| `Label` | String | Programmer label. |
-| `ResRef` | String | **TGA** ResRef for toolset icon (game does not use for this path). |
-| `CursorID` | Integer | Index in the **game’s** internal cursor list. |
-
-#### Game cursor constants (`CursorID`)
-
-| Constant | Value | Constant | Value |
-|----------|-------|----------|-------|
-| `MOUSECURSOR_DEFAULT` | 1 | `MOUSECURSOR_DEFAULT_DOWN` | 2 |
-| `MOUSECURSOR_WALK` | 3 | `MOUSECURSOR_WALK_DOWN` | 4 |
-| `MOUSECURSOR_NOWALK` | 5 | `MOUSECURSOR_NOWALK_DOWN` | 6 |
-| `MOUSECURSOR_ATTACK` | 7 | `MOUSECURSOR_ATTACK_DOWN` | 8 |
-| `MOUSECURSOR_NOATTACK` | 9 | `MOUSECURSOR_NOATTACK_DOWN` | 10 |
-| `MOUSECURSOR_TALK` | 11 | `MOUSECURSOR_TALK_DOWN` | 12 |
-| `MOUSECURSOR_NOTALK` | 13 | `MOUSECURSOR_NOTALK_DOWN` | 14 |
-| `MOUSECURSOR_FOLLOW` | 15 | `MOUSECURSOR_FOLLOW_DOWN` | 16 |
-| `MOUSECURSOR_EXAMINE` | 17 | `MOUSECURSOR_EXAMINE_DOWN` | 18 |
-| `MOUSECURSOR_NOEXAMINE` | 19 | `MOUSECURSOR_NOEXAMINE_DOWN` | 20 |
-| `MOUSECURSOR_TRANSITION` | 21 | `MOUSECURSOR_TRANSITION_DOWN` | 22 |
-| `MOUSECURSOR_DOOR` | 23 | `MOUSECURSOR_DOOR_DOWN` | 24 |
-| `MOUSECURSOR_USE` | 25 | `MOUSECURSOR_USE_DOWN` | 26 |
-| `MOUSECURSOR_NOUSE` | 27 | `MOUSECURSOR_NOUSE_DOWN` | 28 |
-| `MOUSECURSOR_MAGIC` | 29 | `MOUSECURSOR_MAGIC_DOWN` | 30 |
-| `MOUSECURSOR_NOMAGIC` | 31 | `MOUSECURSOR_NOMAGIC_DOWN` | 32 |
-| `MOUSECURSOR_DISARM` | 33 | `MOUSECURSOR_DISARM_DOWN` | 34 |
-| `MOUSECURSOR_NODISARM` | 35 | `MOUSECURSOR_NODISARM_DOWN` | 36 |
-| `MOUSECURSOR_ACTION` | 37 | `MOUSECURSOR_ACTION_DOWN` | 38 |
-| `MOUSECURSOR_NOACTION` | 39 | `MOUSECURSOR_NOACTION_DOWN` | 40 |
-| `MOUSECURSOR_LOCK` | 41 | `MOUSECURSOR_LOCK_DOWN` | 42 |
-| `MOUSECURSOR_NOLOCK` | 43 | `MOUSECURSOR_NOLOCK_DOWN` | 44 |
-| `MOUSECURSOR_PUSHPIN` | 45 | `MOUSECURSOR_PUSHPIN_DOWN` | 46 |
-| `MOUSECURSOR_CREATE` | 47 | `MOUSECURSOR_CREATE_DOWN` | 48 |
-| `MOUSECURSOR_NOCREATE` | 49 | `MOUSECURSOR_NOCREATE_DOWN` | 50 |
-| `MOUSECURSOR_KILL` | 51 | `MOUSECURSOR_KILL_DOWN` | 52 |
-| `MOUSECURSOR_NOKILL` | 53 | `MOUSECURSOR_NOKILL_DOWN` | 54 |
-| `MOUSECURSOR_HEAL` | 55 | `MOUSECURSOR_HEAL_DOWN` | 56 |
-| `MOUSECURSOR_NOHEAL` | 57 | `MOUSECURSOR_NOHEAL_DOWN` | 58 |
-| `MOUSECURSOR_ARRUN00` | 59 | `MOUSECURSOR_ARRUN01` | 60 |
-| `MOUSECURSOR_ARRUN02` | 61 | `MOUSECURSOR_ARRUN03` | 62 |
-| `MOUSECURSOR_ARRUN04` | 63 | `MOUSECURSOR_ARRUN05` | 64 |
-| `MOUSECURSOR_ARRUN06` | 65 | `MOUSECURSOR_ARRUN07` | 66 |
-| `MOUSECURSOR_ARRUN08` | 67 | `MOUSECURSOR_ARRUN09` | 68 |
-| `MOUSECURSOR_ARRUN10` | 69 | `MOUSECURSOR_ARRUN11` | 70 |
-| `MOUSECURSOR_ARRUN12` | 71 | `MOUSECURSOR_ARRUN13` | 72 |
-| `MOUSECURSOR_ARRUN14` | 73 | `MOUSECURSOR_ARRUN15` | 74 |
-| `MOUSECURSOR_ARWALK00` | 75 | `MOUSECURSOR_ARWALK01` | 76 |
-| `MOUSECURSOR_ARWALK02` | 77 | `MOUSECURSOR_ARWALK03` | 78 |
-| `MOUSECURSOR_ARWALK04` | 79 | `MOUSECURSOR_ARWALK05` | 80 |
-| `MOUSECURSOR_ARWALK06` | 81 | `MOUSECURSOR_ARWALK07` | 82 |
-| `MOUSECURSOR_ARWALK08` | 83 | `MOUSECURSOR_ARWALK09` | 84 |
-| `MOUSECURSOR_ARWALK10` | 85 | `MOUSECURSOR_ARWALK11` | 86 |
-| `MOUSECURSOR_ARWALK12` | 87 | `MOUSECURSOR_ARWALK13` | 88 |
-| `MOUSECURSOR_ARWALK14` | 89 | `MOUSECURSOR_ARWALK15` | 90 |
-| `MOUSECURSOR_PICKUP` | 91 | `MOUSECURSOR_PICKUP_DOWN` | 92 |
-
----
-
-### 3.2 Portrait (`portraits.2da` and related)
-
-**`PortraitId`** indexes **`portraits.2da`**.
-
-#### Table 3.2.1: `portraits.2da` columns
-
-| Column | Type | Description |
-|--------|------|-------------|
-| `BaseResRef` | String | Base **TGA** ResRef; actual ResRef depends on size (prepend **`po_`**, append suffix letter). |
-| `Sex` | Integer | Index into **`gender.2da`**. |
-| `Race` | Integer | Index into **`racialtypes.2da`**, or **`****`** for door / placeable portraits. |
-| `InanimateType` | Integer | Index into **`placeabletypes.2da`**, or **`****`** for creatures. |
-| `Plot` | Integer | **0** = normal; **1** = plot portrait (toolset “Plot Characters” filter). |
-| `LowGore` | String | Alternate **`BaseResRef`** when violence is low. |
-
-**Size suffixes** (after **`po_` + BaseResRef**):
-
-| Suffix | Size | Typical use |
-|--------|------|-------------|
-| **h** | 256×512 | Character creation portrait picker |
-| **l** | 128×256 | Character record |
-| **m** | 64×128 | Radial menu, conversation, examine, upper-right player portrait |
-| **s** | 32×64 | Party portraits (side GUI) |
-| **t** | 16×32 | Chat, text bubbles (full bubble mode) |
-
-**`gender.2da`** — **`NAME`** StrRef, **`GENDER`** letter, **`GRAPHIC`** (unused), **`CONSTANT`** for scripts/toolset.
-
-**`racialtypes.2da`** — see Table 3.2.3. Character creation: race should be **player-selectable** (**`PlayerRace`**). Toolset race filter uses **`Name`** StrRef.
-
-**`placeabletypes.2da`** — toolset **InanimateType** filter uses **`StrRef`**.
-
-#### Table 3.2.3: `racialtypes.2da` columns
-
-| Column | Type | Description |
-|--------|------|-------------|
-| `Label` | String | Programmer label. |
-| `Abrev` | String | Two-letter abbreviation (legacy toolset). |
-| `Name` | Integer | StrRef — singular capitalized (“Dwarf”, “Elf”). |
-| `ConverName` | Integer | StrRef — `<Race>` style (“Dwarven”, “Elven”). |
-| `ConverNameLower` | Integer | StrRef — `<race>` style (“dwarven”, “elven”). |
-| `NamePlural` | Integer | StrRef — plural (“Dwarves”, “Elves”). |
-| `Description` | Integer | StrRef — character creation description. |
-| `Appearance` | Integer | Index into **`appearance.2da`** (default look). |
-| `StrAdjust` … `ConAdjust` | Integer | Racial ability adjustments (saved scores are generally **before** adjustment). |
-| `Endurance` | Integer | Unused. |
-| `Favored` | Integer | Index into **`classes.2da`** (favored class). |
-| `FeatsTable` | String | ResRef of 2DA listing automatic feats. |
-| `Biography` | Integer | StrRef — default PC biography. |
-| `PlayerRace` | Integer | **1** = selectable in character creation, **0** = not. |
-| `Constant` | String | Script identifier (Script Wizard). |
-| `Age` | Integer | Default age in character creation. |
-| `ToolsetDefaultClass` | Integer | Index into **`classes.2da`** (Creature Wizard default). |
-| `CRModifier` | Float | Multiplier for toolset CR. |
-
-#### Table 3.2.4: `placeabletypes.2da` columns
-
-| Column | Type | Description |
-|--------|------|-------------|
-| `Label` | String | Programmer label. |
-| `StrRef` | Integer | StrRef shown to user. |
-
----
-
-### 3.3 Trap type (`traps.2da`)
-
-**`TrapType`** indexes **`traps.2da`**.
-
-#### Table 3.3: `traps.2da` columns
-
-| Column | Type | Description |
-|--------|------|-------------|
-| `Label` | String | Programmer label. |
-| `TrapScript` | String | ResRef run when trap fires. |
-| `SetDC` | Integer | DC (**Set Traps**) to **set** this trap type. |
-| `DetectDCMod` | Integer | Added to detector’s roll → **detect** DC when set by a player. |
-| `DisarmDCMod` | Integer | Added to disarmer’s roll → **disarm** DC when set by a player. |
-| `TrapName` | Integer | StrRef — in-game examine + toolset trap type name. |
-| `ResRef` | String | **UTT** / trap-kit **item** blueprint ResRef (recovery adds this item). |
-| `IconResRef` | String | **TGA** icon when trap is examined. |
-
----
-
-## 4. Geometry rules for the point list
-
-The **Geometry** list defines the trigger polygon **in the XY plane** for the rules below (**Z** is ignored for “inside” / crossing tests).
-
-### 4.1 Minimum number of points
-
-At least **three** points so the polygon has area.
-
-### 4.2 Single inner surface
-
-Only one **inside** region. A **figure-eight** outline is invalid; the toolset reduces it to one lobe (upper or lower). Vertex **order** in the PDF figures shows **user draw order** vs **toolset-normalized order**.
-
-### 4.3 No crossing lines
-
-Edges must not cross. A **pentagram** draw order is converted to a **10-vertex** star with a single non-crossing interior (PDF **Figures 4.3a–4.3b**). **Coincident** vertices are allowed (PDF **Figure 4.3c**): shared endpoints are **not** treated as crossing, though exact coincidence is hard to paint in the toolset.
-
-### 4.4 Leftmost point first
-
-**Convention:** first point is the one with **smallest X**; ties break by **first drawn**. Toolset and game still load other orderings; this is **not** a hard requirement.
-
----
-
-## See also
-
-- [GFF-UTT](GFF-UTT) — KotOR field-oriented UTT notes  
-- [GFF-File-Format](GFF-File-Format) — GFF types and **[UTT](GFF-File-Format#utt-trigger)** / **[GIT](GFF-File-Format#git-game-instance-template)**  
-- [Bioware-Aurora-GFF](Bioware-Aurora-GFF) — GFF specification  
-- [NSS-File-Format](NSS-File-Format) — Trigger scripts  
-- [KEY-File-Format](KEY-File-Format) — Resource resolution  
-
----
-
-*Edition notes: Per-page BioWare letterheads and “Page N” breaks removed. **`Faction.fac`** wording aligned with [FAC](GFF-File-Format#fac-faction). **`INVALID_OBJECT_ID`** normalized to **`0x7F000000`** (PDF used **`0x7f000000`**). Original **§2.2** said blueprint lives in a **UTW** file — corrected to **UTT** (UTW is waypoint). Typo fixes: **desription** → description (source table intro); **pentragram** → pentagram; **plaeable** → placeable; **ingame** → in-game where edited; **own,much** → own, much. Replaced broken **`GFF-GIT`** wiki link with **[GIT](GFF-File-Format#git-game-instance-template)**.*
+### MOUSECURSOR_TRANSITION_DOWN  22
+
+### MOUSECURSOR_DOOR             23
+
+### MOUSECURSOR_DOOR_DOWN        24
+
+### MOUSECURSOR_USE              25
+
+### MOUSECURSOR_USE_DOWN         26
+
+### MOUSECURSOR_NOUSE            27
+
+### MOUSECURSOR_NOUSE_DOWN       28
+
+### MOUSECURSOR_MAGIC            29
+
+### MOUSECURSOR_MAGIC_DOWN       30
+
+### MOUSECURSOR_NOMAGIC          31
+
+### MOUSECURSOR_NOMAGIC_DOWN     32
+
+### MOUSECURSOR_DISARM           33
+
+### MOUSECURSOR_DISARM_DOWN      34
+
+### MOUSECURSOR_NODISARM         35
+
+### MOUSECURSOR_NODISARM_DOWN    36
+
+### MOUSECURSOR_ACTION           37
+
+### MOUSECURSOR_ACTION_DOWN      38
+
+### MOUSECURSOR_NOACTION         39
+
+### MOUSECURSOR_NOACTION_DOWN    40
+
+### MOUSECURSOR_LOCK             41
+
+### MOUSECURSOR_LOCK_DOWN        42
+
+### MOUSECURSOR_NOLOCK           43
+
+### MOUSECURSOR_NOLOCK_DOWN      44
+
+### MOUSECURSOR_PUSHPIN          45
+
+### MOUSECURSOR_PUSHPIN_DOWN     46
+
+### MOUSECURSOR_CREATE           47
+
+### MOUSECURSOR_CREATE_DOWN      48
+
+### MOUSECURSOR_NOCREATE         49
+
+### MOUSECURSOR_NOCREATE_DOWN    50
+
+### MOUSECURSOR_KILL             51
+
+### MOUSECURSOR_KILL_DOWN        52
+
+### MOUSECURSOR_NOKILL           53
+
+## Page 6
+
+BioWare Corp.
+<http://www.bioware.com>
+
+### MOUSECURSOR_NOKILL_DOWN      54
+
+### MOUSECURSOR_HEAL             55
+
+### MOUSECURSOR_HEAL_DOWN        56
+
+### MOUSECURSOR_NOHEAL           57
+
+### MOUSECURSOR_NOHEAL_DOWN      58
+
+### MOUSECURSOR_ARRUN00          59
+
+### MOUSECURSOR_ARRUN01          60
+
+### MOUSECURSOR_ARRUN02          61
+
+### MOUSECURSOR_ARRUN03          62
+
+### MOUSECURSOR_ARRUN04          63
+
+### MOUSECURSOR_ARRUN05          64
+
+### MOUSECURSOR_ARRUN06          65
+
+### MOUSECURSOR_ARRUN07          66
+
+### MOUSECURSOR_ARRUN08          67
+
+### MOUSECURSOR_ARRUN09          68
+
+### MOUSECURSOR_ARRUN10          69
+
+### MOUSECURSOR_ARRUN11          70
+
+### MOUSECURSOR_ARRUN12          71
+
+### MOUSECURSOR_ARRUN13          72
+
+### MOUSECURSOR_ARRUN14          73
+
+### MOUSECURSOR_ARRUN15          74
+
+### MOUSECURSOR_ARWALK00         75
+
+### MOUSECURSOR_ARWALK01         76
+
+### MOUSECURSOR_ARWALK02         77
+
+### MOUSECURSOR_ARWALK03         78
+
+### MOUSECURSOR_ARWALK04         79
+
+### MOUSECURSOR_ARWALK05         80
+
+### MOUSECURSOR_ARWALK06         81
+
+### MOUSECURSOR_ARWALK07         82
+
+### MOUSECURSOR_ARWALK08         83
+
+### MOUSECURSOR_ARWALK09         84
+
+### MOUSECURSOR_ARWALK10         85
+
+### MOUSECURSOR_ARWALK11         86
+
+### MOUSECURSOR_ARWALK12         87
+
+### MOUSECURSOR_ARWALK13         88
+
+### MOUSECURSOR_ARWALK14         89
+
+### MOUSECURSOR_ARWALK15         90
+
+### MOUSECURSOR_PICKUP           91
+
+### MOUSECURSOR_PICKUP_DOWN      92
+
+3.2. Portrait
+In a Trigger Struct, the PortraitId Field is an index into portraits.2da.
+Table 3.2.1: portraits.2da columns
+Column
+Type
+Description
+BaseResRef
+String
+"Base" ResRef of TGA texture file to use as the portrait.
+The actual ResRef used depends on the portrait size to
+display.
+
+To get the actual ResRef, prepend "po_" to the
+BaseResRef, and append one of the following letters:
+
+h = huge (256x512 pixels), size used in character creation
+portrait selection
+
+## Page 7
+
+BioWare Corp.
+<http://www.bioware.com>
+l = large (128x256), appears in Character Record sheet in
+game.
+
+m = medium (64x128), appears in centre of radial menu, in
+conversation window, examine window, and as player
+portrait in upper right corner.
+
+s = small (32x64), appears as party member portraits along
+right-hand side of game GUI.
+
+t = tiny (16x32) appears in chat window, and in text
+bubbles if text bubble mode is set to "Full" in Game
+Options|FeedBack Options.
+Sex
+Integer
+Index into gender.2da
+Race
+Integer
+Index into racialtypes.2da, or **** for door and plaeable
+object portraits.
+InanimateType
+Integer
+Index into placeabletypes.2da, or **** for creature
+portraits
+Plot
+Integer
+0 for normal portraits.
+1 if portrait is for a plot character. Shows up when the
+"Plot Characters" radio button is selected in the toolset's
+Select Portrait dialog. Plot portraits do not show up for
+selection in the game during character creation.
+LowGore
+String
+Alternate version of BaseResRef to use if the game
+violence settings are low.
+The various columns in portraits.2da allow the game and toolset to filter which portraits appear for
+selection by the user.
+The Sex column in Portraits.2da references gender.2da. For a portrait to show up in the game during
+character creation, it should have a Sex of 0 or 1
+The Portrait Selection dialog in the toolset allows filtering by Gender, using a dropdown list that gets
+its entries from the NAME StrRef in gender.2da.
+Table 3.2.2: gender.2da columns
+Column
+Type
+Description
+
+### NAME
+
+Integer
+StrRef of the gender.
+
+### GENDER
+
+String
+single capital letter abbreviation
+
+### GRAPHIC
+
+String
+Not used
+
+### CONSTANT
+
+String
+Identifier to use in scripting to refer to the gender. Used in
+toolset Script Wizard to autogenerate source code for a
+script.
+The Race column in Portraits.2da references racialtypes.2da.
+For a portrait to show up in the game during character creation, it should belong to a player race. To
+determine if the race is player-selectable, check the Race column in portraits.2da, look it up on
+racialtypes.2da, and check the corresponding PlayerRace column.
+The Portrait Selection dialog in the toolset allows filtering by Race, using a dropdown list that gets its
+entries from the Name StrRef in racialtypes.2da.
+
+## Page 8
+
+BioWare Corp.
+<http://www.bioware.com>
+Table 3.2.3: racialtypes.2da columns
+Column
+Type
+Description
+Label
+String
+Programmer label
+Abrev
+String
+Two-letter abbreviation of the race name.
+Formerly used by toolset but not anymore.
+Name
+Integer
+StrRef of the race name as a capitalized singular noun.
+Example of text that it points to: "Dwarf", "Elf"
+ConverName
+Integer
+StrRef of the race name as used by the conversation token
+<Race>. eg., "Dwarven", "Elven"
+ConverNameLower
+Integer
+StrRef of race name as used by the <race> token.
+eg., "dwarven", "elven"
+NamePlural
+Integer
+StrRef of the race name as a capitalized plural noun.
+eg., "Dwarves", "Elves"
+Description
+Integer
+StrRef of a description of the race. Seen in character
+creation.
+Appearance
+Integer
+Index into appearance.2da.
+Default appearance to use for creatures of this race.
+StrAdjust
+DexAdjust
+IntAdjust
+ChaAdjust
+WisAdjust
+ConAdjust
+Integer
+Adjustments to the creature's ability scores. Dynamically
+applied ingame. In general, when saving a creature's ability
+scores, the saved score is before the racial adjustment.
+Endurance
+Integer
+not used
+Favored
+Integer
+Index into classes.2da.
+Specifies race's favored class.
+FeatsTable
+String
+ResRef of a 2da listing the feats that this race
+automatically gets.
+Biography
+Integer
+StrRef of default text to use as a player character's
+biography.
+PlayerRace
+Integer
+1 if player-selectable race, 0 if not.
+Constant
+String
+Identifier to use in scripting to refer this race. Used by
+toolset's Script Wizard to autogenerate script source code.
+Age
+Integer
+Default age to provide during character creation.
+ToolsetDefaultClass
+Integer
+Index into classes.2da.
+Default class to pick when creating a creature of this race
+in the toolset Creature Wizard.
+CRModifier
+Float
+Value by which to multiply the final CR calculated for a
+creature in the toolset.
+The InanimateType column in Portraits.2da references placeabletypes.2da.
+The Portrait Selection dialog in the toolset allows filtering by InanimateType, using a dropdown list
+that gets its entries from the StrRef column in placeabletypes.2da.
+Table 3.2.4: placeabletypes.2da columns
+Column
+Type
+Description
+Label
+String
+Programmer label
+StrRef
+Integer
+StrRef of text to display to user
+3.3. TrapType
+In a Trigger Struct, the TrapType Field is an index into traps.2da.
+
+## Page 9
+
+BioWare Corp.
+<http://www.bioware.com>
+Table 3.3: traps.2da columns
+Column
+Type
+Description
+Label
+String
+Programmer label
+TrapScript
+String
+ResRef of script to run when the Trap is triggered
+SetDC
+Integer
+DC for a player with the Set Traps skill to set a Trap of
+this type.
+DetectDCMod
+Integer
+Modifier added to the DC to detect a trap of this type when
+it is set by a player.
+The total detect DC is the player's Set Trap skill check plus
+this modifier.
+DisarmDCMod
+Integer
+Modifier to added to the DC to disarm a trap of this type
+when it is set by a player.
+The total disarm DC is the player's Set Trap skill check
+plus this modifier.
+TrapName
+Integer
+StrRef of the name of the trap. This appears when a player
+successfully examines the trap ingame. It is also the text
+that appears in the toolset when selecting the TrapType for
+a Trap.
+ResRef
+String
+ResRef of the corresponding trap kit Item blueprint (UTT
+file).
+If a player successfully recovers a trap of this type, then an
+instance of the specified item is added to the player's
+inventory.
+IconResRef
+String
+ResRef of a TGA icon to display as the portrait for the trap
+when it is successfully examined ingame.
+4. Geometry Rules for the Point List
+In a Trigger instance, the Geometry List contains the points that define the outline of the Trigger.
+The toolset must enforce several rules for polygon geometry, as given below. Note that the "Single
+Inner Surface" and "No Crossing Lines" rules below apply to just the x and y coordinates of the points
+in the Geometry List, with the z coordinates ignored.
+4.1. Minimum number of Points
+There must be a minimum of three Points in the Geometry List to ensure that the polygon actually has
+a visible area.
+4.2. Single Inner Surface
+There must be only one "inside" surface.
+For example, a figure-8 as shown in Figure 4.2a is illegal, and will be reduced to being just the upper
+portion or the lower portion, as shown in Figure 4.2b. The numbers in Figure 4.2a indicate the order in
+which the user painted the vertices, while the numbers in Figure 4.2b indicate the order of the vertices
+after the toolset's geometry conversion.
+
+## Page 10
+
+BioWare Corp.
+<http://www.bioware.com>
+Figure 4.2a: user-drawn polygon with multiple inner surfaces
+0
+1
+2
+3
+Figure 4.2b: final resolved polygon with extra surfaces removed
+0
+1
+2
+
+4.3. No Crossing Lines
+None of the lines connecting the Points should cross.
+For example, suppose the user draws a 5-vertex pentragram as shown in Figure 4.3a. The numbers in
+the figure indicate the order in which the user painted the vertices.
+Figure 4.3a: user-drawn pentagram with crossing lines
+0
+1
+3
+4
+2
+
+The toolset would convert the geometry so that it becomes a 5-pointed star consisting of 10 vertices
+and one contiguous inside area uncrossed by any lines, as shown in Figure 4.3b. The numbers in the
+figure indicate the order of the vertices after the toolset's geometry conversion.
+Figure 4.3b: final resolved pentagram with no crossing lines
+2
+2
+3
+4
+6
+7
+8
+9
+0
+1
+5
+
+Although lines may not cross, it is permissible for two points to share the exact same location, such as
+points 0 and 3 in Figure 4.3c. None of the lines in Figure 4.3c are considered to cross, even though the
+
+## Page 11
+
+BioWare Corp.
+<http://www.bioware.com>
+endpoints of four lines do touch. It is, however, next to impossible in the toolset for a user to actually
+paint a figure where two points are exactly coincident as in 4.3c, so this special case is more of a
+curiosity than anything else.
+Figure 4.3c: user-drawn polygon with touching points but no crossing lines
+0
+1
+2
+3
+4
+5
+
+4.4. Leftmost Point First
+As a matter of convention, the Point having the smallest x-coordinate is used as the first point in the
+Point List. If more than one Point is tied for having the smallest x-coordinate, then the first such point
+that was drawn by the user is the one that is used. Figure 4.3b shows the application of this rule to the
+figure show in Figure 4.3a.
+This rule is not required, in that if the points were in a different order, the toolset and game would still
+load the polygon correctly and without errors.
+
+### See also
+
+- [GFF-UTT](GFF-UTT) -- KotOR trigger implementation; [GFF-File-Format](GFF-File-Format) -- GFF structure
+- [GFF-GIT](GFF-GIT) -- Trigger instances; [NSS-File-Format](NSS-File-Format) -- Trigger scripts
+- [KEY-File-Format](KEY-File-Format) -- Resource resolution
