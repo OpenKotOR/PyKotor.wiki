@@ -1,477 +1,216 @@
-# SoundObject
+# Sound object (UTS) format — BioWare Aurora Engine
 
-*Official Bioware Aurora Documentation*
-
-> **Note**: This official BioWare documentation was originally written for **Neverwinter Nights**, but the Sound Object (UTS) format is **identical in KotOR**. All structures, fields, and behaviors described here apply to KotOR as well. The examples may reference NWN-specific features, but the core format is the same.
-
-**Source:** This documentation is extracted from the official BioWare Aurora Engine SoundObject Format PDF, archived in **[xoreos-docs](https://github.com/xoreos/xoreos-docs)** ([Mirror: th3w1zard1/xoreos-docs](https://github.com/th3w1zard1/xoreos-docs)): [`specs/bioware/SoundObject_Format.pdf`](https://github.com/xoreos/xoreos-docs/blob/master/specs/bioware/SoundObject_Format.pdf). The original documentation was published on the now-defunct nwn.bioware.com developer site.
+*Official BioWare Aurora documentation (archived extract).*
 
 ---
 
-## Page 1
+## Table of contents
 
-BioWare Corp.
-<http://www.bioware.com>
-BioWare Aurora Engine
-Sound Object Format
+- [About this document](#about-this-document)
+- [1. Introduction](#1-introduction)
+- [2. Sound struct](#2-sound-struct)
+  - [2.1 Common sound fields (Table 2.1)](#21-common-sound-fields-table-21)
+    - [Looping and random behavior](#looping-and-random-behavior)
+  - [2.2 Sound blueprint fields (Table 2.2)](#22-sound-blueprint-fields-table-22)
+  - [2.3 Sound instance fields (Table 2.3)](#23-sound-instance-fields-table-23)
+  - [2.4 Sound game instance fields (Table 2.4)](#24-sound-game-instance-fields-table-24)
+- [3. 2DA files referenced by sound fields](#3-2da-files-referenced-by-sound-fields)
+  - [3.1 Priority groups (`prioritygroups.2da`)](#31-priority-groups-prioritygroups2da)
+  - [3.2 Default values (`sounddefaultspos` / `sounddefaultstim`)](#32-default-values-sounddefaultspos--sounddefaultstim)
+- [See also](#see-also)
 
-1. Introduction
-A Sound object is a source of sounds that play in an Area. They may be positional, playing from a
-specific location, or they may be area-wide, sounding the same regardless of where in the area the
-listener is.
-Sounds are stored in the game and toolset using BioWare's Generic File Format (GFF), and it is
-assumed that the reader of this document is familiar with GFF.
-Sound objects can be blueprints or instances. Sound blueprints are saved as GFF files having a UTS
-extension and "UTS " as the FileType string in their header. Sound instances are stored as Sound
-Structs within a module's GIT files.
-2. Sound Struct
-The tables in this section describe the GFF Struct for a Sound object. Some Fields are only present on
-Instances and others only on Blueprints.
-For List Fields, the tables indicate the StructID used by the List elements.
-2.1 Common Sound Fields
-The Table below lists the Fields that are present in all Sound Structs, regardless of where they are
-found.
-Table 2.1: Fields in all Sound Structs
-Label
-Type
-Description
-Active
+---
 
-### BYTE
+## About this document
 
-1 if the Sound is active and plays.
-0 if the Sound is inactive and is not currently playing
-any wave files. Inactive Sounds can be manually
-activated via scripting.
-Continuous
+**Source:** Official BioWare Aurora Engine Sound Object Format PDF, archived in [`vendor/xoreos-docs/specs/bioware/SoundObject_Format.pdf`](https://github.com/xoreos/xoreos-docs/blob/master/specs/bioware/SoundObject_Format.pdf) (mirror: [`th3w1zard1/xoreos-docs/.../SoundObject_Format.pdf`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/bioware/SoundObject_Format.pdf)). Originally published on `nwn.bioware.com`.
 
-### BYTE
+> **Note:** Written for **Neverwinter Nights**; the **UTS / sound struct layout matches KotOR**. DM Client / ambient tooling wording may still reflect NWN.
 
-1 if the Sound is continuous, or seamlessly looping. A
-continuous sound must have exactly one wave file to
-play, and it loops that wave continuously, over and
-over with no pauses.
-0 if the sound is not continuous. That is, it consists of
-one or more wave files played individually. These
-waves may play in sequence, in random order, or with
-random or non-random pauses inbetween them.
+*BioWare Corp. · [bioware.com](http://www.bioware.com) · BioWare Aurora Engine — Sound object*
 
-If a Sound is Continuous, then the values of the
-following Fields are ignored and always treated as 0:
-Interval, IntervalVrtn, PitchVariation, Random,
-RandomPositional, RandomRangeX, RandomRangeY,
-VolumeVrtn.
-Elevation
+---
 
-### FLOAT
+## 1. Introduction
 
-Elevation of the Sound above or below the XYZ
+A **sound object** is an **area** sound source: **positional** (3D/pan/volume by distance) or **area-wide** (uniform volume, no directionality).
 
-## Page 2
+Sounds use **[GFF](Bioware-Aurora-GFF)**.
 
-BioWare Corp.
-<http://www.bioware.com>
-position at which it is placed in the toolset. When it
-plays, the audio emanates from the elevated position.
-Elevation can be negative.
-Hours
+- **Blueprint** — **`.uts`**, **`FileType`** **`"UTS "`**.
+- **Instance** — **Sound** struct inside the area **GIT**.
 
-### DWORD
+---
 
-Set of bit flags specifying which hours of the day the
-sound will play in. Bit 0 is hour 00h00, bit 6 is 06h00,
-bit 14 is 14h00, etc.
-Interval
+## 2. Sound struct
 
-### DWORD
+Some fields exist only on **blueprints** or **instances**. **List** fields note element **StructID**s.
 
-Interval in milliseconds between playing sounds in the
-Sound's list of waves.
-IntervalVrtn
+### 2.1 Common sound fields (Table 2.1)
 
-### DWORD
+Present on **every** Sound struct.
 
-Interval Variation measured in milliseconds.
-Each time a wave file finishes playing, determine how
-long to wait before playing the next one.Ggenerate a
-random number ranging from (-InternalVrtn) to
-(+IntervalVrtn), and add that to the Interval. If the
-resulting value is negative, treat it as 0 and play the
-next wave immediately.
-LocName
-CExoLocString
-Name of the Sound as it appears on the toolset's Sound
-palette and in the Name field of the toolset's Sound
-Properties dialog.
-Does not appear in game.
-Looping
+| Label | Type | Description |
+|-------|------|-------------|
+| `Active` | BYTE | **1** = playing; **0** = inactive (no WAVs). Inactive sounds can be **script-activated**. |
+| `Continuous` | BYTE | **1** = single WAV **loops** seamlessly forever. **0** = one or more WAVs played per rules below (sequence/random/gaps). |
+| *(continuous)* | — | If **`Continuous` = 1**, these are **ignored** (treated as **0**): **`Interval`**, **`IntervalVrtn`**, **`PitchVariation`**, **`Random`**, **`RandomPosition`**, **`RandomRangeX`**, **`RandomRangeY`**, **`VolumeVrtn`**. |
+| `Elevation` | FLOAT | Height offset from placed XYZ; audio emanates from elevated point (may be negative). |
+| `Hours` | DWORD | Bitmask — **bit *n*** = active at hour **n** (bit 0 = 00:00, bit 6 = 06:00, bit 14 = 14:00, …). |
+| `Interval` | DWORD | **Milliseconds** between WAVs in the list (non-continuous). |
+| `IntervalVrtn` | DWORD | **±ms** jitter: each gap, add random **\[−IntervalVrtn, +IntervalVrtn\]** to **`Interval`**; if result is negative, use **0** (play next immediately). |
+| `LocName` | CExoLocString | Toolset palette / Sound Properties **name** — **not** shown in-game. |
+| `Looping` | BYTE | **1** = repeat list behavior; **0** = play list **at most once** then go inactive. |
+| `MaxDistance` | FLOAT | **Meters** — beyond this, inaudible. **≥ `MinDistance`**. |
+| `MinDistance` | FLOAT | **Meters** — inside this, full volume. **≤ `MaxDistance`**. |
+| `PitchVariation` | FLOAT | **Octaves** of random pitch per play (**0**–**1.0**). **0** = normal pitch; **1** = up to ±1 octave. |
+| `Positional` | BYTE | **1** = positional (distance + stereo pan). **0** = area-wide (no position panning). |
+| `Priority` | BYTE | Row in **`prioritygroups.2da`** ([§3.1](#31-priority-groups-prioritygroups2da)). |
+| `Random` | BYTE | **1** = pick next WAV **at random**. **0** = **sequential** order. |
+| `RandomPosition` | BYTE | **1** = randomize origin within **`RandomRangeX`** / **`RandomRangeY`**. **0** = fixed. **Ignored** if **`Positional` = 0**. |
+| `RandomRangeX` | FLOAT | Random offset **meters** along X (with Y row). |
+| `RandomRangeY` | FLOAT | Random offset **meters** along Y. Ignored if **`Positional` = 0** or **`RandomPosition` = 0**. |
+| `Sounds` | List | WAV list — each element **StructID 0**, single **`Sound`** (**CResRef**). |
+| `Tag` | CExoString | Sound tag (≤ **32** chars). |
+| `TemplateResRef` | CResRef | **Blueprint:** should match **`.uts`** filename. **Instance:** source blueprint ResRef. |
+| `Times` | BYTE | **0** = use **`Hours`**. **1** = Day, **2** = Night, **3** = Always. Day/night from module **`Mod_DawnHour`** / **`Mod_DuskHour`** ([IFO Table 2.1](Bioware-Aurora-IFO#21-fields-created-by-toolset-table-21)). |
+| `Volume` | BYTE | **0** (quiet) – **127** (full). |
+| `VolumeVrtn` | BYTE | **±** volume jitter: add random **\[−VolumeVrtn, +VolumeVrtn\]** to **`Volume`**, clamp **0–127**. |
 
-### BYTE
+#### Wave list entry (StructID 0)
 
-1 if the Sound repeatedly plays its waves.
-0 if the Sound plays its waves at most once then
-becomes inactive.
-MaxDistance
+| Label | Type | Description |
+|-------|------|-------------|
+| `Sound` | CResRef | **WAV** ResRef. |
 
-### FLOAT
+<a id="looping-and-random-behavior"></a>
 
-Radius in meters outside which a listener cannot hear
-the Sound at all.
-Must be greater than or equal to the MinDistance.
-MinDistance
+#### Looping and random behavior
 
-### FLOAT
+Four combinations for **non-continuous** multi-WAV sounds:
 
-Radius in meters inside which a listener hears the
-Sound at maximum volume.
-Must be less than or equal to the MaxDistance.
-PitchVariation
+| Random | Looping | Behavior |
+|--------|---------|----------|
+| 1 | 1 | After each WAV + **Interval**, pick a **new random** WAV; repeats until **`SoundObjectStop()`** (or equivalent). |
+| 1 | 0 | Pick **one** random WAV, play once, then **inactive** (can **`SoundObjectPlay()`** again). Handy with **`Active`** initially **0** for scripted triggers. |
+| 0 | 1 | Play list **in order**, **Interval** between; wrap **forever** until scripted stop. |
+| 0 | 0 | Play list **in order once**, then **deactivate**. Good for **`Active` = 0** + script trigger. |
 
-### FLOAT
+---
 
-Pitch variation when playing waves in the Sound's lis t
-of waves, measured in octaves. Values from 0 to 1.0.
-A 0 pitch variation means the Sound always plays at
-normal pitch. A variation of 1 means that each time the
-a wave plays, its pitch is randomly anywhere from 0 to
-1 octave higher or lower than normal.
-Positional
+### 2.2 Sound blueprint fields (Table 2.2)
 
-### BYTE
+Top-level **UTS** = [Table 2.1](#21-common-sound-fields-table-21) **plus**:
 
-1 if the Sound plays from a specific position. The
-volume changes depending on the distance of the
-listener, and the relative volume from each
-speaker/headphone changes depending on the direction
-of the listener from the Sound.
-0 if the Sound is area-wide, and has the same volume
-regardless of where the listener is in relation to the
-Sound. An area-wide Sound has no directional
-variation by speaker.
-Priority
+| Label | Type | Description |
+|-------|------|-------------|
+| `Comment` | CExoString | Designer comment. |
+| `PaletteID` | BYTE | Sound palette tree node. |
+| `TemplateResRef` | CResRef | Must match **`.uts`** filename (update if renamed outside toolset). |
 
-### BYTE
+---
 
-Index into prioritygroups.2da.
-Random
+### 2.3 Sound instance fields (Table 2.3)
 
-### BYTE
+GIT Sound instance = [Table 2.1](#21-common-sound-fields-table-21) **plus**:
 
-1 if the waves in the Sound's wave list are chosen
-randomly each time one finishes playing.
-0 if the waves are played in sequential order.
-RandomPosition
+| Label | Type | Description |
+|-------|------|-------------|
+| `GeneratedType` | BYTE | **0** = hand-placed. **1** = auto from area **Ambient Day/Night** ([Area](Bioware-Aurora-AreaFile) tables **3.2** / **3.3** — `AmbientSndDay` / `AmbientSndNight`). If **1**, instance may be **removed** when ambient sound changes. |
+| `TemplateResRef` | CResRef | Source blueprint ResRef. |
+| `XPosition` | FLOAT | Position in area. |
+| `YPosition` | FLOAT | |
+| `ZPosition` | FLOAT | |
 
-### BYTE
+---
 
-1 if the XYZ position of the Sound source varies
-randomly between the RandomRangeX and
-RandomRangeY.
-0 if the position of the sound does not vary.
-This Field is ignored for area-wide (Positional=0)
-sounds.
-RandomRangeX
-RandomRangeY
+### 2.4 Sound game instance fields (Table 2.4)
 
-### FLOAT
+After the **game** saves GIT, add:
 
-Random distance in meters from the Sound's XYZ
-position from which the Sound plays each time it plays
+| Label | Type | Description |
+|-------|------|-------------|
+| `ObjectId` | DWORD | Engine object id. |
+| `ActionList` | List | Actions. **StructID 0.** See **§6** of [Bioware Aurora Common GFF Structs](Bioware-Aurora-CommonGFFStructs). |
+| `VarTable` | List | Script variables. **StructID 0.** See **§3** of [Common GFF Structs](Bioware-Aurora-CommonGFFStructs). |
 
-## Page 3
+**`INVALID_OBJECT_ID`** = **`0x7F000000`**.
 
-BioWare Corp.
-<http://www.bioware.com>
-a wave.
-These Fields are ignored if Positional=0 or
-RandomPosition=0.
-Sounds
-List
-The Sound's wave list. A list of wave files to play.
-Each Struct in the List has Struct ID 0, and contains a
-single CResRef Field called Sound, which is the
-ResRef of a WAV file.
-Tag
-CExoString
-Tag of the Sound. Up to 32 characters.
-TemplateResRef
-CResRef
-For blueprints (UTS files), this should be the same as
-the filename.
-For instances, this is the ResRef of the blueprint that
-the instance was created from.
-Times
+---
 
-### BYTE
+## 3. 2DA files referenced by sound fields
 
-Times of day in which to play the Sound.
-0 = time-specific. Use the Hours Field to determine
-when to play.
-1 = Day
-2 = Night
-3 = Always
-If the Sound plays during the Day or Night, then day
-and night are as defined by the Mod_DawnHour and
-Mod_DuskHour Fields in the module's module.ifo file.
-See Table 2.1 of the IFO document.
-Volume
+### 3.1 Priority groups (`prioritygroups.2da`)
 
-### BYTE
+**`Priority`** indexes this table. Row **order** and **count** are **engine-hardcoded** — do not add/remove/reorder rows casually.
 
-Volume to play each wave file at. Ranges from 0 (min)
-to 127 (full)
-VolumeVrtn
+#### Table 3.1.1: `prioritygroups.2da` columns
 
-### BYTE
+| Column | Type | Description |
+|--------|------|-------------|
+| `Label` | String | Programmer label. |
+| `Priority` | Integer | Matches engine constants — row set is fixed. |
+| `Volume` | Integer | **0–127**. |
+| `MaxPlaying` | Integer | Max simultaneous sounds of this priority. |
+| `Interrupt` | Integer | **0** = may interrupt; **1** = may not. |
+| `FadeTime` | Integer | Fade-out **ms** when stopping. |
+| `MaxVolumeDist` | Integer | For **placed** instances, **`MaxDistance`** overrides this. |
+| `MinVolumeDist` | Integer | For **placed** instances, **`MinDistance`** overrides this. |
+| `PlaybackVariance` | Float | Pitch variance (**octaves**, **0–1.0**). **Placed** instances: **`PitchVariation`** overrides. |
 
-Volume Variation from 0 to 127.
-Each time a wave is to be played, randomly select a
-number from (-VolumeVrtn) to (+VolumVrtn) and add
-it to the Volume, then clamp the result to the range of 0
-to 127 and use that as the actual volume.
-The various combinations of the Looping and Random properties merit additional explanation as to
-how they interact with each other. There are four options for playing multiple sounds.
-Continuously choose a new random sound to play (Random 1, Looping 1) - A sound is randomly
-chosen from the sound list and played. Once it has played and the Interval period has passed, another
-sound is randomly picked from the list and played. The process repeats forever or until the
-SoundObjectStop() scripting function is called.
-Play a randomly selected sound once (Random 1, Looping 0) - One sound is randomly chosen from the
-list and played. After that, this sound object becomes inactive and no more sounds are played. The
-sound object can be reactivated via the SoundObjectPlay() scripting function. This option is most
-useful if Active is initially false, and the sound object is manually triggered during the game by using a
-script.
-Continuously play sounds in order (Random 0, Looping 1) - The first sound in the sound list is played,
-then there is a pause corresponding to the Interval, then the next sound is played, then there is a pause
-corresponding to the interval, and so on until all the sounds have played. This process repeats forever
-or until scripted to stop.
-Play list in order once (Random 0, Looping 0) - The sounds are played in order with an Interval delay
-between them, and once all the sounds have played, the current sound object deactivates and does not
-play again. This option is most useful if Active is false, and the Sound is manually triggered during the
-game by using a script.
+#### Table 3.1.2: Toolset sound priorities (typical rows)
 
-## Page 4
+| Row | Description | `Looping` | `Positional` |
+|-----|-------------|-----------|--------------|
+| 2 | Looping area-wide ambients | 1 | 0 |
+| 3 | Looping positional ambients | 1 | 1 |
+| 19 | Single-shot global | 0 | 0 |
+| 20 | Single-shot positional | 0 | 1 |
 
-BioWare Corp.
-<http://www.bioware.com>
-2.2. Sound Blueprint Fields
-The Top-Level Struct in a UTS file contains all the Fields in Table 2.1 above, plus those in Table 2.2
-below.
-Table 2.2: Fields in Sound Blueprint Structs
-Label
-Type
-Description
-Comment
-CExoString
-Module designer comment.
-PaletteID
+Other **`prioritygroups`** rows are for **engine-generated** sounds.
 
-### BYTE
+---
 
-ID of the node that the Sound Blueprint appears under
-in the Sound palette.
-TemplateResRef
-CResRef
-The filename of the UTS file itself. It is an error if this
-is different. Certain applications check the value of this
-Field instead of the ResRef of the actual file.
-If you manually rename a UTS file outside of the
-toolset, then you must also update the TemplateResRef
-Field inside it.
-2.3. Sound Instance Fields
-A Sound Instance Struct in a GIT file contains all the Fields in Table 2.1, plus those in Table 2.3
-below.
-Table 2.3: Fields in Sound Instance Structs
-Label
-Type
-Description
-GeneratedType
+### 3.2 Default values (`sounddefaultspos` / `sounddefaultstim`)
 
-### BYTE
+Sound **Wizard** defaults come from two 2DAs (row picked from wizard options).
 
-0 if manually placed by the module builder in the
-toolset.
-1 if autogenerated by the Area Properties dialog as part
-of the current Area's Ambient Day or Ambient Night
-Sound. See the AmbientSndDay and AmbientSndNight
-properties in Table 3.2 and 3.3 of the Area format
-document.
-If GeneratedType is 1, then the Sound instance is
-subject to automatic deletion when the user picks a
-different ambient sound for the area.
-TemplateResRef
-CResRef
-For instances, this is the ResRef of the blueprint that
-the instance was created from.
-XPosition
-YPosition
-ZPosition
+#### Table 3.2.1: `sounddefaultspos.2da`
 
-### FLOAT
+| Column | Type | Maps to default |
+|--------|------|-----------------|
+| `Label` | String | — |
+| `RadiusInner` | Float | **`MinDistance`** |
+| `RadiusOuter` | Float | **`MaxDistance`** |
+| `RandomRngX` | Float | **`RandomRangeX`** |
+| `RandomRngY` | Float | **`RandomRangeY`** |
+| `Height` | Float | **`Elevation`** |
 
-(x,y,z) coordinates of the Sound within the Area that it
-is located in.
-2.4. Sound Game Instance Fields
-After a GIT file has been saved by the game, the Sound Instance Struct not only contains the Fields in
-Table 2.1 and Table 2.3, it also contains the Fields in Table 2.4.
-INVALID_OBJECT_ID is a special constant equal to 0x7f000000 in hex.
-Table 2.4: Fields in Sound Instance Structs in SaveGames
-Label
-Type
-Description
-ActionList
-List
-List of Actions stored on this object
-StructID 0. See Section 6 of the Common GFF
-Structs document.
-ObjectId
+#### Table 3.2.2: `sounddefaultstim.2da`
 
-### DWORD
+| Column | Type | Maps to default |
+|--------|------|-----------------|
+| `Label` | String | — |
+| `Looping` | Integer | **`Looping`** |
+| `Continuous` | Integer | **`Continuous`** |
+| `Random` | Integer | **`Random`** |
+| `Interval` | Integer | **`Interval`** |
+| `IntervalVar` | Integer | **`IntervalVrtn`** |
+| `PitchVar` | Float | **`PitchVariation`** |
+| `VolumeVar` | Float | **`VolumeVrtn`** |
 
-Object ID used by game for this object.
-VarTable
-List
-List of scripting variables stored on this object.
+---
 
-## Page 5
+## See also
 
-BioWare Corp.
-<http://www.bioware.com>
-StructID 0. See Section 3 of the Common GFF
-Structs document.
-3. The 2DA Files Referenced by Sound Fields
-3.1. Priority Groups
-In a Sound Struct, the Priority Field is an index into prioritygroups.2da. Table 3.1.1 describes the
-columns in the 2da.
-The game and toolset are hardcoded to reference particular rows in prioritygroups, so only the
-programmers may change the order of rows, or add or remove rows.
-Table 3.1.1: prioritygroups.2da columns
-Column
-Type
-Description
-Label
-String
-Programmer label
-Priority
-Integer
-Matches up to hardcoded integer constants in sound engine
-source code. This means that you may not add, remove,
-or modify the order of rows in prioritygroups.2da.
-Volume
-Integer
-Volume from 0 to 127
-MaxPlaying
-Integer
-Maximum number of sounds of this priority that may play
-simultaneously.
-Interrupt
-Integer
-0 if sound may be interrupted
-1 if sound may not be interrupted
-FadeTime
-Integer
-When stopping the sound, number of milliseconds of
-fadeout.
-MaxVolumeDist
-Integer
-For placed Sound objects instances, the MaxDistance
-overrides this 2da value.
-MinVolumeDist
-Integer
-For placed Sound objects instances, the MinDistance
-overrides this 2da value.
-PlaybackVariance
-Float
-Pitch variance in octaves when playing sounds of this
-priority. Range is 0 to 1.0.
-For placed Sound objects instances, the PitchVariance
-overrides this 2da value.
-Sound objects edited in the toolset always have the priority groups listed in Table 3.1.2, in accordance
-with the values of their Looping and Positional Fields. The other rows in prioritygroups.2da are used
-for sounds generated by the game.
-Table 3.1.2: Toolset Sound Priorities
-Row
-Description
-Looping
-Positional
-2
-Looping area-wide ambients
-1
-0
-3
-looping positional ambients
-1
-1
-19
-single-shot global
-0
-0
-20
-single-shot positional
-0
-1
-3.2. Default Values
-There are two 2da files that determine the default values of various Sound object Fields when the user
-creates a new sound using the Sound Wizard in the toolset. The Sound Wizard is hardcoded to look up
-certain rows in the sounddefaults 2da files depending on the options that the user selected within the
-Wizard's GUI.
+| Resource | Notes |
+|----------|--------|
+| [GFF-UTS](GFF-UTS) | KotOR UTS |
+| [GFF-File-Format](GFF-File-Format) | GFF overview |
+| [WAV-File-Format](WAV-File-Format) | WAV assets |
+| [GFF-GIT](GFF-GIT) | Sound instances in GIT |
+| [KEY-File-Format](KEY-File-Format) | Resource resolution |
 
-## Page 6
+---
 
-BioWare Corp.
-<http://www.bioware.com>
-Table 3.2.1: sounddefaultspos.2da columns
-Column
-Type
-Description
-Label
-String
-Programmer label
-RadiusInner
-Float
-default MinDistance
-RadiusOuter
-Float
-default MaxDistance
-RandomRngX
-Float
-default RandomRangeX
-RandomRngY
-Float
-default RandomRangeY
-Height
-Float
-default Elevation
-Table 3.2.2: sounddefaultstim.2da columns
-Column
-Type
-Description
-Label
-String
-Programmer label
-Looping
-Integer
-default Looping
-Continuous
-Integer
-default Continuous
-Random
-Integer
-default Random
-Interval
-Integer
-default Interval
-IntervalVar
-Integer
-default IntervalVrtn
-PitchVar
-Float
-default PitchVrtn
-VolumeVar
-Float
-default VolumeVrtn
-
-### See also
-
-- [GFF-UTS](GFF-UTS) -- KotOR sound object implementation; [GFF-File-Format](GFF-File-Format) -- GFF structure
-- [WAV-File-Format](WAV-File-Format) -- Audio resources; [GFF-GIT](GFF-GIT) -- Sound instances
-- [KEY-File-Format](KEY-File-Format) -- Resource resolution
+*Edition notes: Per-page headers removed. Typos from the extract: **Ggenerate** → described without typo; **InternalVrtn** → **`IntervalVrtn`**; **VolumVrtn** → **`VolumeVrtn`**; **lis t** → list; **inbetween** → in between. Continuous-mode ignore list uses **`RandomPosition`** (struct label). Section **§§2.2–2.4** match BioWare tables **2.2–2.4**; looping/random prose is a **subsection** under **§2.1**.*

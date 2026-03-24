@@ -1,410 +1,210 @@
-# SSF
+# SSF (sound set file) format — BioWare Aurora Engine
 
-*Official Bioware Aurora Documentation*
-
-> **Note**: This official BioWare documentation was originally written for **Neverwinter Nights**, but the SSF (Sound Set File) format is **identical in KotOR**. All structures, fields, and behaviors described here apply to KotOR as well. The examples may reference NWN-specific features, but the core format is the same.
-
-**Source:** This documentation is extracted from the official BioWare Aurora Engine SSF Format PDF, archived in [`vendor/xoreos-docs/specs/bioware/SSF_Format.pdf`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/bioware/SSF_Format.pdf). The original documentation was published on the now-defunct *nwn.bioware.com* developer site.
+*Official BioWare Aurora documentation (archived extract).*
 
 ---
 
-## Page 1
-
-BioWare Corp.
-<http://www.bioware.com>
-BioWare Aurora Engine
-Sound Set File (SSF) Format
-
-1. Introduction
-The Sound Set File (SSF) format is used to store Neverwinter Nights soundset information.
-A soundset is a set of sound files to play and associated strings to display when a creature or player
-character (PC) performs certain actions or when the creature or PC reacts to certain conditions. For
-example, when a PC attacks a creature, the PC may shout a battle cry, with the text of the battle cry
-appearing over the PC's head and in the game's message pane. The soundset tells the game what string
-to display and what sound file to play.
-2. Overall File Format
-A SSF contains 3 logical sections: a header, an Entry Table, and a Data Table.
-The figure below shows the overall layout of a SSF.
-Figure 2: SSF File Structure
-Header
-Entry Table
-Data Table
-Table Position
-Data Start
-Start of File
-
-3. Header Format
-The header contains file version information and details on how to locate the soundset information in
-the file. In the current SSF format, the header is 40 bytes long, but a portion of it is padding, to allow
-for the addition of new header information in later revisions of the SSF format.
-Table 3: Header Format
-Value
-Size/Type
-Description
-FileType
-4 char
-4-char file type string. "SSF "
-FileVersion
-4 char
-4-char SSF version. "V1.0"
-EntryCount
-32-bit unsigned
-Number of entries in Entry Table
-TableOffset
-32-bit unsigned
-Byte offset of Entry Table from start of file
-Padding
-24 bytes
-NULL padding
-
-## Page 2
-
-BioWare Corp.
-<http://www.bioware.com>
-4. Entry Table
-The Entry Table is an array of 32-bit unsigned integers. Each integer entry is a byte offset from the
-beginning of the file to an item of data in the Data Table.
-In the current form of the SSF format, the Entry Table is not strictly necessary, since the objects in the
-Data Table are of fixed size. However, storing the offsets to each one allows for expansion of the SSF
-format later to a format in which the data objects may be of variable length.
-The figure below shows what the Entry Table looks like. The file header specfiies the number of entries
-present.
-Figure 4: Entry Table
-Entry 0
-. . .
-Entry 1
-Entry N - 1
-Entry 2
-N = EntryCount from the header
-
-1. Data Table
-The Data Table stores soundset string and sound file information. It is a sequence of SSF data objects
-packed end-to-end, with the starting offset of each one specified in the Entry Table. There is one data
-object per entry in the Entry Table.
-The figure below shows the layout of the Data Table.
-Figure 5: Data Table
-Data 0
-. . .
-Data 1
-Data N - 1
-Data 2
-N = EntryCount from the header
-
-Each data object in the Data Table has the structure given in the table below.
-Table 5: Data Format
-Value
-Size/Type
-Description
-ResRef
-16 char
-Name of sound file to play
-StringRef
-32-bit unsigned
-Index to string in dialog.tlk
-The ResRef is the name of a .wav sound file to play. This file must be located somewhere in the game
-resources (BIF files, Override folder, Hak Paks) and can have up to 16 characters in its name, not
-including the .wav file extension. The wave files should be in mono format, since soundset sounds are
-played as 3D sound sources in the game engine, and stereo waves do not make sense in that context.
-
-## Page 3
-
-BioWare Corp.
-<http://www.bioware.com>
-The StringRef identifies a string in the user's dialog.tlk file that should be displayed when the current
-sound entry plays in the game. If the StringRef is -1 (ie., 0xFFFFFFFF), then no text appears.
-6. Entry Special Meanings
-Soundset entries at specific indices have special meanings that remain constant across all soundset files.
-For example, the game always interprets the first entry in the Entry Table/Data Table as the "attack"
-cry.
-The table below describes each soundset entry. Note that the table row Entry numbers start from 1, but
-the actual indices start from 0. That is, the Entry index is 1 less than the Entry number.
-Also included in the table are the QuickChat keys for sounds that have QuickChat key bindings. To
-play a QuickChat in the game, press 'V' followed by the Type key, then the key for the individual
-sound. For example, "Attack" is VWE.
-Some of the QuickChat entries have an asterisk (*) next to their names. The game will cause these
-entries to issue orders to any associates (henchmen, summonded creatures, etc) belonging to the player
-character.
-
-## Page 4
-
-BioWare Corp.
-<http://www.bioware.com>
-Table 6: Sound Set Entries
-Entry
-Type
-Name
-QChat
-Comments
-1
-Attack*
-E
-Command group to attack
-2
-Battlecry 1
-R
-
-3
-Battlecry 2
-R
-
-4
-Battlecry 3
-R
-
-5
-Heal me*
-D
-Heal speaker
-6
-Help
-W
-
-7
-Enemies sighted
-A
-
-8
-Flee
-S
-
-9
-Taunt
-T
-When using Taunt skill
-10
-Guard me*
-F
-Guard speaker
-11
-Combat
-Shouts
-(QChat W)
-Hold*
-X
-Hold this spot; stop moving
-12
-Attack Grunt 1
-
-Short grunt
-13
-Attack Grunt 2
-
-Moderate effort
-14
-Attack Grunt 3
-
-Grunt of effort
-15
-Pain Grunt 1
-
-Short
-16
-Pain Grunt 2
-
-Pained
-17
-Pain Grunt 3
-
-Pained
-18
-Near death
-
-19
-Death
-
-20
-Poisoned
-
-21
-Spell failed
-
-22
-Combat
-Events
-Weapon ineffective
-
-23
-Follow me*
-E
-Follow speaker
-24
-Look here
-W
-
-25
-Group party
-D
-
-26
-Exploration
-(QChat E)
-Move over
-S
-
-27
-Pick lock
-W
-
-28
-Search
-E
-
-29
-Go stealthy
-G
-
-30
-Can do
-C
-
-31
-Cannot do
-X
-
-32
-Tasks
-(QChat D)
-Task complete
-A
-
-33
-Encumbered
-
-34
-
-Selected
-
-35
-Hello
-S
-
-36
-Yes
-D
-
-37
-No
-W
-
-38
-Stop
-E
-
-39
-Rest
-C
-
-40
-Bored
-X
-
-41
-Social
-(QChat S)
-Goodbye
-A
-
-42
-Thank you
-X
-
-43
-Laugh
-W
-
-44
-Cuss
-C
-
-45
-Cheer
-D
-
-46
-Something to say
-S
-
-47
-Good idea
-A
-
-48
-Bad idea
-Z
-
-49
-Feelings
-(QChat X)
-Threaten
-E
-
-1. SoundSet 2da files
-
-## Page 5
-
-BioWare Corp.
-<http://www.bioware.com>
-Soundset references in the game and toolset are controlled by two 2da files.
-Soundset.2da is a centralized source of information about the SoundSet Files that exist in the game
-resources. It contains important information about the soundsets that is not stored within the SoundSet
-Files themselves. The table below describes the columns in soundset.2da.
-Table 7.1: soundset.2da columns
-Column
-Type
-Description
-
-### LABEL
-
-String
-Text label for convenience of person reading the 2da
-
-### RESREF
-
-String
-ResRef (16-char filename) of SSF file
-
-### STRREF
-
-Integer
-Index to string in dialog.tlk
-
-### GENDER
-
-Integer
-0 = male, 1 = female
-
-### TYPE
-
-Integer
-Index into soundsettype.2da
-To reduce network traffic, the soundset used by a creature is not stored as a SoundSet File's ResRef.
-Instead, a creature's soundset is stored and transmitted as a single integer index into soundset.2da. From
-this index, the game client can consult its own copy of soundset.2da to fetch the ResRef.
-The StrRef, Gender, and Type columns in soundset.2da are used by the game and toolset for display
-purposes and for filtering which soundsets appear during player character creation and in the toolset's
-Soundset Selection dialog. The toolset will not display any soundsets that have a StrRef of 0 or less.
-The Type is an index into soundsettype.2da, which is summarized in the table below.
-Table 7.2: soundsettype.2da columns
-Column
-Type
-Description
-
-### LABEL
-
-String
-Text label for convenience of person reading the 2da
-
-### STRREF
-
-Integer
-Index to string in dialog.tlk
-The soundset Type is used for filtering the list of selectable soundsets in the toolset. The name
-displayed for each type is specified by its StrRef.
-As a special case, the game understands Type 0 to refer to player soundsets, and these are the ones that
-are displayed during player character creation.
-
-### See also
-
-- [SSF-File-Format](SSF-File-Format) -- KotOR SSF implementation; [GFF-File-Format](GFF-File-Format) -- GFF structure
-- [TSLPatcher SSFList Syntax](TSLPatcher-SSFList-Syntax) -- Modifying SSF; [TLK-File-Format](TLK-File-Format) -- StrRef
-- [KEY-File-Format](KEY-File-Format) -- Resource resolution
+## Table of contents
+
+- [About this document](#about-this-document)
+- [1. Introduction](#1-introduction)
+- [2. Overall file layout](#2-overall-file-layout)
+- [3. Header format (Table 3)](#3-header-format-table-3)
+- [4. Entry table](#4-entry-table)
+- [5. Data table (Table 5)](#5-data-table-table-5)
+- [6. Entry meanings (Table 6)](#6-entry-meanings-table-6)
+- [7. SoundSet 2DA files](#7-soundset-2da-files)
+  - [7.1 `soundset.2da` (Table 7.1)](#71-soundset2da-table-71)
+  - [7.2 `soundsettype.2da` (Table 7.2)](#72-soundsettype2da-table-72)
+- [See also](#see-also)
+
+---
+
+## About this document
+
+**Source:** Official BioWare Aurora Engine SSF Format PDF, archived in [`vendor/xoreos-docs/specs/bioware/SSF_Format.pdf`](https://github.com/xoreos/xoreos-docs/blob/master/specs/bioware/SSF_Format.pdf) (mirror: [`th3w1zard1/xoreos-docs/.../SSF_Format.pdf`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/bioware/SSF_Format.pdf)). Originally published on `nwn.bioware.com`.
+
+> **Note:** Written for **Neverwinter Nights**; **SSF layout and entry indices match KotOR**. QuickChat / henchman notes reflect NWN multiplayer; the binary format is the same.
+
+*BioWare Corp. · [bioware.com](http://www.bioware.com) · BioWare Aurora Engine — Sound set file (SSF)*
+
+---
+
+## 1. Introduction
+
+A **sound set file (SSF)** lists **WAV** ResRefs and **TLK** string refs for creature/PC barks: battle cries, pain, death, social lines, QuickChat, etc. The engine shows the string (e.g. over the head + message log) and plays the sound.
+
+---
+
+## 2. Overall file layout
+
+An SSF has **three** parts: **header**, **entry table**, **data table**.
+
+**Figure 2 — SSF structure**
+
+```text
+Start of file
+├── Header
+├── Entry Table   @ TableOffset (array of DWORD offsets into file)
+└── Data Table    (packed records; each offset from Entry Table)
+```
+
+---
+
+## 3. Header format (Table 3)
+
+Current header is **40 bytes** (includes reserved padding for future fields).
+
+| Field | Size / type | Description |
+|-------|-------------|-------------|
+| `FileType` | 4 × `char` | **`"SSF "`** |
+| `FileVersion` | 4 × `char` | **`"V1.0"`** |
+| `EntryCount` | `uint32` | Number of **DWORD** offsets in the entry table |
+| `TableOffset` | `uint32` | Byte offset to **entry table** from file start |
+| `Padding` | 24 bytes | **NUL** padding |
+
+---
+
+## 4. Entry table
+
+Array of **`EntryCount`** **32-bit** values. Each value is a **byte offset** from the **start of the file** to one **data record** in the data table.
+
+Offsets allow future **variable-length** records; today each record is **fixed size** ([Table 5](#5-data-table-table-5)).
+
+**Figure 4 — Entry table**
+
+```text
+Entry 0 … Entry 1 … Entry 2 … Entry N−1    (N = EntryCount)
+```
+
+---
+
+## 5. Data table (Table 5)
+
+One **fixed-size** object per entry, laid out back-to-back. Offsets come from the [entry table](#4-entry-table).
+
+**Figure 5 — Data table**
+
+```text
+Data 0 … Data 1 … Data 2 … Data N−1    (N = EntryCount)
+```
+
+#### Table 5: Data record format
+
+| Field | Size / type | Description |
+|-------|-------------|-------------|
+| `ResRef` | 16 × `char` | **WAV** ResRef (no extension). Up to **16** characters; must exist in game resources ([KEY](KEY-File-Format) / BIF / override / HAK). Prefer **mono** for 3D positional playback. |
+| `StringRef` | `uint32` | **StrRef** into `dialog.tlk` for floating text. **`0xFFFFFFFF`** = no text. |
+
+---
+
+## 6. Entry meanings (Table 6)
+
+Entry **numbers** in the PDF are **1-based**; **array index** = **Entry − 1**.
+
+**QuickChat (NWN):** press **`V`**, then the **type** key, then the **line** key (e.g. **Attack** = **V W E** as in the original doc).
+
+**`*` on a name:** that line can **issue orders** to the player’s **associates** (henchmen, summons, etc.) in NWN.
+
+#### Table 6: Sound set entries
+
+| Entry | Index | Name | QChat | Comments |
+|-------|-------|------|-------|----------|
+| 1 | 0 | Attack* | E | Command group to attack |
+| 2 | 1 | Battle cry 1 | R | |
+| 3 | 2 | Battle cry 2 | R | |
+| 4 | 3 | Battle cry 3 | R | |
+| 5 | 4 | Heal me* | D | Heal speaker |
+| 6 | 5 | Help | W | |
+| 7 | 6 | Enemies sighted | A | |
+| 8 | 7 | Flee | S | |
+| 9 | 8 | Taunt | T | When using Taunt skill |
+| 10 | 9 | Guard me* | F | Guard speaker |
+| — | — | **Combat shouts** | QChat **W** | *(PDF section header)* |
+| 11 | 10 | Hold* | X | Hold spot; stop moving |
+| 12 | 11 | Attack grunt 1 | | Short grunt |
+| 13 | 12 | Attack grunt 2 | | Moderate effort |
+| 14 | 13 | Attack grunt 3 | | Grunt of effort |
+| 15 | 14 | Pain grunt 1 | | Short |
+| 16 | 15 | Pain grunt 2 | | Pained |
+| 17 | 16 | Pain grunt 3 | | Pained |
+| 18 | 17 | Near death | | |
+| 19 | 18 | Death | | |
+| 20 | 19 | Poisoned | | |
+| 21 | 20 | Spell failed | | |
+| — | — | **Combat events** | | *(PDF section header)* |
+| 22 | 21 | Weapon ineffective | | |
+| 23 | 22 | Follow me* | E | Follow speaker |
+| 24 | 23 | Look here | W | |
+| 25 | 24 | Group party | D | |
+| — | — | **Exploration** | QChat **E** | *(PDF section header)* |
+| 26 | 25 | Move over | S | |
+| 27 | 26 | Pick lock | W | |
+| 28 | 27 | Search | E | |
+| 29 | 28 | Go stealthy | G | |
+| 30 | 29 | Can do | C | |
+| 31 | 30 | Cannot do | X | |
+| — | — | **Tasks** | QChat **D** | *(PDF section header)* |
+| 32 | 31 | Task complete | A | |
+| 33 | 32 | Encumbered | | |
+| 34 | 33 | Selected | | |
+| 35 | 34 | Hello | S | |
+| 36 | 35 | Yes | D | |
+| 37 | 36 | No | W | |
+| 38 | 37 | Stop | E | |
+| 39 | 38 | Rest | C | |
+| 40 | 39 | Bored | X | |
+| * | * | *Social* | *(QChat **S**)* | *Category (PDF)* |
+| 41 | 40 | Goodbye | A | |
+| 42 | 41 | Thank you | X | |
+| 43 | 42 | Laugh | W | |
+| 44 | 43 | Cuss | C | |
+| 45 | 44 | Cheer | D | |
+| 46 | 45 | Something to say | S | |
+| 47 | 46 | Good idea | A | |
+| 48 | 47 | Bad idea | Z | |
+| — | — | **Feelings** | QChat **X** | *(PDF section header)* |
+| 49 | 48 | Threaten | E | |
+
+---
+
+## 7. SoundSet 2DA files
+
+### 7.1 `soundset.2da` (Table 7.1)
+
+Central list of **SSF** soundsets. Creatures store an **integer row index** into this 2DA (not the SSF ResRef) to save network traffic; the client resolves the **SSF** ResRef locally.
+
+| Column | Type | Description |
+|--------|------|-------------|
+| `LABEL` | String | Editor label |
+| `RESREF` | String | SSF file ResRef (≤16 chars) |
+| `STRREF` | Integer | TLK string for UI |
+| `GENDER` | Integer | **0** male, **1** female |
+| `TYPE` | Integer | Row in **`soundsettype.2da`** |
+
+**Toolset:** does not list rows with **`STRREF` ≤ 0**. **`TYPE`** filters PC creation and toolset **Soundset** picker.
+
+### 7.2 `soundsettype.2da` (Table 7.2)
+
+| Column | Type | Description |
+|--------|------|-------------|
+| `LABEL` | String | Editor label |
+| `STRREF` | Integer | TLK name for this type |
+
+**Special case:** **`TYPE` = 0** = **player** soundsets (character creation).
+
+---
+
+## See also
+
+| Resource | Notes |
+|----------|--------|
+| [SSF-File-Format](SSF-File-Format) | KotOR SSF notes |
+| [GFF-File-Format](GFF-File-Format) | GFF / resources |
+| [TSLPatcher SSFList Syntax](TSLPatcher-SSFList-Syntax) | Patching SSF |
+| [TLK-File-Format](TLK-File-Format) | StrRef / talk table |
+| [KEY-File-Format](KEY-File-Format) | Resolution order |
+
+---
+
+*Edition notes: Per-page BioWare headers removed. Typos: **specfiies** → implied in “header specifies”; **summonded** → **summoned** in the QuickChat footnote. Original PDF section “1. Data Table” under the entry table is renumbered to **[§5](#5-data-table-table-5)** for clarity. Category rows in Table 6 are italicized pseudo-rows matching the PDF’s grouped layout; numeric **Entry** / **Index** columns follow BioWare 1-based entry numbering (indices **0–48** for **49** slots).*
