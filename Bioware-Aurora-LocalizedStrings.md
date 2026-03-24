@@ -1,102 +1,120 @@
-# LocalizedStrings
+# Localized strings (CExoLocString) — BioWare Aurora Engine
 
-*Official Bioware Aurora Documentation*
-
-> **Note**: This official BioWare documentation was originally written for **Neverwinter Nights**, but the LocalizedStrings format is **identical in KotOR**. All structures, fields, and behaviors described here apply to KotOR as well. The examples may reference NWN-specific features, but the core format is the same.
-
-**Source:** This documentation is extracted from the official BioWare Aurora Engine LocalizedStrings Format PDF, archived in [`vendor/xoreos-docs/specs/bioware/LocalizedStrings_Format.pdf`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/bioware/LocalizedStrings_Format.pdf). The original documentation was published on the now-defunct nwn.bioware.com developer site.
+*Official BioWare Aurora documentation (archived extract).*
 
 ---
 
-## Page 1
+## Table of contents
 
-BioWare Corp.
-<http://www.bioware.com>
-BioWare Aurora Engine
-Localized Strings
-The game and toolset use a localized string format called a CExoLocString, or just LocString.
-A CExoLocString is a string type used to store text that may appear to the user and has a number of
-features designed to allow users to see text in their own language.
-This document assumes that the reader is already familiar with the game's Talk Table format, as described
-in the Talk Table document.
+- [About this document](#about-this-document)
+- [1. StringRef](#1-stringref)
+- [2. Embedded strings with language IDs](#2-embedded-strings-with-language-ids)
+  - [Table 2: Language IDs](#table-2-language-ids)
+- [3. Gender](#3-gender)
+- [4. LanguageID and gender combination](#4-languageid-and-gender-combination)
+- [5. Procedure to fetch LocString text](#5-procedure-to-fetch-lostring-text)
+- [See also](#see-also)
 
-1. StringRef
-A CExoLocString always contains a StrRef, which is an 32-bit unsigned integer index into the
-talk table. The talk table is a table containing all the user-visible text used by the game and
-official campaigns. Different language versions of the game use talk tables containing text that has
-been translated for the user's language. Please refer to the Talk Table document for information.
-The StrRef stored in a CExoLocString may be 0xFFFFFFFF, or 4294967295, to indicate that it is
-invalid and does not point to any text in the talk table.
-The maximum value for a valid StrRef is 0x00FFFFFF, or 16777215.
-2. Embedded Strings with Language IDs
-If the StrRef is invalid (ie., 0xFFFFFFFF), then the talk table is not used, and instead, the localized
-text must be embedded within the CExoLocString. A CExoLocString may contain zero or more
-embedded strings, each paired with a language ID that identifies what language the string should
-be displayed for. The talk table file itself stores the user's language ID.
-The following is a list of languages and their IDs:
-Table 2: Language IDs
-Language
-ID
-English
-0
-French
-1
-German
-2
-Italian
-3
-Spanish
-4
-Polish
-5
-Korean
-128
-Chinese Traditional
-129
-Chinese Simplified
-130
-Japanese
-131
-3. Gender
-In addition to specifying a string by Language ID, substrings in a LocString have a gender
-associated with them. 0 = neutral or masculine; 1 = feminine. In some languages, the text that
-should appear would vary depending on the gender of the player character, and this flag allows the
-application to choose an appropriate string.
+---
 
-## Page 2
+## About this document
 
-BioWare Corp.
-<http://www.bioware.com>
-4. LanguageID and Gender combination
-Internally, LocStrings store LanguageID and Gender as single combined ID that is equal to double
-the LanguageID, plus 0 for male strings and 1 for female strings. This is the same format in which
-LocStrings are saved out (refer to the Generic File Format document, section 4.6).
-5. Procedure to Fetch LocString Text
-When fetching the text for a locstring, an application should check two things: the text itself, and
-whether the text was valid.
-Note that it is possible for a string to be deliberately blank, which is why it is important to also
-return an error code to specify if a string really was found or not. It is up to the calling application
-to decide how to handle a no-string error. It may present an error message to the user, or it may
-silently use a blank string.
+**Source:** Official BioWare Aurora Engine LocalizedStrings Format PDF, archived in [`vendor/xoreos-docs/specs/bioware/LocalizedStrings_Format.pdf`](https://github.com/xoreos/xoreos-docs/blob/master/specs/bioware/LocalizedStrings_Format.pdf) (mirror: [`th3w1zard1/xoreos-docs/.../LocalizedStrings_Format.pdf`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/bioware/LocalizedStrings_Format.pdf)). Originally published on `nwn.bioware.com`.
 
-1. Get the user's Language ID from the talk table and determine the gender to display (eg.,
-gender of the player character who is speaking in a conversation).
-2. Try to find an embedded string in the LocString that matches the user's language ID and the
-current gender. Use that string if found, and indicate success.
-3. If there is no embedded string that matches the above criteria, get the StrRef of the LocString
-and try to fetch the text of that StrRef from the talk table, using the current gender. If the talk
-table contains the desired text, return that text and indicate success.
-4. If there is no text in the talk table for the specified StrRef, then check if the calling application
-wishes to search for an alternative in another language (searching is on by default; off only in
-special cases).
-5. If searching is off, indicate failure and return a blank string.
-6. If searching is on, then scan the LocString for embedded strings in languages other than the
-user's own LanguageID. The order to scan is: English, French, German, Italian, Spanish. At
-this time, no other languages are used as fall-backs. Return the first string found and a
-indicate success, or indicate failure and return a blank string if none was found.
+> **Note:** Written for **Neverwinter Nights**; **CExoLocString / LocString behavior matches KotOR**. Examples may mention NWN-only details; the selection rules and IDs are the same in practice.
 
-### See also
+This document assumes familiarity with the **[talk table (TLK)](TLK-File-Format)** — see also **[Bioware Aurora TalkTable](Bioware-Aurora-TalkTable)**.
 
-- [GFF-File-Format](GFF-File-Format) -- CExoLocString in GFF; [TLK-File-Format](TLK-File-Format) -- Talk table and StrRef
-- [Bioware-Aurora-TalkTable](Bioware-Aurora-TalkTable) -- Aurora talk table spec
-- [KEY-File-Format](KEY-File-Format) -- Resource resolution
+*BioWare Corp. · [bioware.com](http://www.bioware.com) · BioWare Aurora Engine — Localized strings*
+
+---
+
+## 1. StringRef
+
+A **CExoLocString** (**LocString**) always contains a **StrRef**: a **32-bit unsigned** index into the **talk table** (`dialog.tlk` and friends). The table holds user-visible strings; localized builds ship translated TLKs.
+
+- **`0xFFFFFFFF`** (**4294967295**) — **invalid** StrRef; no TLK lookup.
+- **Maximum valid StrRef:** **`0x00FFFFFF`** (**16777215**).
+
+For TLK layout and StrRef usage, see **[TLK-File-Format](TLK-File-Format)** and **[Bioware-Aurora-TalkTable](Bioware-Aurora-TalkTable)**.
+
+---
+
+## 2. Embedded strings with language IDs
+
+If StrRef is **invalid** (`0xFFFFFFFF`), the engine does **not** use the talk table for the primary lookup; **embedded** strings inside the LocString carry the text.
+
+A LocString may contain **zero or more** embedded entries, each with a **language ID**. The active **user language** comes from the talk table / game configuration.
+
+### Table 2: Language IDs
+
+| Language | ID |
+|----------|-----|
+| English | 0 |
+| French | 1 |
+| German | 2 |
+| Italian | 3 |
+| Spanish | 4 |
+| Polish | 5 |
+| Korean | 128 |
+| Chinese Traditional | 129 |
+| Chinese Simplified | 130 |
+| Japanese | 131 |
+
+---
+
+## 3. Gender
+
+Each substring is also tagged with **gender** for localization:
+
+| Value | Meaning |
+|-------|---------|
+| **0** | Neutral or masculine |
+| **1** | Feminine |
+
+Some languages need different wording by PC gender; this flag selects the right embedded (or TLK) string.
+
+---
+
+## 4. LanguageID and gender combination
+
+On disk and in memory, **language** and **gender** are often stored as one **combined ID**:
+
+```text
+CombinedID = 2 × LanguageID + Gender
+```
+
+**Gender:** **0** = neutral/masculine, **1** = feminine.
+
+This matches how LocString **substrings** are serialized in **[GFF §4.6 CExoLocString](Bioware-Aurora-GFF#46-cexolocstring)** (substring **StringID** field).
+
+---
+
+## 5. Procedure to fetch LocString text
+
+When resolving text, track both the **string** and whether a **valid** string was found. A string may be **intentionally blank**, so callers need a **success/failure** (or equivalent) distinct from “empty text.”
+
+1. Read the user’s **language ID** from the talk table / game settings and determine **gender** (e.g. speaking PC in a conversation).
+2. If an **embedded** substring matches **language + gender**, use it and **succeed**.
+3. Otherwise, if **StrRef** is valid, look up **StrRef** in the talk table **with gender**. If found, **succeed**.
+4. If TLK has no entry for that StrRef, check whether **fallback search** is enabled (default **on**; rarely off).
+5. If search is **off**, **fail** and return blank (or caller-defined behavior).
+6. If search is **on**, scan **other** embedded languages in order: **English → French → German → Italian → Spanish**. *(The PDF lists only these as fallbacks.)* Use the **first** match and **succeed**; if none, **fail** and return blank.
+
+> **Toolset vs game:** If both embedded strings and a valid StrRef exist, behavior can vary; the toolset often prefers embedded text when it matches the user language (see conceptual **CExoLocString** in [GFF §2.2](Bioware-Aurora-GFF#22-field-data-types) and binary layout in [GFF §4.6](Bioware-Aurora-GFF#46-cexolocstring)).
+
+---
+
+## See also
+
+| Resource | Notes |
+|----------|--------|
+| [GFF-File-Format](GFF-File-Format) | CExoLocString in GFF |
+| [Bioware-Aurora-GFF](Bioware-Aurora-GFF) | Binary layout **§4.6 CExoLocString** |
+| [TLK-File-Format](TLK-File-Format) | Talk table and StrRef |
+| [Bioware-Aurora-TalkTable](Bioware-Aurora-TalkTable) | Aurora talk table spec |
+| [KEY-File-Format](KEY-File-Format) | Resource resolution |
+
+---
+
+*Edition notes: Per-page BioWare headers removed. Typo fixes: **“an 32-bit”** → **a 32-bit**; **“return … a indicate”** → **indicate**. Anchor link to GFF **§4.6** uses the heading slug from [Bioware-Aurora-GFF](Bioware-Aurora-GFF); if your renderer differs, search that page for **CExoLocString**.*
