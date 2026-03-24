@@ -16,7 +16,7 @@ This guide is intentionally written as a workflow document rather than a binary 
 
 ### Quick start
 
-In short: extract the area's **[LYT](LYT-File-Format)**, **[VIS](VIS-File-Format)**, and the room models and walkmeshes you need → load the area via the **layout workflow** (Area Tools), not by importing a single room model → edit the seam and **roomlinks** for both sides → enable **Export WOK File** when exporting → compile ASCII back to binary → test in-game. Transition IDs in the walkmesh are 0-based **room indices** from the **[LYT](LYT-File-Format)** order; see [BWM File Format -- Edges](BWM-File-Format#edges) and [LYT File Format -- Room definitions](LYT-File-Format#room-definitions).
+In short: extract the area's **[LYT](LYT-File-Format)**, **[VIS](VIS-File-Format)**, and the room models and walkmeshes you need → load the area via the **layout workflow** (Area Tools), not by importing a single room model → edit the seam and **roomlinks** for both sides → enable **Export WOK File** when exporting → compile ASCII back to binary → test in-game. Transition IDs in the walkmesh are 0-based **room indices** from the **[LYT](LYT-File-Format)** order; see [BWM File Format -- Edges](BWM-File-Format#edges-wok-only) and [LYT File Format -- Room definitions](LYT-File-Format#room-definitions).
 
 ## Before you start
 
@@ -140,7 +140,7 @@ The **[VIS](VIS-File-Format)** controls room-to-room visibility, not collision o
 
 ### Surface materials: [surfacemat.2da](2DA-surfacemat)
 
-Walkmesh faces in the **[WOK](BWM-File-Format)** store a **material index** per face. That index points into [surfacemat.2da](2DA-surfacemat), which defines the surface type and, in the **`walk`** column, whether the face is walkable. The engine uses this at runtime to decide where the player and NPCs can stand and path. If the seam between rooms is painted with a non-walkable material (or the wrong row), the engine may treat the boundary as blocked even when geometry and *transition IDs* are correct. For format details, see [2DA surfacemat](2DA-surfacemat) and [BWM File Format -- Materials](BWM-File-Format#materials).
+Walkmesh faces in the **[WOK](BWM-File-Format)** store a **material index** per face. That index points into [surfacemat.2da](2DA-surfacemat), which defines the surface type and, in the **`walk`** column, whether the face is walkable. The engine uses this at runtime to decide where the player and NPCs can stand and path. If the seam between rooms is painted with a non-walkable material (or the wrong row), the engine may treat the boundary as blocked even when geometry and *transition IDs* are correct. For format details, see [2DA surfacemat](2DA-surfacemat) and [BWM File Format -- Materials](BWM-File-Format#materials-normals-distances).
 
 ### **[GIT](GFF-GIT)** and **[ARE](GFF-ARE)**
 
@@ -832,7 +832,7 @@ These sources informed the workflow described here and are worth reading when yo
 
 - **WOK world coordinates:** When building a module (e.g. with the Indoor Map Builder), the exported area WOK must be written with **world_coords** set appropriately after applying the LYT room transform; otherwise the player can spawn with no valid walkable face. See [Indoor Map Builder Implementation Guide](Indoor-Map-Builder-Implementation-Guide).
 - **Room-local coordinates:** For raycasts or point-in-walkmesh tests in world space, the engine and some tooling expect **room-local** coordinates for the **[WOK](BWM-File-Format)** (world position minus the **[LYT](LYT-File-Format)** room position). Do not assume world-space coordinates match the **[WOK](BWM-File-Format)** vertex space.
-- **Transition fields in code:** In PyKotor, `trans1`/`trans2`/`trans3` on walkmesh faces are transition metadata, not adjacency. For scripting or tooling that maps faces to indices, use identity-based lookups, not value-based. See [BWM File Format -- Identity-aware indexing and PyKotor implementation notes](BWM-File-Format#identity-aware-indexing) for details.
+- **Transition fields in code:** In PyKotor, `trans1`/`trans2`/`trans3` on walkmesh faces are transition metadata, not adjacency. For scripting or tooling that maps faces to indices, use identity-based lookups, not value-based. See [BWM File Format — non-normative PyKotor implementation](BWM-File-Format#implementation-pykotor--non-normative) for details.
 
 ### See also
 

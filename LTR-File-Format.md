@@ -1,56 +1,54 @@
 # KotOR LTR files format Documentation
 
-LTR (Letter) resources store third-order Markov chain probability tables that the game uses to procedurally generate NPC names. The data encodes likelihoods for characters appearing at the start, middle, and end of names given zero, one, or two-character context. LTR files are loaded with the same [resource resolution order](KEY-File-Format#key-file-purpose) as other resources (override, MOD/SAV, KEY/BIF).
+LTR (Letter) resources store third-order Markov chain probability tables that the game uses to procedurally generate NPC names. The data encodes likelihoods for characters appearing at the start, middle, and end of names given zero, one, or two-character context. LTR files are loaded with the same [Resource Resolution Order](Concepts#resource-resolution-order) as other resources (`override/`, [`.erf/.mod/.sav`](ERF-File-Format), [`.rim`](RIM-File-Format), [`KEY`](KEY-File-Format)/[`BIF`](BIF-File-Format)).
 
-**For mod developers:** LTR is used by the engine for random name generation; see [HoloPatcher README for Mod Developers](HoloPatcher-README-for-mod-developers.).
-
-**Related formats:** LTR is a standalone binary; no GFF or 2DA dependencies.
+**For mod developers:** *LTR* is used by the engine for random name generation; see [HoloPatcher README for Mod Developers](HoloPatcher-README-for-mod-developers).
 
 ## Table of Contents
 
 - KotOR LTR files format Documentation
   - Table of Contents
-  - [File structure overview](#file-structure-overview)
-  - [Binary format](#binary-format)
+  - [File Structure Overview](#file-structure-overview)
+  - [Binary Format](#binary-format)
     - [Header](#header)
     - [Single-Letter Block](#single-letter-block)
-    - [Double-letter blocks](#double-letter-blocks)
-    - [Triple-letter blocks](#triple-letter-blocks)
+    - [Double-Letter Blocks](#double-letter-blocks)
+    - [Triple-Letter Blocks](#triple-letter-blocks)
   - [Probability Blocks](#probability-blocks)
   - [Name Generation Process](#name-generation-process)
   - [Implementation Details](#implementation-details)
 
 ---
 
-## File structure overview
+## File Structure Overview
 
 - KotOR always uses the **28-character alphabet** (`a–z` plus `'` and `-`). **Neverwinter Nights (NWN) used 26 characters**; the header explicitly stores the count. This is a **KotOR-specific difference** from NWN.  
-- LTR files are binary and consist of a short header followed by three probability tables (singles, doubles, triples) stored as contiguous [float](GFF-File-Format#gff-data-types) arrays.  
-- field offsets below trace directly to the reader implementations in [`vendor/reone/src/libs/resource/format/ltrreader.cpp`](https://github.com/th3w1zard1/reone/blob/master/src/libs/resource/format/ltrreader.cpp#L27-L74), [`vendor/xoreos/src/aurora/ltrfile.cpp`](https://github.com/th3w1zard1/xoreos/blob/master/src/aurora/ltrfile.cpp#L135-L168), and [`vendor/KotOR.js/src/resource/LTRObject.ts`](https://github.com/th3w1zard1/KotOR.js/blob/master/src/resource/LTRObject.ts#L61-L117).  
+- *LTR* files are binary and consist of a short header followed by three probability tables (singles, doubles, triples) stored as contiguous float arrays. 
 
-**Implementation:** [`Libraries/PyKotor/src/pykotor/resource/formats/ltr/`](https://github.com/OldRepublicDevs/PyKotor/tree/master/Libraries/PyKotor/src/pykotor/resource/formats/ltr)
+**Implementations**
+- [`Libraries/PyKotor/src/pykotor/resource/formats/ltr/`](https://github.com/OldRepublicDevs/PyKotor/tree/master/Libraries/PyKotor/src/pykotor/resource/formats/ltr). 
+- Field offsets below trace directly to the reader implementations in [`vendor/reone/src/libs/resource/format/ltrreader.cpp`](https://github.com/th3w1zard1/reone/blob/master/src/libs/resource/format/ltrreader.cpp#L27-L74), [`vendor/xoreos/src/aurora/ltrfile.cpp`](https://github.com/th3w1zard1/xoreos/blob/master/src/aurora/ltrfile.cpp#L135-L168), and [`vendor/KotOR.js/src/resource/LTRObject.ts`](https://github.com/th3w1zard1/KotOR.js/blob/master/src/resource/LTRObject.ts#L61-L117).  
 
 ---
 
-## Binary format
+## Binary Format
 
 ### Header
+Header is 12 bytes long.
 
 | Name         | type    | offset | size | Description |
 | ------------ | ------- | ------ | ---- | ----------- |
-| file type    | [char](GFF-File-Format#gff-data-types) | 0 (0x00)   | 4    | Always `"LTR "` |
-| file Version | [char](GFF-File-Format#gff-data-types) | 4 (0x04)   | 4    | Always `"V1.0"` |
-| Letter count | [uint8](GFF-File-Format#gff-data-types)   | 8 (0x08)   | 1    | Must be 26 or 28 (KotOR uses 28) |
+| File Type    | [char](GFF-File-Format#gff-data-types) | 0 (0x00)   | 4    | Always `"LTR "`. |
+| File Version | [char](GFF-File-Format#gff-data-types) | 4 (0x04)   | 4    | Always `"V1.0"`. |
+| Letter Count | [uint8](GFF-File-Format#gff-data-types)   | 8 (0x08)   | 1    | Must be 26 or 28 (KotOR uses 28). |
 
 **References**
 
-**Vendor Implementations:**
-
-- [`vendor/reone/src/libs/resource/format/ltrreader.cpp:27-38`](https://github.com/th3w1zard1/reone/blob/master/src/libs/resource/format/ltrreader.cpp#L27-L38) - LTR header parsing
+- [`vendor/reone/src/libs/resource/format/ltrreader.cpp:27-38`](https://github.com/th3w1zard1/reone/blob/master/src/libs/resource/format/ltrreader.cpp#L27-L38) - *LTR* header parsing.
 
 ### Single-Letter Block
 
-Immediately after the header, the **single-letter** probabilities are stored as three arrays of `letter_count` floats (start, middle, end). For the KotOR alphabet that is `28 × 3 × 4 = 336` bytes.
+Immediately after the header, the **single-letter** probabilities are stored as three arrays of `letter_count` floats (*start*, *middle*, *end*). For the KotOR alphabet that is `28 × 3 × 4 = 336` bytes.
 
 | Section | Entries | Description |
 | ------- | ------- | ----------- |
@@ -58,21 +56,19 @@ Immediately after the header, the **single-letter** probabilities are stored as 
 | Middle  | 28 floats | Probability of each letter appearing mid-name |
 | End     | 28 floats | Probability of each letter ending a name |
 
-### Double-letter blocks
+### Double-Letter Blocks
 
-For each character in the alphabet there is a **[double](GFF-File-Format#gff-data-types)-letter** block (context length 1). Each block repeats the same start/middle/end layout (28 floats each).
+For each character in the alphabet there is a **double-letter** block (context length 1). Each block repeats the same *start/middle/end* layout (28 floats each).
 
-Total size (KotOR): `28 (letters) × 3 (position arrays) × 28 (values) × 4 bytes = 9,408 bytes`.
+Total size: `28 (letters) × 3 (position arrays) × 28 (values) × 4 bytes = 9,408 bytes`.
 
-### Triple-letter blocks
+### Triple-Letter Blocks
 
-The **triple-letter** section encodes 2-character context. There are `letter_count × letter_count` blocks (28 × 28 = 784 for KotOR), each with start/middle/end arrays of 28 floats.
+The **triple-letter** section encodes 2-character context. There are `letter_count × letter_count` blocks, each with *start/middle/end* arrays of 28 floats.
 
-Total size (KotOR): `28 × 28 × 3 × 28 × 4 = 73,472 bytes`.
+Total size: `28 × 28 × 3 × 28 × 4 = 73,472 bytes`.
 
 **References**
-
-**PyKotor:**
 
 - [`Libraries/PyKotor/src/pykotor/resource/formats/ltr/ltr_data.py:18-44`](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/ltr/ltr_data.py#L18-L44) - Block layout and sizes
 
@@ -84,11 +80,9 @@ Each block is represented by the `LTRBlock` class in PyKotor, mirroring the `Let
 
 - **Singles (`_singles`)**: No context; used for the very first character.  
 - **Doubles (`_doubles`)**: Indexed by the previous character; used for the second character.  
-- **Triples (`_triples`)**: Two-dimensional array indexed by the previous two characters; used for every character after the second.  
+- **Triples (`_triples`)**: Two-dimensional array indexed by the previous two characters; used for every character after the second.
 
 **References**
-
-**Vendor Implementations:**
 
 - [`vendor/reone/include/reone/resource/ltr.h:24-48`](https://github.com/th3w1zard1/reone/blob/master/include/reone/resource/ltr.h#L24-L48) - LTR block struct
 - [`vendor/xoreos/src/aurora/ltrfile.h:57-76`](https://github.com/th3w1zard1/xoreos/blob/master/src/aurora/ltrfile.h#L57-L76) - Probability block layout
@@ -104,25 +98,16 @@ The runtime algorithm (implemented in PyKotor, Reone, Xoreos, KotOR.js, and Koto
 3. **Second Character** – roll against `_doubles[index(previous)], start`.  
 4. **Third Character** – roll against `_triples[index(prev2)][index(prev1)].start`.  
 5. **Subsequent Characters** – roll against `_triples` middle probabilities; termination decisions use `_triples` end probabilities plus heuristics to avoid overly short names.  
-6. **Post-processing** – capitalize and ensure minimum length; retries occur if probabilities fail to produce a valid sequence.  
+6. **Post-processing** – capitalize and ensure minimum length; retries occur if probabilities fail to produce a valid sequence.
 
-**Reference:** [`Libraries/PyKotor/src/pykotor/resource/formats/ltr/ltr_data.py:166-283`](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/ltr/ltr_data.py#L166-L283)
+**References**
 
----
-
-## Implementation Details
-
+- [`Libraries/PyKotor/src/pykotor/resource/formats/ltr/ltr_data.py:166-283`](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/ltr/ltr_data.py#L166-L283).
 - **Binary Reader/Writer:** [`Libraries/PyKotor/src/pykotor/resource/formats/ltr/io_ltr.py`](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/ltr/io_ltr.py)  
 - **data [model](MDL-MDX-File-Format):** [`Libraries/PyKotor/src/pykotor/resource/formats/ltr/ltr_data.py`](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/ltr/ltr_data.py)  
-- **Reference Implementations:**  
-  - [`vendor/reone/src/libs/resource/format/ltrreader.cpp`](https://github.com/th3w1zard1/reone/blob/master/src/libs/resource/format/ltrreader.cpp)  
-  - [`vendor/xoreos/src/aurora/ltrfile.cpp`](https://github.com/th3w1zard1/xoreos/blob/master/src/aurora/ltrfile.cpp)  
-  - [`vendor/KotOR.js/src/resource/LTRObject.ts`](https://github.com/th3w1zard1/KotOR.js/blob/master/src/resource/LTRObject.ts)  
-  - [`vendor/Kotor.NET/Kotor.NET/Formats/KotorLTR/LTR.cs`](https://github.com/th3w1zard1/Kotor.NET/blob/master/Kotor.NET/Formats/KotorLTR/LTR.cs)  
+- [`vendor/reone/src/libs/resource/format/ltrreader.cpp`](https://github.com/th3w1zard1/reone/blob/master/src/libs/resource/format/ltrreader.cpp)  
+- [`vendor/xoreos/src/aurora/ltrfile.cpp`](https://github.com/th3w1zard1/xoreos/blob/master/src/aurora/ltrfile.cpp)  
+- [`vendor/KotOR.js/src/resource/LTRObject.ts`](https://github.com/th3w1zard1/KotOR.js/blob/master/src/resource/LTRObject.ts)  
+- [`vendor/Kotor.NET/Kotor.NET/Formats/KotorLTR/LTR.cs`](https://github.com/th3w1zard1/Kotor.NET/blob/master/Kotor.NET/Formats/KotorLTR/LTR.cs)  
 
-Because PyKotor uses the structure described in the cited implementations, LTR resources can be exchanged with those toolchains without conversion steps.
-
-### See also
-
-- [KEY File Format](KEY-File-Format) - Resource resolution order for LTR by ResRef
-- [Home](Home) - Odyssey Engine basics and resource types
+Because PyKotor uses the structure described in the cited implementations, *LTR* resources can be exchanged with those toolchains without conversion steps.

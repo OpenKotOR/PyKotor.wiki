@@ -4,7 +4,7 @@ This document provides a detailed description of the 2DA (Two-Dimensional array)
 
 **Official Bioware Documentation:** For the authoritative Bioware Aurora Engine 2DA format specification, see [Bioware Aurora 2DA Format](Bioware-Aurora-2DA).
 
-**For mod developers:** To modify 2DA files in your mods, see the [TSLPatcher 2DAList Syntax Guide](TSLPatcher-2DAList-Syntax). For general modding information, see [HoloPatcher README for Mod Developers](HoloPatcher-README-for-mod-developers.).
+**For mod developers:** To modify 2DA files in your mods, see the [TSLPatcher 2DAList Syntax Guide](TSLPatcher-2DAList-Syntax). For general modding information, see [HoloPatcher README for Mod Developers](HoloPatcher-README-for-mod-developers).
 
 **Related formats:** 2DA files are often referenced by [GFF files](GFF-File-Format) (such as [UTC (Creature)](GFF-File-Format#utc-creature), [UTI (Item)](GFF-File-Format#uti-item), [UTP (Placeable)](GFF-File-Format#utp-placeable) templates) and may contain references to [TLK files](TLK-File-Format) for text strings.
 
@@ -225,7 +225,7 @@ This document provides a detailed description of the 2DA (Two-Dimensional array)
 
 ## file structure Overview
 
-2DA files store tabular game data in a compact format used by the KotOR game engine. files use version "V2.b" and have the `.2da` extension. The engine loads 2DA files using the same *[Resource Resolution Order](KEY-File-Format#key-file-purpose)* as other resources (override, MOD/SAV, KEY/BIF).
+2DA files store tabular game data in a compact format used by the KotOR game engine. files use version "V2.b" and have the `.2da` extension. The engine loads 2DA files using the same *[resource resolution order](Concepts#resource-resolution-order)* as other resources (override, MOD/SAV, KEY/BIF).
 
 **Implementation:** [`Libraries/PyKotor/src/pykotor/resource/formats/twoda/`](https://github.com/OldRepublicDevs/PyKotor/tree/master/Libraries/PyKotor/src/pykotor/resource/formats/twoda/)
 
@@ -1773,7 +1773,7 @@ Similar name generation files exist for other species:
 | `label` | *String* | Faction label |
 | Additional columns | *Integer* | Reputation values for each faction (column names match faction labels) |
 
-**Note**: The `repute.2da` file is a square [matrix](BWM-File-Format#walkable-adjacencies) where each row represents a faction, and each column (after `label`) represents the reputation value toward another faction. Reputation values typically range from 0-100, where values below 50 are enemies, above 50 are friends, and 50 is neutral.
+**Note**: The `repute.2da` file is a square [matrix](BWM-File-Format#adjacencies-wok-only) where each row represents a faction, and each column (after `label`) represents the reputation value toward another faction. Reputation values typically range from 0-100, where values below 50 are enemies, above 50 are friends, and 50 is neutral.
 
 **References**:
 
@@ -1801,7 +1801,7 @@ Similar name generation files exist for other species:
 
 **Vendor Implementations:**
 
-- **[reone](https://github.com/seedhartha/reone)** ([Mirror: th3w1zard1/reone](https://github.com/th3w1zard1/reone)): [`src/libs/game/reputes.cpp:36-62`](https://github.com/seedhartha/reone/blob/master/src/libs/game/reputes.cpp#L36-L62) - Repute [matrix](BWM-File-Format#walkable-adjacencies) loading from [2DA](2DA-File-Format)
+- **[reone](https://github.com/seedhartha/reone)** ([Mirror: th3w1zard1/reone](https://github.com/th3w1zard1/reone)): [`src/libs/game/reputes.cpp:36-62`](https://github.com/seedhartha/reone/blob/master/src/libs/game/reputes.cpp#L36-L62) - Repute [matrix](BWM-File-Format#adjacencies-wok-only) loading from [2DA](2DA-File-Format)
 
 ---
 
@@ -1930,7 +1930,7 @@ Similar name generation files exist for other species:
 | Column Name | type | Description |
 |------------|------|-------------|
 | `label` | *String* | Regeneration state label |
-| Additional columns | [float](GFF-File-Format#gff-data-types) | Regeneration rates for different resource types |
+| Additional columns | float | Regeneration rates for different resource types |
 
 **References**:
 
@@ -3389,7 +3389,7 @@ The following 2DA files are used for item property parameter and cost calculatio
 | `label` | *String* | Upgrade crystal label |
 | `shortmdlvar` | *ResRef* | Short [model](MDL-MDX-File-Format) variation *ResRef* |
 | `longmdlvar` | *ResRef* | Long [model](MDL-MDX-File-Format) variation *ResRef* |
-| `doublemdlvar` | *ResRef* | [double](GFF-File-Format#gff-data-types)-bladed [model](MDL-MDX-File-Format) variation *ResRef* |
+| `doublemdlvar` | *ResRef* | double-bladed [model](MDL-MDX-File-Format) variation *ResRef* |
 | Additional columns | Various | Crystal properties |
 
 **References**:

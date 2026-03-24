@@ -410,7 +410,7 @@ to modify the [appearance.2da](2DA-appearance) file, type in [appearance.2da](2D
 select the newly added file in the tree view.
 
 The right panel will now show an empty Modifier list (since you haven't added any yet). When
-the list contains entries, you can [double](GFF-File-Format#gff-data-types)-click one of them to edit that Modifier.
+the list contains entries, you can double-click one of them to edit that Modifier.
 
 There are now two possible ways to proceed:
 
@@ -435,7 +435,7 @@ section 3.2 above), and you will have to assign the high() token to the
 forcefriendly or forcehostile column.
 
 At any rate, you should look through the modifiers that have been created for you and check
-that everything appears to be in order. To view or edit a Modifier, [double](GFF-File-Format#gff-data-types)-click it in the list. See
+that everything appears to be in order. To view or edit a Modifier, double-click it in the list. See
 section 3.3.2 below for more information on how the [2DA](2DA-File-Format) Modifier editor windows work.
 
 #### 3.3.2. Way 2: Specify the changes to be made by hand
@@ -871,7 +871,7 @@ with the exception that the Path field will always be dimmed down. Never set a P
 fields, they will get their path from your parent field.
 
 Press the right-arrow icon to add your new field to the list to the right. To view or modify a field
-listed here, either select the field and press the left arrow icon, or [double](GFF-File-Format#gff-data-types)-click in the list.
+listed here, either select the field and press the left arrow icon, or double-click in the list.
 
 #### 3.4.3. Compare two [GFF files](GFF-File-Format) for differences to create modifiers
 
@@ -949,7 +949,7 @@ SHIFT when you click on files in the list. All selected files will be added to t
 you click the Open button.
 
 To modify a file already added to the file list, either select it in the list and click the down arrow
-icon, or [double](GFF-File-Format#gff-data-types)-click the file in the list. It will then be loaded into the lower box to allow you to
+icon, or double-click the file in the list. It will then be loaded into the lower box to allow you to
 edit it.
 
 ### 3.6. Script Source
@@ -1038,7 +1038,7 @@ any [StrRef](TLK-File-Format#string-references-strref)# and 2DAMEMORY# tokens th
 can choose from to save some typing.
 
 To save your modifier, click the red up-arrow icon and it will be added to the grid. To edit an
-existing modifier, either [double](GFF-File-Format#gff-data-types) click it in the grid, or select it in the grid and press the red
+existing modifier, either double click it in the grid, or select it in the grid and press the red
 down-arrow icon. To delete a modifier, select it in the grid and click the trashcan icon above the
 grid.
 

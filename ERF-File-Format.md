@@ -25,9 +25,9 @@ This document provides a detailed description of the ERF (Encapsulated Resource 
 
 ## File Structure Overview
 
-ERF files are self-contained containers that store both resource names ([ResRefs](GFF-File-Format#gff-data-types)) and data in the same file. Unlike [BIF files](BIF-File-Format) which require a [KEY file](KEY-File-Format) for filename lookups, ERF files include *ResRef* information directly in the container. When the engine resolves a resource request, it can service from encapsulated containers (MOD/ERF) before falling back to KEY/BIF; see [resource resolution order](KEY-File-Format#key-file-purpose).
+ERF files are self-contained containers that store both resource names ([ResRefs](GFF-File-Format#gff-data-types)) and data in the same file. Unlike [BIF files](BIF-File-Format) which require a [KEY file](KEY-File-Format) for filename lookups, ERF files include *ResRef* information directly in the container. When the engine resolves a resource request, it can service from encapsulated containers (MOD/ERF) before falling back to KEY/BIF; see [resource resolution order](Concepts#resource-resolution-order).
 
-**For mod developers:** MOD and HAK files are built with Holocron Toolset or other packers; see [Installing Mods with HoloPatcher](Installing-Mods-with-HoloPatcher) and [HoloPatcher README for Mod Developers](HoloPatcher-README-for-mod-developers.).
+**For mod developers:** MOD and HAK files are built with Holocron Toolset or other packers; see [Installing Mods with HoloPatcher](Installing-Mods-with-HoloPatcher) and [HoloPatcher README for Mod Developers](HoloPatcher-README-for-mod-developers).
 
 **Related formats:** ERF containers hold [GFF](GFF-File-Format), [2DA](2DA-File-Format), [TPC](TPC-File-Format), [NCS](NCS-File-Format), and other resource types; see [KEY](KEY-File-Format) and [BIF](BIF-File-Format) for alternative storage. **Modder note:** Use MODs for module-specific content (area GFFs, module 2DAs); use [override](Concepts#override-folder) for global replacements. See [Concepts](Concepts#mod--erf) and [Mod-Creation-Best-Practices](Mod-Creation-Best-Practices#file-priority-and-where-to-put-your-files).
 
@@ -242,6 +242,14 @@ SAV files store complete game state:
 
 Save files preserve the state of all modified resources. When a placeable is looted or a door opened, the updated `.git` resource is stored in the SAV file.
 
+### HAK Files (Override Paks)
+
+`HAK` uses the same ERF binary layout as other variants; the file type signature is `"HAK "`. Historically used in Neverwinter Nights for hak paks; KotOR lists the type in the resource table but does not use HAK the same way as NWN. Treat as a generic ERF container when encountered.
+
+### RIM files (resource image)
+
+`.rim` (resource image) files share the ERF/MOD binary structure and are used as encapsulated containers for area-scoped resources. See the shared header and resource list layout under [Binary Format](#binary-format).
+
 ### ERF Files (Generic Containers)
 
 Generic ERF files serve miscellaneous purposes:
@@ -304,7 +312,7 @@ Contrary to popular belief, the engine does **not** identify Save Games based on
 - [BIF File Format](BIF-File-Format) - Container format used with [KEY](KEY-File-Format) files
 - [KEY File Format](KEY-File-Format) - Index for [BIF containers](BIF-File-Format) and resource resolution
 - [GFF File Format](GFF-File-Format) - Common content type stored in ERF containers
-- [RIM-File-Format](RIM-File-Format) - RIM (Resource Index Manifest) container format; similar structure to ERF for area resources
+- [RIM (resource image)](ERF-File-Format#rim-files-resource-image) — same ERF layout; area-scoped container
 
 ---
 

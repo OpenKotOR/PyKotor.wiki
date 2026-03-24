@@ -101,7 +101,7 @@ Hooks snap together when you move rooms near each other (if **Snap to Hooks** is
 - **Shift + Click** to add to selection
 - **Ctrl + A** to select all rooms
 - **Escape** to deselect all
-- **[double](GFF-File-Format#gff-data-types)-click** a room to select all connected rooms
+- **double-click** a room to select all connected rooms
 
 ### Deleting Rooms
 

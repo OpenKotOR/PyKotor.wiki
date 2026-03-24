@@ -1,6 +1,6 @@
 # TSLPatcher TLKList Syntax Documentation
 
-This guide explains how to modify [TLK files](TLK-File-Format) using TSLPatcher syntax. For the complete [TLK file](TLK-File-Format) format specification, see [TLK File Format](TLK-File-Format). For general TSLPatcher information, see [TSLPatcher's Official Readme](TSLPatcher's-Official-Readme). For HoloPatcher-specific information, see [HoloPatcher README for Mod Developers](HoloPatcher-README-for-mod-developers.).
+This guide explains how to modify [TLK files](TLK-File-Format) using TSLPatcher syntax. For the complete [TLK file](TLK-File-Format) format specification, see [TLK File Format](TLK-File-Format). For general TSLPatcher information, see [TSLPatcher's Official Readme](TSLPatcher's-Official-Readme). For HoloPatcher-specific information, see [HoloPatcher README for Mod Developers](HoloPatcher-README-for-mod-developers).
 
 ## Overview
 

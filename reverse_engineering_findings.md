@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document contains findings from reverse engineering the Star Wars: Knights of the Old Republic game executables using Ghidra and the RE tools. The analysis provides insights into the game's engine architecture that can inform improvements to the PyKotor library and toolset. For continued analysis, open a game binary (e.g. `k1_win_gog_swkotor.exe` or `k2_win_gog_aspyr_swkotor2.exe`) in Ghidra and use the **agdec-http** MCP server (list-functions, search-strings, list-exports, list-cross-references, etc.) to map entry points, format usage, and engine behavior; see [Community sources and archives](Home#community-sources-and-archives) and [Game Engine BWM AABB Implementation](Game-Engine-BWM-AABB-Implementation) for related documentation.
+This document summarizes engine-level findings from reverse engineering the KotOR I and II game executables (e.g. with Ghidra). It is meant to inform PyKotor and toolset work at a conceptual level: class names, control flow, and subsystem roles—not step-by-step tool transcripts or raw dumps. For continued analysis, use your usual RE workflow on a loaded game binary and cross-check with vendor and community references; see [Community sources and archives](Home#community-sources-and-archives) and [Game Engine BWM AABB Implementation](Game-Engine-BWM-AABB-Implementation) for related wiki material. Repository automation guidance for agents is in [AGENTS.md](../AGENTS.md) (conceptual wiki policy).
 
 ## Engine Architecture
 
@@ -86,13 +86,13 @@ The engine uses `CExoResMan` as the central resource management system supportin
 - `FIXED` (0x00000000): KEY/BIF files (chitin.key + data/*.bif)
 - `DIRECTORY` (0x80000000): Loose files in directories
 - `ERF` (0x40000000): ERF/RIM containers (modules/*.rim, modules/*.erf)
-- `RIM` (0x20000000): RIM (Resource Index Manifest) containers (e.g. texture packs; naming per MacOS symbols, see [PyKotor#47](https://github.com/OldRepublicDevs/PyKotor/issues/47))
+- `RIM` (0x20000000): RIM (Resource Image) containers (e.g. texture packs; naming per MacOS symbols / `AddResourceImageFile()`, see [PyKotor#47](https://github.com/OldRepublicDevs/PyKotor/issues/47))
 
 **Key Functions:**
 
 - `CExoResMan::AddKeyTable()`: Loads container tables with type flags
 - `CExoResMan::ReadResource()`: Loads resources from containers
-- `AddResourceImageFile()` calls `AddKeyTable(..., RIM, 0)` for texture packs (RIM = Resource Index Manifest)
+- `AddResourceImageFile()` calls `AddKeyTable(..., RIM, 0)` for texture packs (RIM = Resource Image)
 
 **GFF Structure (from CResGFF analysis):**
 

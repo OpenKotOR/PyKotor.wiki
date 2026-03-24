@@ -169,14 +169,14 @@ The kit JSON file (`{kit_id}.json`) defines the kit structure:
 - `name`: Display name for the component
 - `id`: Unique component identifier (matches [MDL](MDL-MDX-File-Format)/[WOK](BWM-File-Format) filename without extension)
 - `native`: Always 1 (legacy field, indicates native format)
-- `doorhooks`: List of door hook points extracted from [BWM](BWM-File-Format) [edges](BWM-File-Format#edges) with transitions
+- `doorhooks`: List of door hook points extracted from [BWM](BWM-File-Format) [edges](BWM-File-Format#edges-wok-only) with transitions
 
 **Door Hook fields**:
 
-- `x`, `y`, `z`: World-space position of the hook point (midpoint of [BWM](BWM-File-Format) [edge](BWM-File-Format#edges) with transition)
-- `rotation`: rotation angle in degrees (0-360), calculated from [edge](BWM-File-Format#edges) direction in XY plane
-- `door`: index into the kit's `doors` array (mapped from [BWM](BWM-File-Format) [edge](BWM-File-Format#edges) transition index)
-- `edge`: Global [edge](BWM-File-Format#edges) index in the BWM (face_index * 3 + local_edge_index)
+- `x`, `y`, `z`: World-space position of the hook point (midpoint of [BWM](BWM-File-Format) [edge](BWM-File-Format#edges-wok-only) with transition)
+- `rotation`: rotation angle in degrees (0-360), calculated from [edge](BWM-File-Format#edges-wok-only) direction in XY plane
+- `door`: index into the kit's `doors` array (mapped from [BWM](BWM-File-Format) [edge](BWM-File-Format#edges-wok-only) transition index)
+- `edge`: Global [edge](BWM-File-Format#edges-wok-only) index in the BWM (face_index * 3 + local_edge_index)
 
 **Door fields**:
 
@@ -235,18 +235,18 @@ Components are reusable [room models](LYT-File-Format#room-definitions) that can
 
 - The Indoor Map Builder draws preview images centered at `room.position`
 - The [walkmesh](BWM-File-Format) is translated BY `room.position` from its original coordinates
-- For alignment, the [BWM](BWM-File-Format) must be centered around (0, 0) so both image and [walkmesh](BWM-File-Format) are at the same position after [transformation](BWM-File-Format#walkable-adjacencies)
+- For alignment, the [BWM](BWM-File-Format) must be centered around (0, 0) so both image and [walkmesh](BWM-File-Format) are at the same position after [transformation](BWM-File-Format#adjacencies-wok-only)
 
 **Reference**: [`Libraries/PyKotor/src/pykotor/tools/kit.py:1538-1588`](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/tools/kit.py#L1538-L1588)
 
 **Door Hooks**:
 
-- `x`, `y`, `z`: World-space position of the hook point (midpoint of [BWM](BWM-File-Format) [edge](BWM-File-Format#edges) with transition)
-- `rotation`: rotation angle in degrees (0-360), calculated from [edge](BWM-File-Format#edges) direction using `atan2(dy, dx)`
-- `door`: index into the kit's `doors` array (mapped from [BWM](BWM-File-Format) [edge](BWM-File-Format#edges) transition index, clamped to valid range)
-- `edge`: Global [edge](BWM-File-Format#edges) index in the BWM (used for door placement during map generation)
+- `x`, `y`, `z`: World-space position of the hook point (midpoint of [BWM](BWM-File-Format) [edge](BWM-File-Format#edges-wok-only) with transition)
+- `rotation`: rotation angle in degrees (0-360), calculated from [edge](BWM-File-Format#edges-wok-only) direction using `atan2(dy, dx)`
+- `door`: index into the kit's `doors` array (mapped from [BWM](BWM-File-Format) [edge](BWM-File-Format#edges-wok-only) transition index, clamped to valid range)
+- `edge`: Global [edge](BWM-File-Format#edges-wok-only) index in the BWM (used for door placement during map generation)
 
-**Hook Extraction**: Door hooks are extracted from [BWM](BWM-File-Format) [edges](BWM-File-Format#edges) that have valid transitions (`edge.transition >= 0`). The transition index maps to the door index in the kit's doors array.
+**Hook Extraction**: Door hooks are extracted from [BWM](BWM-File-Format) [edges](BWM-File-Format#edges-wok-only) that have valid transitions (`edge.transition >= 0`). The transition index maps to the door index in the kit's doors array.
 
 **Reference**: [`Libraries/PyKotor/src/pykotor/tools/kit.py:1467-1535`](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/tools/kit.py#L1467-L1535)
 
@@ -667,7 +667,7 @@ Component minimap images are generated from re-centered [BWM](BWM-File-Format) [
 
 1. **Bounding Box Calculation**: Calculate [bounding box](MDL-MDX-File-Format#model-header) from [BWM](BWM-File-Format) [vertices](MDL-MDX-File-Format#vertex-structure)
 2. **Image Dimensions**: scale to 10 pixels per world unit, minimum 256x256
-3. **coordinate [transformation](BWM-File-Format#walkable-adjacencies)**: Transform world coordinates to image coordinates (flip Y-axis)
+3. **coordinate [transformation](BWM-File-Format#adjacencies-wok-only)**: Transform world coordinates to image coordinates (flip Y-axis)
 4. **[face](MDL-MDX-File-Format#face-structure) Rendering**: Draw [walkable faces](BWM-File-Format#faces) in white, non-walkable in gray
 5. **Image format**: PNG format, saved as `{component_id}.png`
 
@@ -677,16 +677,16 @@ Component minimap images are generated from re-centered [BWM](BWM-File-Format) [
 
 ### Doorhook Extraction
 
-Door hooks are extracted from [BWM](BWM-File-Format) [edges](BWM-File-Format#edges) that have valid transitions:
+Door hooks are extracted from [BWM](BWM-File-Format) [edges](BWM-File-Format#edges-wok-only) that have valid transitions:
 
-1. **[edge](BWM-File-Format#edges) Processing**: Iterate through all [BWM](BWM-File-Format) [edges](BWM-File-Format#edges)
-2. **Transition Check**: Skip [edges](BWM-File-Format#edges) without transitions (`edge.transition < 0`)
-3. **Midpoint Calculation**: Calculate midpoint of [edge](BWM-File-Format#edges) from [vertices](MDL-MDX-File-Format#vertex-structure)
-4. **rotation Calculation**: Calculate rotation angle from [edge](BWM-File-Format#edges) direction using `atan2(dy, dx)`
+1. **[edge](BWM-File-Format#edges-wok-only) Processing**: Iterate through all [BWM](BWM-File-Format) [edges](BWM-File-Format#edges-wok-only)
+2. **Transition Check**: Skip [edges](BWM-File-Format#edges-wok-only) without transitions (`edge.transition < 0`)
+3. **Midpoint Calculation**: Calculate midpoint of [edge](BWM-File-Format#edges-wok-only) from [vertices](MDL-MDX-File-Format#vertex-structure)
+4. **rotation Calculation**: Calculate rotation angle from [edge](BWM-File-Format#edges-wok-only) direction using `atan2(dy, dx)`
 5. **Door index Mapping**: Map transition index to door index (clamped to valid range)
-6. **Hook Generation**: Create doorhook entry with position, rotation, door index, and [edge](BWM-File-Format#edges) index
+6. **Hook Generation**: Create doorhook entry with position, rotation, door index, and [edge](BWM-File-Format#edges-wok-only) index
 
-**[edge](BWM-File-Format#edges) index Calculation**: Global [edge](BWM-File-Format#edges) index = `face_index * 3 + local_edge_index`
+**[edge](BWM-File-Format#edges-wok-only) index Calculation**: Global [edge](BWM-File-Format#edges-wok-only) index = `face_index * 3 + local_edge_index`
 
 **Reference**: [`Libraries/PyKotor/src/pykotor/tools/kit.py:1467-1535`](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/tools/kit.py#L1467-L1535)
 
@@ -761,7 +761,7 @@ When generating an indoor map from kits:
 
 1. **Component Placement**: Components are placed at specified positions with rotations/flips
 2. **Hook Connection**: Hook points are matched to connect adjacent rooms
-3. **[model](MDL-MDX-File-Format) [transformation](BWM-File-Format#walkable-adjacencies)**: [models](MDL-MDX-File-Format) are flipped, rotated, and transformed based on room properties
+3. **[model](MDL-MDX-File-Format) [transformation](BWM-File-Format#adjacencies-wok-only)**: [models](MDL-MDX-File-Format) are flipped, rotated, and transformed based on room properties
 4. **[texture](TPC-File-Format)/Lightmap Renaming**: [textures](TPC-File-Format) and lightmaps are renamed to module-specific names
 5. **[walkmesh](BWM-File-Format) Merging**: Room [walkmeshes](BWM-File-Format) are combined into a single area [walkmesh](BWM-File-Format)
 6. **Door Insertion**: Doors are inserted at hook points with appropriate padding
@@ -970,15 +970,15 @@ Vendor repositories (original first, mirror second): **[reone](https://github.co
 
 - [walkmeshes](BWM-File-Format) are loaded from [WOK](BWM-File-Format)/[BWM files](BWM-File-Format)
 - [face](MDL-MDX-File-Format#face-structure) [materials](MDL-MDX-File-Format#trimesh-header) determine walkability ([materials](MDL-MDX-File-Format#trimesh-header) 1, 3, 4, 5, 6, 9, 10, 11, 12, 13, 14, 16, 18, 20, 21, 22 are walkable)
-- [edge](BWM-File-Format#edges) transitions indicate door connections
+- [edge](BWM-File-Format#edges-wok-only) transitions indicate door connections
 - **PyKotor Implementation**: Matches reone - uses same walkable [material](MDL-MDX-File-Format#trimesh-header) values for minimap generation
 
 **KotOR.js Implementation** ([**KotOR.js**](https://github.com/KobaltBlu/KotOR.js) ([Mirror: th3w1zard1/KotOR.js](https://github.com/th3w1zard1/KotOR.js)): `src/odyssey/OdysseyWalkMesh.ts`):
 
 - [walkmeshes](BWM-File-Format) are loaded from [WOK](BWM-File-Format) binary data
 - [face](MDL-MDX-File-Format#face-structure) [materials](MDL-MDX-File-Format#trimesh-header) and walk types determine walkability
-- [edge](BWM-File-Format#edges) transitions are stored in [walkmesh](BWM-File-Format) structure
-- **PyKotor Implementation**: Matches KotOR.js - extracts doorhooks from [BWM](BWM-File-Format) [edges](BWM-File-Format#edges) with transitions
+- [edge](BWM-File-Format#edges-wok-only) transitions are stored in [walkmesh](BWM-File-Format) structure
+- **PyKotor Implementation**: Matches KotOR.js - extracts doorhooks from [BWM](BWM-File-Format) [edges](BWM-File-Format#edges-wok-only) with transitions
 
 **Reference**:
 
@@ -1067,7 +1067,7 @@ The kit generation tests (`Tools/HolocronToolset/tests/data/test_kit_generation.
 - **Doorhook count**: Verifies count matches exactly
 - **Component count**: Verifies count matches exactly
 - **Door count**: Verifies count matches exactly
-- **field Presence**: Verifies required fields exist (name, id, door, [edge](BWM-File-Format#edges))
+- **field Presence**: Verifies required fields exist (name, id, door, [edge](BWM-File-Format#edges-wok-only))
 
 **Current Test Behavior**:
 
@@ -1129,7 +1129,7 @@ To achieve high granularity coordinate matching, the tests should be enhanced to
    ```
 
 3. **Tolerance Levels**:
-   - **Coordinates (x, y, z)**: 6 decimal places (0.000001 units) - matches Python [float](GFF-File-Format#gff-data-types) precision
+   - **Coordinates (x, y, z)**: 6 decimal places (0.000001 units) - matches Python float precision
    - **rotation**: 2 decimal places (0.01 degrees) - sufficient for door placement
    - **Dimensions (width, height)**: 2 decimal places (0.01 units) - sufficient for door sizing
 
@@ -1143,7 +1143,7 @@ To achieve high granularity coordinate matching, the tests should be enhanced to
 2. **[texture](TPC-File-Format) Organization**: Group related [textures](TPC-File-Format) logically
 3. **Always Folder**: Use sparingly for truly shared resources
 4. **Door Definitions**: Ensure door [UTD](GFF-File-Format#utd-door) files match JSON definitions
-5. **Hook Placement**: Place hooks at logical connection points (extracted from [BWM](BWM-File-Format) [edges](BWM-File-Format#edges) with transitions)
+5. **Hook Placement**: Place hooks at logical connection points (extracted from [BWM](BWM-File-Format) [edges](BWM-File-Format#edges-wok-only) with transitions)
 6. **Minimap Images**: Generate accurate top-down views for component selection
 7. **[BWM](BWM-File-Format) Re-centering**: Always re-center BWMs to origin for proper alignment
 8. **Resource Resolution**: Respect game engine resource resolution priority

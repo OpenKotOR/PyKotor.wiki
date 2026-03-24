@@ -161,14 +161,14 @@ A connection point on a component.
 
 - `position: Vector3` - Local position (relative to component center)
 - `rotation: float` - rotation in degrees
-- `edge: str` - [edge](BWM-File-Format#edges) index (for transition remapping)
+- `edge: str` - [edge](BWM-File-Format#edges-wok-only) index (for transition remapping)
 - `door: KitDoor` - Door type for this hook
 
 **coordinate System**:
 
 - Hooks use **local coordinates** (centered at origin)
 - Transformed to world coordinates via `IndoorMapRoom.hook_position()`
-- [transformation](BWM-File-Format#walkable-adjacencies) order: flip --> rotate --> translate
+- [transformation](BWM-File-Format#adjacencies-wok-only) order: flip --> rotate --> translate
 
 ### KitDoor
 
@@ -200,7 +200,7 @@ A dynamically-generated kit from a game module.
 - Lazy loading: Only loads when selected
 - Extracts rooms from module [LYT files](LYT-File-Format)
 - Generates preview images from [walkmeshes](BWM-File-Format)
-- Extracts hooks from [BWM](BWM-File-Format) transition [edges](BWM-File-Format#edges)
+- Extracts hooks from [BWM](BWM-File-Format) transition [edges](BWM-File-Format#edges-wok-only)
 
 **Loading Process**:
 
@@ -341,7 +341,7 @@ The renderer provides a 2D top-down view of the map.
 **World coordinates**: Game world space (X, Y, Z)
 
 - Rooms positioned in world space
-- [walkmeshes](BWM-File-Format) in world space after [transformation](BWM-File-Format#walkable-adjacencies)
+- [walkmeshes](BWM-File-Format) in world space after [transformation](BWM-File-Format#adjacencies-wok-only)
 
 **Screen coordinates**: Widget pixel coordinates (X, Y)
 
@@ -626,7 +626,7 @@ Implications:
 ### Unit Tests
 
 - data structure serialization
-- coordinate [transformations](BWM-File-Format#walkable-adjacencies)
+- coordinate [transformations](BWM-File-Format#adjacencies-wok-only)
 - Connection algorithms
 
 ### Integration Tests

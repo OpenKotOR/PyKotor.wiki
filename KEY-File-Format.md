@@ -31,19 +31,9 @@ The *KEY* file, specifically `chitin.key` in KotOR, serves as the master index f
 3. **Resource Naming**: Provides the filename (*ResRef*) missing from [BIF files](BIF-File-Format)
 4. **Drive Mapping**: Historical feature indicating which media ([CD](https://en.wikipedia.org/wiki/Compact_disc)/[HD](https://en.wikipedia.org/wiki/Hard_disk_drive)) contained each [BIF](BIF-File-Format)
 
-**Resource Resolution Order:**
+**Resource resolution (conceptual):** The full search order (override → MOD/ERF → save → KEY/BIF → defaults) and how the resource manager satisfies a demand are documented on [Concepts](Concepts#resource-resolution-order). This page describes what the *KEY* contributes to that pipeline.
 
-When the game needs a resource, it searches in the following order:
-
-1. Override folder (`override/`)
-2. Currently loaded [MOD/ERF](ERF-File-Format) files
-3. Currently loaded `.sav` Save Entry (usually a folder; situational, dependent on the game)
-4. [BIF files](BIF-File-Format) via [KEY](KEY-File-Format) lookup
-5. Hardcoded defaults (if no resource found)
-
-The *KEY* file only manages [BIF](BIF-File-Format) resources (step 4). Higher-priority locations can override *KEY*-indexed resources without modifying the *KEY* file. However, this is not recommended as it can lead to inconsistencies and is not a supported feature.
-
-**How a resource request is satisfied:** The engine’s resource manager resolves a "demand" by first checking whether the resource is already loaded or cached. If not, it routes the request to one of several back ends depending on where the resource lives: directory (override or filesystem), encapsulated container ([MOD/ERF](ERF-File-Format)), resource file, or image ([BIF](BIF-File-Format)). Each back end is responsible for opening the correct file or container and returning the data; the *KEY* is used only when the source is the [BIF](BIF-File-Format) image set. So override and [MOD/ERF](ERF-File-Format) are tried before any *KEY*/[BIF](BIF-File-Format) lookup.
+The *KEY* indexes [BIF](BIF-File-Format) entries only (step 4 in that order). Higher-priority sources can shadow *KEY*-indexed assets without editing the *KEY*; using override or MOD for that is normal modding practice.
 
 **Implementation:** [`Libraries/PyKotor/src/pykotor/resource/formats/key/`](https://github.com/OldRepublicDevs/PyKotor/tree/master/Libraries/PyKotor/src/pykotor/resource/formats/key/)
 
@@ -58,6 +48,8 @@ The *KEY* file only manages [BIF](BIF-File-Format) resources (step 4). Higher-pr
 ---
 
 ## [Binary Format](https://en.wikipedia.org/wiki/Binary_file)
+
+### File Header
 
 The file header is 64 bytes in size:
 
@@ -224,7 +216,7 @@ The encoding allows a single 32-bit integer to precisely locate any resource in 
 - [ERF File Format](ERF-File-Format) - Self-contained containers (MOD/SAV/HAK) and resolution order
 - [GFF File Format](GFF-File-Format) - Common content type resolved via KEY/BIF
 - [Bioware Aurora KeyBIF](Bioware-Aurora-KeyBIF) - Official BioWare KEY/BIF specification
-- [Home](Home) - Resource resolution order and override folder
+- [Concepts](Concepts) - Resource resolution order, override folder, resource type IDs
 - [Community sources and archives](Home#community-sources-and-archives) -- DeadlyStream, forums for override and resolution troubleshooting
 
 ---

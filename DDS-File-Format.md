@@ -5,7 +5,7 @@ DirectDraw Surface (DDS) [textures](TPC-File-Format) appear in two flavours acro
 - **Standard DirectX DDS** (header magic `0x44445320`, 124-byte header) used by downstream tools/ports.
 - **BioWare DDS variant** (no magic; width/height/bpp/dataSize leading integers) used in **KotOR and Neverwinter Nights** game assets (shared Aurora engine format).
 
-This page documents how PyKotor interprets both formats and how it aligns with reference implementations in [xoreos](https://github.com/xoreos/xoreos) and [xoreos-tools](https://github.com/xoreos/xoreos-tools). When the engine or tools load DDS by ResRef, they use the same [resource resolution order](KEY-File-Format#key-file-purpose) as other resources (override, MOD/SAV, KEY/BIF).
+This page documents how PyKotor interprets both formats and how it aligns with reference implementations in [xoreos](https://github.com/xoreos/xoreos) and [xoreos-tools](https://github.com/xoreos/xoreos-tools). When the engine or tools load DDS by ResRef, they use the same [resource resolution order](Concepts#resource-resolution-order) as other resources (override, MOD/SAV, KEY/BIF).
 
 **Implementation**
 
@@ -18,7 +18,7 @@ Repositories (original first, mirror second): **[xoreos](https://github.com/xore
 - **[xoreos](https://github.com/xoreos/xoreos)** ([Mirror: th3w1zard1/xoreos](https://github.com/th3w1zard1/xoreos)): [`src/graphics/images/dds.cpp`](https://github.com/xoreos/xoreos/blob/master/src/graphics/images/dds.cpp) - Engine DDS loading (standard and BioWare variant).
 - **[xoreos-tools](https://github.com/xoreos/xoreos-tools)** ([Mirror: th3w1zard1/xoreos-tools](https://github.com/th3w1zard1/xoreos-tools)): [`src/images/dds.cpp`](https://github.com/xoreos/xoreos-tools/blob/master/src/images/dds.cpp) - Command-line DDS conversion tools.
 
-**For mod developers:** DDS is an alternative texture format; KotOR typically uses [TPC](TPC-File-Format). See [HoloPatcher README for Mod Developers](HoloPatcher-README-for-mod-developers.).
+**For mod developers:** DDS is an alternative texture format; KotOR typically uses [TPC](TPC-File-Format). See [HoloPatcher README for Mod Developers](HoloPatcher-README-for-mod-developers).
 
 **Related formats:** DDS is read/written via PyKotor's TPC pipeline; see [TPC File Format](TPC-File-Format) and [TXI File Format](TXI-File-Format).
 
@@ -52,7 +52,7 @@ Implementation reference:
   - `width`, `height` (must be powers of two, < 0x8000)
   - `bytesPerPixel` (`3` --> DXT1, `4` --> DXT5)
   - `dataSize` (must match `(width*height)/2` for DXT1 or `width*height` for DXT5)
-- Followed by an unused [float](GFF-File-Format#gff-data-types), then the compressed payload and inferred mip levels until data is exhausted.
+- Followed by an unused float, then the compressed payload and inferred mip levels until data is exhausted.
 - Mipmap count is inferred by walking expected block sizes until data would underflow.
 - Always treated as compressed; no palette or other layouts.
 

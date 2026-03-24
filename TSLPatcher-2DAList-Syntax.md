@@ -1,6 +1,6 @@
 # TSLPatcher 2DAList Syntax - Complete Guide
 
-This guide explains how to modify [2DA files](2DA-File-Format) using TSLPatcher syntax. For the complete [2DA file](2DA-File-Format) format specification, see [2DA File Format](2DA-File-Format). For general TSLPatcher information, see [TSLPatcher's Official Readme](TSLPatcher's-Official-Readme). For HoloPatcher-specific information, see [HoloPatcher README for Mod Developers](HoloPatcher-README-for-mod-developers.).
+This guide explains how to modify [2DA files](2DA-File-Format) using TSLPatcher syntax. For the complete [2DA file](2DA-File-Format) format specification, see [2DA File Format](2DA-File-Format). For general TSLPatcher information, see [TSLPatcher's Official Readme](TSLPatcher's-Official-Readme). For HoloPatcher-specific information, see [HoloPatcher README for Mod Developers](HoloPatcher-README-for-mod-developers).
 
 ## Overview
 

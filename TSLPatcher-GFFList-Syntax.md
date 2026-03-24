@@ -1,6 +1,6 @@
 # TSLPatcher GFFList Syntax Documentation
 
-This guide explains how to modify [GFF files](GFF-File-Format) using TSLPatcher syntax. For the complete [GFF file](GFF-File-Format) format specification, see [GFF File Format](GFF-File-Format). For general TSLPatcher information, see [TSLPatcher's Official Readme](TSLPatcher's-Official-Readme). For HoloPatcher-specific information, see [HoloPatcher README for Mod Developers](HoloPatcher-README-for-mod-developers.).
+This guide explains how to modify [GFF files](GFF-File-Format) using TSLPatcher syntax. For the complete [GFF file](GFF-File-Format) format specification, see [GFF File Format](GFF-File-Format). For general TSLPatcher information, see [TSLPatcher's Official Readme](TSLPatcher's-Official-Readme). For HoloPatcher-specific information, see [HoloPatcher README for Mod Developers](HoloPatcher-README-for-mod-developers).
 
 ## Overview
 
@@ -216,7 +216,7 @@ Value=123
 
 | [KEY](KEY-File-Format) | type | Required | Description |
 |-----|------|----------|-------------|
-| `FieldType` | string | Yes | One of: [byte](https://en.wikipedia.org/wiki/Byte), [char](GFF-File-Format#gff-data-types), Word, Short, DWORD, Int, Int64, [double](GFF-File-Format#gff-data-types), [float](GFF-File-Format#gff-data-types), ExoString, *ResRef*, ExoLocString, Binary, Struct, List, orientation, position |
+| `FieldType` | string | Yes | One of: [byte](https://en.wikipedia.org/wiki/Byte), [char](GFF-File-Format#gff-data-types), Word, Short, DWORD, Int, Int64, double, float, ExoString, *ResRef*, ExoLocString, Binary, Struct, List, orientation, position |
 | `Label` | string | Yes* | field name (max 16 alphanumeric characters, no spaces). Must be unique within the same STRUCT parent. |
 | `Path` | string | No | field location in [GFF](GFF-File-Format) hierarchy. Empty string (`Path=`) means root level. For nested AddField sections, if `Path` is empty or not specified, it inherits the path from the parent AddField. Use backslashes to separate hierarchy levels. |
 | `Value` | varies | Conditional | field value (see field types below). Not used for Struct, List, or ExoLocString types. |
@@ -1420,7 +1420,7 @@ field type compatibility:
 ### Documentation
 
 - [TSLPatcher Official Readme](TSLPatcher's-Official-Readme) - Original TSLPatcher documentation
-- [HoloPatcher README for Mod Developers](HoloPatcher-README-for-mod-developers.) - HoloPatcher-specific features and improvements
+- [HoloPatcher README for Mod Developers](HoloPatcher-README-for-mod-developers) - HoloPatcher-specific features and improvements
 
 ### Source Code References
 

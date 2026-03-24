@@ -3,7 +3,7 @@
 This page documents the core resource manager used by both KotOR I and II.  All functions listed below were reverse-engineered from the game executables.
 
 ## Overview
-The `CExoResMan` class provides a unified interface for locating and loading game resources (textures, models, scripts, etc.) from a variety of storage formats. The order in which it checks those sources matches the game's [resource resolution order](KEY-File-Format#key-file-purpose): override directory, then loaded MOD/SAV, then KEY/BIF.
+The `CExoResMan` class provides a unified interface for locating and loading game resources (textures, models, scripts, etc.) from a variety of storage formats. The order in which it checks those sources matches the game's [resource resolution order](Concepts#resource-resolution-order): override directory, then loaded MOD/SAV, then KEY/BIF.
 
 * **Directories** on disk (e.g. override)
 * **Encapsulated containers** (BIF/ERF)
