@@ -4,7 +4,7 @@ This page documents style and structure conventions for the PyKotor wiki. Follow
 
 ## Wiki contents and entry points
 
-- **Entry points:** [Home](Home) lists formats and tools and is the main index; [Concepts](Concepts) defines resource resolution, ResRef, override folder, and core format concepts. Use these to discover what the wiki contains and to navigate to format, tool, or how-to pages.
+- **Entry points:** [Home](Home) lists formats and tools and is the main index; [Concepts](Concepts) defines resource resolution, ResRef, override folder, and core format concepts; [Resource formats and resolution](Resource-Formats-and-Resolution) is the format TOC plus the hex **resource type ID** table. Use these to discover what the wiki contains and to navigate to format, tool, or how-to pages.
 - **Page types:** The wiki contains format reference pages (one format per page), how-to/guide pages (steps and prerequisites), and tool-syntax or tool-readme pages. Match new pages to the appropriate template (Reference or How-to / guide).
 
 ## Naming
@@ -36,9 +36,11 @@ This page documents style and structure conventions for the PyKotor wiki. Follow
 - **One page per format or tool:** Keep each page focused on one format, one tool feature, or one task.
 - **Link to official specs:** For formats with an official BioWare (or other) specification, link to it and document only extensions, quirks, or tool-specific behavior.
 - **Single source of truth (SSOT):** Do not duplicate long specs or repeated concepts. Link to the canonical page instead:
-  - **Concepts (single overview):** [Concepts](Concepts) -- definitions for resource resolution order, ResRef, resource type IDs, language IDs, override folder, BIF/KEY, MOD/ERF, GFF, 2DA.
-  - **Resource resolution order:** [Concepts](Concepts#resource-resolution-order) (SSOT); [KEY-File-Format](KEY-File-Format#key-file-purpose) for KEY’s role in the pipeline and binary layout.
-  - **ResRef:** [GFF-File-Format](GFF-File-Format#gff-data-types) (GFF data types).
+  - **Concepts (single overview):** [Concepts](Concepts) -- definitions for resource resolution order, ResRef, language IDs (and encodings: [Concepts#language-ids-kotor](Concepts#language-ids-kotor)), override folder, BIF/KEY, MOD/ERF/[RIM](RIM-File-Format), GFF, 2DA.
+  - **Resource type IDs (hex table, SSOT):** [Resource formats and resolution](Resource-Formats-and-Resolution#resource-type-identifiers).
+  - **Format index (long TOC of format pages):** [Resource formats and resolution](Resource-Formats-and-Resolution#file-format-index).
+  - **Resource resolution order:** [Concepts](Concepts#resource-resolution-order) (SSOT); quick ref also under [Resource formats and resolution](Resource-Formats-and-Resolution#resource-resolution-order); [KEY-File-Format](KEY-File-Format#key-file-purpose) for KEY binary layout.
+  - **ResRef:** [Concepts](Concepts#resref-resource-reference); [GFF-File-Format](GFF-File-Format#gff-data-types) for field storage types.
   - **Override folder:** [Concepts](Concepts#override-folder) or [resource resolution order](Concepts#resource-resolution-order).
 - **Section order (long format pages):** Use a consistent order: Overview → Structure / fields → Examples (optional) → See also. Add a short on-page table of contents at the top where it helps navigation.
 - **Format reference pages:** Include a clear **Structure / fields** (or equivalent) section. Where the format has a fixed or deterministic layout, state total length, offset base (e.g. "offsets from file start"), or byte ranges so that parsers and validators can use the page reliably.
@@ -99,8 +101,8 @@ Brief overview (what the format is, where it is used).
 
 ### See also
 
-- [Related format or tool](Page-Name)
-- [Parent concept](Other-Page)
+- [Related format](2DA-File-Format)
+- [Parent concept](Concepts)
 ```
 
 ### How-to / guide
@@ -121,12 +123,13 @@ Goal: one sentence describing what the reader will achieve.
 
 ### See also
 
-- [Related guide](Page-Name)
+- [Related guide](Installing-Mods-with-HoloPatcher)
 ```
 
 ### See also
 
 - [Home](Home) -- Wiki overview and format index
-- [Concepts](Concepts) -- Resource resolution, ResRef, override, BIF/KEY, MOD/ERF, GFF, 2DA
+- [Concepts](Concepts) -- Resource resolution, ResRef, override, BIF/KEY, MOD/ERF, GFF, 2DA, language IDs
+- [Resource formats and resolution](Resource-Formats-and-Resolution) -- Format index, type ID table, resolution hub
 - [KEY-File-Format](KEY-File-Format), [GFF-File-Format](GFF-File-Format), [2DA-File-Format](2DA-File-Format) -- Canonical format pages
 - [TSLPatcher's-Official-Readme](TSLPatcher's-Official-Readme), [HoloPatcher-README-for-mod-developers](HoloPatcher-README-for-mod-developers) -- Tool docs

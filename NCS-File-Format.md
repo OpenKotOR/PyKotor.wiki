@@ -84,7 +84,9 @@ graph TD
     S1 --> S2["-8: i: 12"]
     S2 --> S3["-12: (previous frame)"]
 ```
-/* 
+
+/*
+
 - `SP` points to the topmost value on the stack.
 - Stack grows downward (from higher to lower negatives).
 - Each node shows the stack offset, variable name, and value.

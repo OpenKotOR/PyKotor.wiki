@@ -25,8 +25,8 @@ This document provides a detailed description of the 2DA (Two-Dimensional array)
     - [Cell Data Offsets](#cell-data-offsets)
     - [Cell Data String Table](#cell-data-string-table)
   - [data structure](#data-structure)
-    - [TwoDA Class](#twoda-class)
-    - [TwoDARow Class](#twodarow-class)
+    - [TwoDA Object](#twoda-object)
+    - [TwoDARow Object](#twodarow-object)
   - [Cell Value Types](#cell-value-types)
   - [Confirmed Engine Usage](#confirmed-engine-usage)
   - [Known 2DA Files](#known-2da-files)
@@ -225,7 +225,9 @@ This document provides a detailed description of the 2DA (Two-Dimensional array)
 
 ## file structure Overview
 
-2DA files store tabular game data in a compact format used by the KotOR game engine. files use version "V2.b" and have the `.2da` extension. The engine loads 2DA files using the same *[resource resolution order](Concepts#resource-resolution-order)* as other resources (override, MOD/SAV, KEY/BIF).
+2DA files are tabular game data; role in modding and merge workflows: see the **2DA** section on [Concepts](Concepts). On disk in game archives they use binary version **`V2.b`** and the `.2da` extension. The engine loads them with the same *[resource resolution order](Concepts#resource-resolution-order)* as other resources (override, module [RIM](RIM-File-Format)/[MOD](ERF-File-Format), save, [KEY](KEY-File-Format)/[BIF](BIF-File-Format)).
+
+**PyKotor:** [`resource/formats/twoda/`](https://github.com/OldRepublicDevs/PyKotor/tree/master/Libraries/PyKotor/src/pykotor/resource/formats/twoda/) — [`io_twoda.py`](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/twoda/io_twoda.py) reads/writes **binary `V2.b`** (what ships in BIF/MOD/RIM). Text **`V2.0`** / CSV / JSON interchange use `io_twoda_csv.py`, `io_twoda_json.py`, and [`twoda_auto.py`](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/twoda/twoda_auto.py) dispatch, not the binary reader.
 
 **Implementation:** [`Libraries/PyKotor/src/pykotor/resource/formats/twoda/`](https://github.com/OldRepublicDevs/PyKotor/tree/master/Libraries/PyKotor/src/pykotor/resource/formats/twoda/)
 
@@ -248,7 +250,7 @@ This document provides a detailed description of the 2DA (Two-Dimensional array)
 
 ## format
 
-The *2DA* file format (version "V2.b") is the representation used by the game engine.
+The sections below document the **binary `V2.b`** layout used by the KotOR engine in packed resources (see overview above for PyKotor module split).
 
 ### File Header
 
@@ -2149,7 +2151,7 @@ Similar name generation files exist for other species:
 |------------|------|-------------|
 | `label` | *String* | Plot/quest label (used as quest identifier) |
 | `xp` | *Integer* | Experience points awarded for quest completion |
-,
+
 **References**:
 
 **PyKotor:**
@@ -3429,7 +3431,7 @@ The following 2DA files are used for item property parameter and cost calculatio
 | Column Name | type | Description |
 |------------|------|-------------|
 | `label` | *String* | Inventory sound label |
- `inventorysound` | *ResRef* | Inventory sound *ResRef* |
+| `inventorysound` | *ResRef* | Inventory sound *ResRef* |
 | Additional columns | Various | Inventory sound properties |
 
 **References**:

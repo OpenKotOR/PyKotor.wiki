@@ -51,6 +51,7 @@ Repositories (original first, mirror second): **[reone](https://github.com/seedh
 - [TXI File Format](TXI-File-Format) - Metadata companion for TPC textures
 - [MDL/MDX File Format](MDL-MDX-File-Format) - [models](MDL-MDX-File-Format) that reference TPC textures
 - [GFF-GUI](GFF-GUI) - [GUI](GFF-File-Format#gui-graphical-user-interface) files that reference TPC textures for UI elements
+- [Resource formats and resolution](Resource-Formats-and-Resolution#resource-type-identifiers) - `TPC` / texture type IDs in archives
 
 ---
 
@@ -153,3 +154,4 @@ All of the engines listed above treat the header and mipmap data identically. Th
 - [MDL/MDX File Format](MDL-MDX-File-Format) - Models that reference TPC textures
 - [GFF-GUI](GFF-GUI) - GUI files that reference TPC textures for UI elements
 - [DDS File Format](DDS-File-Format) - Alternative texture format (standard/BioWare variant)
+- [Resource formats and resolution](Resource-Formats-and-Resolution#resource-type-identifiers) - Resource type IDs

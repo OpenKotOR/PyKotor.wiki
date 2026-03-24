@@ -19,6 +19,8 @@ VIS (Visibility) files describe which module rooms can be seen from other rooms.
 
 ---
 
+
+
 ## Format overview
 
 - VIS files are plain [ASCII](https://en.wikipedia.org/wiki/ASCII) text; each parent room line lists how many child rooms follow.  
@@ -29,14 +31,14 @@ VIS (Visibility) files describe which module rooms can be seen from other rooms.
 
 **Implementation:** [`Libraries/PyKotor/src/pykotor/resource/formats/vis/`](https://github.com/OldRepublicDevs/PyKotor/tree/master/Libraries/PyKotor/src/pykotor/resource/formats/vis)
 
-**Vendor References:**
+**Cross-reference implementations (line anchors are against `master` and may drift):**
 
-Repositories (original first, mirror second): **[reone](https://github.com/seedhartha/reone)** ([Mirror: th3w1zard1/reone](https://github.com/th3w1zard1/reone)), **[xoreos](https://github.com/xoreos/xoreos)** ([Mirror: th3w1zard1/xoreos](https://github.com/th3w1zard1/xoreos)), **[KotOR.js](https://github.com/KobaltBlu/KotOR.js)** ([Mirror: th3w1zard1/KotOR.js](https://github.com/th3w1zard1/KotOR.js)), **[KotOR-Unity](https://github.com/reubenduncan/KotOR-Unity)** ([Mirror: th3w1zard1/KotOR-Unity](https://github.com/th3w1zard1/KotOR-Unity)).
-
-- **[reone](https://github.com/seedhartha/reone)** ([Mirror: th3w1zard1/reone](https://github.com/th3w1zard1/reone)): [`src/libs/resource/format/visreader.cpp`](https://github.com/seedhartha/reone/blob/master/src/libs/resource/format/visreader.cpp) - Complete C++ VIS parser implementation
-- **[xoreos](https://github.com/xoreos/xoreos)** ([Mirror: th3w1zard1/xoreos](https://github.com/th3w1zard1/xoreos)): [`src/aurora/visfile.cpp`](https://github.com/xoreos/xoreos/blob/master/src/aurora/visfile.cpp) - Generic Aurora VIS implementation (shared format)
-- **[KotOR.js](https://github.com/KobaltBlu/KotOR.js)** ([Mirror: th3w1zard1/KotOR.js](https://github.com/th3w1zard1/KotOR.js)): [`src/resource/VISObject.ts`](https://github.com/KobaltBlu/KotOR.js/blob/master/src/resource/VISObject.ts) - TypeScript VIS parser with rendering integration
-- **[KotOR-Unity](https://github.com/reubenduncan/KotOR-Unity)** ([Mirror: th3w1zard1/KotOR-Unity](https://github.com/th3w1zard1/KotOR-Unity)): [`Assets/Scripts/FileObjects/VISObject.cs`](https://github.com/reubenduncan/KotOR-Unity/blob/master/Assets/Scripts/FileObjects/VISObject.cs) - C# Unity VIS loader with occlusion culling
+- **PyKotor** — ASCII parse loop (parent line + count + children; skips optional `V*` version header lines): [`VISAsciiReader.load` L45–L88](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/vis/io_vis.py#L45-L88); writer: [`VISAsciiWriter.write` L97–L101](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/vis/io_vis.py#L97-L101); in-memory graph: [`vis_data.py` L52–L294](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/vis/vis_data.py#L52-L294).
+- **[reone](https://github.com/modawan/reone)** ([historical upstream / mirror: seedhartha/reone](https://github.com/seedhartha/reone)): [`visreader.cpp` `VisReader::load` / `processLine` L29–L61](https://github.com/modawan/reone/blob/master/src/libs/resource/format/visreader.cpp#L29-L61) — line-based tokenizer; two tokens set the current parent room, single-token lines add visibility edges.
+- **[xoreos](https://github.com/xoreos/xoreos)**: [`src/aurora/visfile.cpp`](https://github.com/xoreos/xoreos/blob/master/src/aurora/visfile.cpp) — Aurora VIS (shared with other Aurora titles).
+- **[KotOR.js](https://github.com/KobaltBlu/KotOR.js)**: [`VISObject.ts`](https://github.com/KobaltBlu/KotOR.js/blob/master/src/resource/VISObject.ts); parent/child line handling: [`VISObject.ts` L71–L126](https://github.com/KobaltBlu/KotOR.js/blob/master/src/resource/VISObject.ts#L71-L126).
+- **[KotOR-Unity](https://github.com/reubenduncan/KotOR-Unity)**: [`VISObject.cs`](https://github.com/reubenduncan/KotOR-Unity/blob/master/Assets/Scripts/FileObjects/VISObject.cs) — Unity-side loader.
+- **[Kotor.NET](https://github.com/NickHugi/Kotor.NET)** — [`Kotor.NET/Formats/KotorVIS/`](https://github.com/NickHugi/Kotor.NET/tree/master/Kotor.NET/Formats/KotorVIS) (`VISReader.cs` is a stub throwing `NotImplementedException` on `master`; listed for parity with other format pages).
 
 ### See also
 
@@ -76,11 +78,7 @@ room012 3
 - There is no explicit delimiter; the parser trims whitespace.  
 - A parent can list itself to force always-rendered rooms (rare but valid).  
 
-**References**
-
-**Vendor Implementations:**
-
-- **[KotOR.js](https://github.com/KobaltBlu/KotOR.js)** ([Mirror: th3w1zard1/KotOR.js](https://github.com/th3w1zard1/KotOR.js)): [`src/resource/VISObject.ts:71-126`](https://github.com/KobaltBlu/KotOR.js/blob/master/src/resource/VISObject.ts#L71-L126) - Parent/child line parsing
+**References:** [Format overview](#format-overview) (cross-reference implementations) and [Implementation Details](#implementation-details).
 
 ---
 
@@ -116,14 +114,13 @@ PyKotor’s `VIS` class stores the data as a `dict[str, set[str]]`, exposing hel
 
 ## Implementation Details
 
-- **Parser:** [`Libraries/PyKotor/src/pykotor/resource/formats/vis/io_vis.py`](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/vis/io_vis.py)  
-- **data [model](MDL-MDX-File-Format):** [`Libraries/PyKotor/src/pykotor/resource/formats/vis/vis_data.py`](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/vis/vis_data.py)  
-- **Reference Implementations:**  
-  - [`vendor/reone/src/libs/resource/format/visreader.cpp`](https://github.com/th3w1zard1/reone/blob/master/src/libs/resource/format/visreader.cpp)  
-  - [`vendor/xoreos/src/aurora/visfile.cpp`](https://github.com/th3w1zard1/xoreos/blob/master/src/aurora/visfile.cpp)  
-  - [`vendor/KotOR.js/src/resource/VISObject.ts`](https://github.com/th3w1zard1/KotOR.js/blob/master/src/resource/VISObject.ts)  
+| Layer | PyKotor (`master`) | Other repos |
+| ----- | ------------------- | ----------- |
+| Parser | [`io_vis.py` `VISAsciiReader` L45–L88](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/vis/io_vis.py#L45-L88) | [reone `visreader.cpp` L29–L61](https://github.com/modawan/reone/blob/master/src/libs/resource/format/visreader.cpp#L29-L61), [KotOR.js `VISObject.ts` L71–L126](https://github.com/KobaltBlu/KotOR.js/blob/master/src/resource/VISObject.ts#L71-L126) |
+| Writer | [`io_vis.py` `VISAsciiWriter` L97–L101](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/vis/io_vis.py#L97-L101) | — |
+| Data model | [`vis_data.py` L52–L294](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/vis/vis_data.py#L52-L294) | — |
 
-These sources agree on the ASCII layout above, so VIS files authored with PyKotor behave identically across the other toolchains.
+The ASCII grammar in [File layout](#file-layout) matches these parsers; always round-trip test new rooms in-game because whitespace and version header lines differ slightly between toolchains.
 
 ### See also
 

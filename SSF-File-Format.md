@@ -19,19 +19,23 @@ This document provides a detailed description of the SSF (sound set files) file 
 
 ---
 
+
+
 ## File structure overview
 
-SSF files define a set of 28 sound effects that creatures can play during various game events (battle cries, pain grunts, selection sounds, etc.). The [StrRefs](TLK-File-Format#string-references-strref) point to entries in [`dialog.tlk`](TLK-File-Format) which contain the actual [WAV file](WAV-File-Format) references. SSF files are loaded via the same [resource resolution order](Concepts#resource-resolution-order) as other resources (override, MOD/SAV, KEY/BIF).
+SSF files define **28** logical sound slots (indices `0`–`27`) that creatures use for battle cries, selection lines, grunts, UI feedback, etc. Each slot holds a [StrRef](TLK-File-Format#string-references-strref) into [`dialog.tlk`](TLK-File-Format) (or `-1` / `0xFFFFFFFF` for “no sound”). SSF files load through the same [resource resolution order](Concepts#resource-resolution-order) as other resources (override, MOD/SAV, KEY/BIF).
 
-**Implementation:** [`Libraries/PyKotor/src/pykotor/resource/formats/ssf/`](https://github.com/OldRepublicDevs/PyKotor/tree/master/Libraries/PyKotor/src/pykotor/resource/formats/ssf/)
+**On-disk size:** The header is **12** bytes; the **semantic** KotOR table is **28** × 4 = **112** bytes. Some writers emit **40** × 4 = **160** bytes after the header (28 mapped slots plus **12** extra `0xFFFFFFFF` words). PyKotor’s writer does this ([`io_ssf.py` L177–L181](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/ssf/io_ssf.py#L177-L181)); Kotor.NET models a 40-entry table in [`SSFBinaryStructure.cs` `SoundTable` L61–L77](https://github.com/NickHugi/Kotor.NET/blob/master/Kotor.NET/Formats/KotorSSF/SSFBinaryStructure.cs#L61-L77). Readers that only consume the first 28 entries after `offset` still match vanilla behavior; KotOR.js [`SSFObject.Open`](https://github.com/KobaltBlu/KotOR.js/blob/master/src/resource/SSFObject.ts#L31-L49) derives `soundCount = (length - 12) / 4` and therefore accepts either width.
 
-**Vendor References:**
+**Implementation (PyKotor):** [`Libraries/PyKotor/src/pykotor/resource/formats/ssf/`](https://github.com/OldRepublicDevs/PyKotor/tree/master/Libraries/PyKotor/src/pykotor/resource/formats/ssf/)
 
-- [`vendor/reone/src/libs/resource/format/ssfreader.cpp`](https://github.com/th3w1zard1/reone/blob/master/src/libs/resource/format/ssfreader.cpp) - Complete C++ SSF reader implementation
-- [`vendor/xoreos/src/aurora/ssffile.cpp`](https://github.com/th3w1zard1/xoreos/blob/master/src/aurora/ssffile.cpp) - Generic Aurora SSF implementation (shared format)
-- [`vendor/KotOR.js/src/resource/SSFObject.ts`](https://github.com/th3w1zard1/KotOR.js/blob/master/src/resource/SSFObject.ts) - TypeScript SSF parser
-- [`vendor/KotOR-Unity/Assets/Scripts/FileObjects/SSFObject.cs`](https://github.com/th3w1zard1/KotOR-Unity/blob/master/Assets/Scripts/FileObjects/SSFObject.cs) - C# Unity SSF loader
-- [`vendor/Kotor.NET/Kotor.NET/Formats/KotorSSF/`](https://github.com/th3w1zard1/Kotor.NET/tree/master/Kotor.NET/Formats/KotorSSF) - .NET SSF reader/writer
+**Cross-reference implementations (line anchors are against `master` and may drift):**
+
+- **PyKotor** — format notes in module docstring: [`io_ssf.py` L1–L42](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/ssf/io_ssf.py#L1-L42); legacy load path (28 slots, order fixed): [`_load_ssf_legacy` L63–L112](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/ssf/io_ssf.py#L63-L112); reader dispatch: [`SSFBinaryReader.load` L152–L159](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/ssf/io_ssf.py#L152-L159); writer: [`SSFBinaryWriter.write` L171–L181](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/ssf/io_ssf.py#L171-L181); enum + semantics: [`SSFSound` L123–L234](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/ssf/ssf_data.py#L123-L234).
+- **[reone](https://github.com/modawan/reone)** — [`ssfreader.cpp` `SsfReader::load` L28–L36](https://github.com/modawan/reone/blob/master/src/libs/resource/format/ssfreader.cpp#L28-L36) (validates `SSF V1.1`, seeks to table offset, reads **all** remaining `int32`s into an array — works for 28- or 40-word tables).
+- **[xoreos](https://github.com/xoreos/xoreos)** — Aurora SSF (`src/aurora/ssffile.cpp`), shared with other Aurora titles.
+- **[KotOR.js](https://github.com/KobaltBlu/KotOR.js)** — [`SSFObject.ts`](https://github.com/KobaltBlu/KotOR.js/blob/master/src/resource/SSFObject.ts#L31-L49); slot names: [`SSFType` enum L14–L43](https://github.com/KobaltBlu/KotOR.js/blob/master/src/enums/resource/SSFType.ts#L14-L43) (same indices as PyKotor `SSFSound`; identifier spellings differ slightly — see table below).
+- **[Kotor.NET](https://github.com/NickHugi/Kotor.NET)** — header + 40-slot table: [`SSFBinaryStructure.cs` L29–L77](https://github.com/NickHugi/Kotor.NET/blob/master/Kotor.NET/Formats/KotorSSF/SSFBinaryStructure.cs#L29-L77); high-level read loop (28 creature sounds): [`SSFBinaryReader.Read` L31–L45](https://github.com/NickHugi/Kotor.NET/blob/master/Kotor.NET/Formats/KotorSSF/SSFBinaryReader.cs#L31-L45).
 
 ### See also
 
@@ -53,78 +57,51 @@ The file header is 12 bytes in size:
 | ------------------- | ------- | ------ | ---- | ---------------------------------------------- |
 | file type           | [char](GFF-File-Format#gff-data-types) | 0 (0x00) | 4    | Always `"SSF "` (space-padded)                 |
 | file Version        | [char](GFF-File-Format#gff-data-types) | 4 (0x04) | 4    | Always `"V1.1"`                                 |
-| offset to Sound Table | UInt32 | 8 (0x08) | 4    | offset to sound table (typically 12)          |
-
-**References**
-
-**Vendor Implementations:**
-
-- [`vendor/Kotor.NET/Kotor.NET/Formats/KotorSSF/SSFBinaryStructure.cs:10-91`](https://github.com/th3w1zard1/Kotor.NET/blob/master/Kotor.NET/Formats/KotorSSF/SSFBinaryStructure.cs#L10-L91) - .NET SSF header and binary structure
+| offset to Sound Table | UInt32 | 8 (0x08) | 4    | Byte offset to the first StrRef (almost always **12**)          |
 
 ### Sound Table
 
-The sound table contains 28 [StrRef](TLK-File-Format#string-references-strref) entries (112 bytes total):
+After the header, the file contains a contiguous array of **little-endian int32** StrRefs. **KotOR uses the first 28 entries** (indices `0`–`27`) as in the **Sound event types** table below. `-1` or `0xFFFFFFFF` means “no sound” for that slot.
 
-| Name              | type   | offset | size | Description                                                      |
-| ----------------- | ------ | ------ | ---- | ---------------------------------------------------------------- |
-| [StrRef](TLK-File-Format#string-references-strref) array      | [int32](GFF-File-Format#gff-data-types)[] | 0 (0x00) | 4×28 | array of 28 [StrRef](TLK-File-Format#string-references-strref) values (one per sound event type)            |
-
-Each entry is a [StrRef](TLK-File-Format#string-references-strref) (string reference) into [`dialog.tlk`](TLK-File-Format). Value `-1` indicates no sound for that event type.
-
-**References**
-
-**Vendor Implementations:**
-
-- [`vendor/reone/src/libs/resource/format/ssfreader.cpp:31`](https://github.com/th3w1zard1/reone/blob/master/src/libs/resource/format/ssfreader.cpp#L31) - Sound table reading
+Some files and tools use **40** uint32 entries (extra trailing `-1` words). Treat anything beyond index **27** as padding unless you have a specific toolchain that assigns meaning to it.
 
 ---
 
 ## Sound event types
 
-The 28 sound event types correspond to array indices:
+Indices are fixed; **do not reorder**. PyKotor names are authoritative for this repo; [KotOR.js `SSFType`](https://github.com/KobaltBlu/KotOR.js/blob/master/src/enums/resource/SSFType.ts#L14-L43) uses the same numeric values with different spellings on a few rows (noted in the third column).
 
-| index | Event type          | Description                                                      |
-| ----- | ------------------- | ---------------------------------------------------------------- |
-| 0     | BATTLE_CRY_1        | First battle cry                                                 |
-| 1     | BATTLE_CRY_2        | Second battle cry                                                |
-| 2     | BATTLE_CRY_3        | Third battle cry                                                 |
-| 3     | SELECT_1            | First selection sound                                             |
-| 4     | SELECT_2             | Second selection sound                                            |
-| 5     | SELECT_3             | Third selection sound                                             |
-| 6     | ATTACK_1             | First attack sound                                                |
-| 7     | ATTACK_2             | Second attack sound                                               |
-| 8     | ATTACK_3             | Third attack sound                                               |
-| 9     | PAIN_1               | First pain grunt                                                  |
-| 10    | PAIN_2               | Second pain grunt                                                 |
-| 11    | PAIN_3               | Third pain grunt                                                  |
-| 12    | LOW_HEALTH           | Low health warning                                                |
-| 13    | DEAD                 | Death sound                                                       |
-| 14    | CRITICAL_HIT         | Critical hit sound                                                |
-| 15    | IMMUNE               | Immune to attack sound                                            |
-| 16    | LAYING_MINE          | Laying mine sound                                                 |
-| 17    | DISARM_MINE          | Disarming mine sound                                              |
-| 18    | STUN                 | Stunned sound                                                     |
-| 19    | UNLOCK_DOOR          | Unlocking door sound                                              |
-| 20    | LOCK_DOOR            | Locking door sound                                                |
-| 21    | UNLOCK_CONTAINER     | Unlocking container sound                                         |
-| 22    | LOCK_CONTAINER       | Locking container sound                                          |
-| 23    | UNLOCKABLE           | Unlockable object sound                                           |
-| 24    | LOCKED               | Locked object sound                                               |
-| 25    | ELEVATOR_MOVING       | Elevator moving sound                                             |
-| 26    | WHIRL_WIND            | Whirlwind sound                                                   |
-| 27    | POISONED              | Poisoned sound                                                    |
+| Index | PyKotor `SSFSound` | KotOR.js `SSFType` (if different) | Role |
+| ----- | ------------------ | ----------------------------------- | ---- |
+| 0–5 | `BATTLE_CRY_1` … `BATTLE_CRY_6` | (same) | Combat entry / battle cries |
+| 6–8 | `SELECT_1` … `SELECT_3` | (same) | Creature selected |
+| 9–11 | `ATTACK_GRUNT_1` … `ATTACK_GRUNT_3` | `ATTACK_1` … `ATTACK_3` | Attack animation grunts |
+| 12–13 | `PAIN_GRUNT_1` … `PAIN_GRUNT_2` | `PAIN_1` … `PAIN_2` | Damage reactions |
+| 14 | `LOW_HEALTH` | (same) | Low HP warning |
+| 15 | `DEAD` | (same) | Death |
+| 16 | `CRITICAL_HIT` | (same) | Critical hit feedback |
+| 17 | `TARGET_IMMUNE` | (same) | Immune target |
+| 18 | `LAY_MINE` | (same) | Place mine |
+| 19 | `DISARM_MINE` | (same) | Disarm mine |
+| 20 | `BEGIN_STEALTH` | `STEALTH` | Enter stealth |
+| 21 | `BEGIN_SEARCH` | `SEARCH` | Search mode |
+| 22 | `BEGIN_UNLOCK` | `UNLOCK` | Start unlock |
+| 23 | `UNLOCK_FAILED` | `UNLOCK_FAIL` | Unlock failed |
+| 24 | `UNLOCK_SUCCESS` | (same) | Unlock succeeded |
+| 25 | `SEPARATED_FROM_PARTY` | `SOLO_MODE` | Left party / solo |
+| 26 | `REJOINED_PARTY` | `PARTY_MODE` | Rejoined party |
+| 27 | `POISONED` | (same) | Poisoned |
 
-**Reference**: [`Libraries/PyKotor/src/pykotor/resource/formats/ssf/ssf_data.py:50-258`](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/ssf/ssf_data.py#L50-L258)
+**Primary references:** [`ssf_data.py` `SSFSound` L123–L234](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/ssf/ssf_data.py#L123-L234), [`io_ssf.py` `_load_ssf_legacy` L80–L110](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/ssf/io_ssf.py#L80-L110), [KotOR.js `SSFType.ts` L14–L43](https://github.com/KobaltBlu/KotOR.js/blob/master/src/enums/resource/SSFType.ts#L14-L43).
 
 ---
 
 ## Implementation Details
 
-**Binary Reading**: [`Libraries/PyKotor/src/pykotor/resource/formats/ssf/io_ssf.py`](https://github.com/OldRepublicDevs/PyKotor/tree/master/Libraries/PyKotor/src/pykotor/resource/formats/ssf/io_ssf.py)
-
-**Binary Writing**: [`Libraries/PyKotor/src/pykotor/resource/formats/ssf/io_ssf.py`](https://github.com/OldRepublicDevs/PyKotor/tree/master/Libraries/PyKotor/src/pykotor/resource/formats/ssf/io_ssf.py)
-
-**SSF Class**: [`Libraries/PyKotor/src/pykotor/resource/formats/ssf/ssf_data.py:50-258`](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/ssf/ssf_data.py#L50-L258)
+| Component | Location |
+| --------- | -------- |
+| SSF data model | [`ssf_data.py` `SSF` L26–L121](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/ssf/ssf_data.py#L26-L121), [`SSFSound` L123–L234](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/ssf/ssf_data.py#L123-L234) |
+| Binary I/O | [`io_ssf.py`](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/ssf/io_ssf.py) (see [File structure overview](#file-structure-overview) for line-level anchors) |
 
 ---
 

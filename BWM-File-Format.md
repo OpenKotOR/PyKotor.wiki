@@ -150,7 +150,7 @@ The edge record contains a **transition ID** (int32). In the file it is only an 
 
 ### Implementation (PyKotor) — non-normative
 
-Library read/write code for tooling alignment only; **normative** layout and engine semantics remain RE + pipelines on this page and in [Game-Engine-BWM-AABB-Implementation](Game-Engine-BWM-AABB-Implementation).
+Library read/write code for tooling alignment only; **normative** layout and engine semantics remain RE + pipelines on this page and in [reverse_engineering_findings — BWM / AABB](reverse_engineering_findings#bwm-walkmesh-aabb-engine-implementation-analysis).
 
 - [`Libraries/PyKotor/src/pykotor/resource/formats/bwm/`](https://github.com/OldRepublicDevs/PyKotor/tree/master/Libraries/PyKotor/src/pykotor/resource/formats/bwm) — BWM binary and ASCII I/O
 
@@ -162,7 +162,7 @@ Library read/write code for tooling alignment only; **normative** layout and eng
 
 ## See also
 
-- [Game-Engine-BWM-AABB-Implementation](Game-Engine-BWM-AABB-Implementation) — Engine behavior, coordinate handling, AABB traversal.
+- [Reverse Engineering Findings — BWM / walkmesh / AABB](reverse_engineering_findings#bwm-walkmesh-aabb-engine-implementation-analysis) — Engine behavior, coordinate handling, AABB traversal.
 - [2DA-surfacemat](2DA-surfacemat) — Material IDs and walkability.
 - [GFF-ARE](GFF-ARE) — Area files that reference WOK/PWK/DWK.
 - [LYT-File-Format](LYT-File-Format) — Room layout; transition ID semantics.

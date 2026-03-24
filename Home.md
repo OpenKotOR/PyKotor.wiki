@@ -2,7 +2,7 @@
 
 ## Documentation
 
-**Start here:** New to modding? [Installing Mods with HoloPatcher](Installing-Mods-with-HoloPatcher) → [Mod Creation Best Practices](Mod-Creation-Best-Practices) → [File formats and specifications](#file-formats-and-specifications) or [TSLPatcher guides](TSLPatcher's-Official-Readme) as needed. Core terms: [Concepts](Concepts). Binary and engine-level detail: [Low-level structures and implementations](#low-level-structures-and-implementations). [Community sources and archives](#community-sources-and-archives). Contributing: [Wiki Conventions](Wiki-Conventions).
+**Start here:** New to modding? [Installing Mods with HoloPatcher](Installing-Mods-with-HoloPatcher) → [Mod Creation Best Practices](Mod-Creation-Best-Practices) → [File formats and specifications](#file-formats-and-specifications) or [TSLPatcher guides](TSLPatcher's-Official-Readme) as needed. Core terms: [Concepts](Concepts); format index and type IDs: [Resource formats and resolution](Resource-Formats-and-Resolution). Binary and engine-level detail: [Low-level structures and implementations](#low-level-structures-and-implementations). [Community sources and archives](#community-sources-and-archives). Contributing: [Wiki Conventions](Wiki-Conventions).
 
 ### For End Users
 
@@ -90,7 +90,7 @@ The following information describes the resource system used by **KotOR and TSL*
 
 #### Application lifecycle (KotOR and TSL)
 
-Both games use the same high-level flow: the executable initializes an application manager, creates a server (game world) and client (rendering, input, UI), then runs a main loop that pumps window messages, updates the render window, and drives the Aurora/Odyssey subsystems. Resource loading follows the [resource resolution order](Concepts#resource-resolution-order); the resource manager services requests from override, then module/ERF, then KEY/BIF. Reinitializing the Aurora engine (e.g. after resolution or display changes) reloads or refreshes core subsystems while preserving the same client/server split. Scripts (NCS) and dialogues (DLG) run in the server context; the client handles display, camera, and input and receives updates from the server.
+Both games use the same high-level flow: the executable initializes an application manager, creates a server (game world) and client (rendering, input, UI), then runs a main loop that pumps window messages, updates the render window, and drives the Aurora/Odyssey subsystems. Resource loading follows the [resource resolution order](Concepts#resource-resolution-order); the resource manager services requests from override, then module [RIM](RIM-File-Format)/[ERF](ERF-File-Format) capsules, then KEY/BIF. Reinitializing the Aurora engine (e.g. after resolution or display changes) reloads or refreshes core subsystems while preserving the same client/server split. Scripts (NCS) and dialogues (DLG) run in the server context; the client handles display, camera, and input and receives updates from the server.
 
 **Client and server:** The Odyssey engine (like Aurora) separates a **server** (game world, rules, scripts, resources) from a **client** (rendering, input, UI). The server owns area state, creatures, items, and script execution; the client displays the world and sends input. This split is important for modding and for understanding [NCS execution](NCS-File-Format) and [resource resolution](Concepts#resource-resolution-order).
 
@@ -105,151 +105,20 @@ Both games use the same high-level flow: the executable initializes an applicati
 #### Resource system (see Concepts)
 
 - **Lookup order and how demands are satisfied:** [Concepts — Resource resolution order](Concepts#resource-resolution-order)
-- **Hex resource type IDs:** [Concepts — Resource type identifiers](Concepts#resource-type-identifiers)
+- **Hex resource type IDs:** [Resource formats and resolution — Resource Type Identifiers](Resource-Formats-and-Resolution#resource-type-identifiers)
 - **Language IDs** (`dialog.tlk`, localization): [Concepts — Language IDs](Concepts#language-ids-kotor)
 - **KEY file role and binary format:** [KEY-File-Format](KEY-File-Format)
+- **Format page index (all extensions, ResRef, resolution order):** [Resource formats and resolution](Resource-Formats-and-Resolution)
 
-### File Formats
+### File format index
 
-- **[MDL/MDX File Format](MDL-MDX-File-Format)** ← Complete reference for 3D [model](MDL-MDX-File-Format) files
-  - **[2DA File Format](2DA-File-Format)** ← Complete reference for Two-Dimensional array format (see also [Official Bioware 2DA Documentation](Bioware-Aurora-2DA)). All individual 2DA file documentation has been inlined into this document.
-  - [acbonus.2da](2DA-File-Format#acbonus2da)
-  - [ambientmusic.2da](2DA-File-Format#ambientmusic2da)
-  - [ambientsound.2da](2DA-File-Format#ambientsound2da)
-  - [ammunitiontypes.2da](2DA-File-Format#ammunitiontypes2da)
-  - [animations.2da](2DA-File-Format#animations2da)
-  - [appearance.2da](2DA-File-Format#appearance2da)
-  - [appearancesndset.2da](2DA-File-Format#appearancesndset2da)
-  - [baseitems.2da](2DA-File-Format#baseitems2da)
-  - [bindablekeys.2da](2DA-File-Format#bindablekeys2da)
-  - [bodybag.2da](2DA-File-Format#bodybag2da)
-  - [camerastyle.2da](2DA-File-Format#camerastyle2da)
-  - [classes.2da](2DA-File-Format#classes2da)
-  - [classpowergain.2da](2DA-File-Format#classpowergain2da)
-  - [combatanimations.2da](2DA-File-Format#combatanimations2da)
-  - [creaturespeed.2da](2DA-File-Format#creaturespeed2da)
-  - [cursors.2da](2DA-File-Format#cursors2da)
-  - [dialoganimations.2da](2DA-File-Format#dialoganimations2da)
-  - [difficultyopt.2da](2DA-File-Format#difficultyopt2da)
-  - [disease.2da](2DA-File-Format#disease2da)
-  - [doortypes.2da](2DA-File-Format#doortypes2da)
-  - [droiddischarge.2da](2DA-File-Format#droiddischarge2da)
-  - [effecticon.2da](2DA-File-Format#effecticon2da)
-  - [emotion.2da](2DA-File-Format#emotion2da)
-  - [encdifficulty.2da](2DA-File-Format#encdifficulty2da)
-  - [exptable.2da](2DA-File-Format#exptable2da)
-  - [facialanim.2da](2DA-File-Format#facialanim2da)
-  - [feat.2da](2DA-File-Format#feat2da)
-  - [featgain.2da](2DA-File-Format#featgain2da)
-  - [feedbacktext.2da](2DA-File-Format#feedbacktext2da)
-  - [footstepsounds.2da](2DA-File-Format#footstepsounds2da)
-  - [forceshields.2da](2DA-File-Format#forceshields2da)
-  - [fractionalcr.2da](2DA-File-Format#fractionalcr2da)
-  - [gender.2da](2DA-File-Format#gender2da)
-  - [genericdoors.2da](2DA-File-Format#genericdoors2da)
-  - [globalcat.2da](2DA-File-Format#globalcat2da)
-  - [grenadesnd.2da](2DA-File-Format#grenadesnd2da)
-  - [guisounds.2da](2DA-File-Format#guisounds2da)
-  - [heads.2da](2DA-File-Format#heads2da)
-  - [inventorysnds.2da](2DA-File-Format#inventorysnds2da)
-  - [iprp_abilities.2da](2DA-File-Format#iprp_abilities2da)
-  - [iprp_acmodtype.2da](2DA-File-Format#iprp_acmodtype2da)
-  - [iprp_aligngrp.2da](2DA-File-Format#iprp_aligngrp2da)
-  - [iprp_ammotype.2da](2DA-File-Format#iprp_ammotype2da)
-  - [iprp_combatdam.2da](2DA-File-Format#iprp_combatdam2da)
-  - [iprp_costtable.2da](2DA-File-Format#iprp_costtable2da)
-  - [iprp_damagecost.2da](2DA-File-Format#iprp_damagecost2da)
-  - [iprp_damagetype.2da](2DA-File-Format#iprp_damagetype2da)
-  - [iprp_immunity.2da](2DA-File-Format#iprp_immunity2da)
-  - [iprp_lightcol.2da](2DA-File-Format#iprp_lightcol2da)
-  - [iprp_monstdam.2da](2DA-File-Format#iprp_monstdam2da)
-  - [iprp_mosterhit.2da](2DA-File-Format#iprp_mosterhit2da)
-  - [iprp_onhit.2da](2DA-File-Format#iprp_onhit2da)
-  - [iprp_paramtable.2da](2DA-File-Format#iprp_paramtable2da)
-  - [iprp_protection.2da](2DA-File-Format#iprp_protection2da)
-  - [iprp_saveelement.2da](2DA-File-Format#iprp_saveelement2da)
-  - [iprp_savingthrow.2da](2DA-File-Format#iprp_savingthrow2da)
-  - [iprp_walk.2da](2DA-File-Format#iprp_walk2da)
-  - [itempropdef.2da](2DA-File-Format#itempropdef2da)
-  - [itemprops.2da](2DA-File-Format#itemprops2da)
-  - [keymap.2da](2DA-File-Format#keymap2da)
-  - [loadscreenhints.2da](2DA-File-Format#loadscreenhints2da)
-  - [loadscreens.2da](2DA-File-Format#loadscreens2da)
-  - [masterfeats.2da](2DA-File-Format#masterfeats2da)
-  - [modulesave.2da](2DA-File-Format#modulesave2da)
-  - [movies.2da](2DA-File-Format#movies2da)
-  - [pazaakdecks.2da](2DA-File-Format#pazaakdecks2da)
-  - [placeableobjsnds.2da](2DA-File-Format#placeableobjsnds2da)
-  - [placeables.2da](2DA-File-Format#placeables2da)
-  - [planetary.2da](2DA-File-Format#planetary2da)
-  - [plot.2da](2DA-File-Format#plot2da)
-  - [poison.2da](2DA-File-Format#poison2da)
-  - [portraits.2da](2DA-File-Format#portraits2da)
-  - [prioritygroups.2da](2DA-File-Format#prioritygroups2da)
-  - [racialtypes.2da](2DA-File-Format#racialtypes2da)
-  - [ranges.2da](2DA-File-Format#ranges2da)
-  - [regeneration.2da](2DA-File-Format#regeneration2da)
-  - [repute.2da](2DA-File-Format#repute2da)
-  - [skills.2da](2DA-File-Format#skills2da)
-  - [soundset.2da](2DA-File-Format#soundset2da)
-  - [spells.2da](2DA-File-Format#spells2da)
-  - [stringtokens.2da](2DA-File-Format#stringtokens2da)
-  - [subrace.2da](2DA-File-Format#subrace2da)
-  - [surfacemat.2da](2DA-File-Format#surfacemat2da)
-  - [texpacks.2da](2DA-File-Format#texpacks2da)
-  - [traps.2da](2DA-File-Format#traps2da)
-  - [tutorial.2da](2DA-File-Format#tutorial2da)
-  - [upcrystals.2da](2DA-File-Format#upcrystals2da)
-  - [upgrade.2da](2DA-File-Format#upgrade2da)
-  - [videoeffects.2da](2DA-File-Format#videoeffects2da)
-  - [visualeffects.2da](2DA-File-Format#visualeffects2da)
-  - [weaponsounds.2da](2DA-File-Format#weaponsounds2da)
-  - [xptable.2da](2DA-File-Format#xptable2da)
-- **[TLK File Format](TLK-File-Format)** ← Complete reference for [Talk Table](TLK-File-Format) format
-- [BIF File Format](BIF-File-Format) ← BioWare Infinity format
-- [KEY File Format](KEY-File-Format) ← [KEY](KEY-File-Format) file format
-- **[BWM File Format](BWM-File-Format)** ← Complete reference for Binary [walkmesh](BWM-File-Format) format
-- **[GUI File Format](GFF-GUI)** ← Complete reference for Graphical User Interface format
-- [ERF File Format](ERF-File-Format) ← Encapsulated Resource format
-- **[Kit Structure Documentation](Kit-Structure-Documentation)** ← Complete reference for indoor kit structure and generation
-- [GFF File Format](GFF-File-Format) ← Generic file Format (see also [Official Bioware GFF Documentation](Bioware-Aurora-GFF))
-  - [ARE (Area)](GFF-ARE)
-  - [DLG (Dialogue)](GFF-DLG)
-  - [GIT (Game Instance Template)](GFF-GIT)
-  - [GUI (Graphical User Interface)](GFF-GUI)
-  - [IFO (Module Info)](GFF-IFO)
-  - [JRL (Journal)](GFF-JRL)
-  - [PTH (Path)](GFF-PTH)
-  - [UTC (Creature)](GFF-UTC)
-  - [UTD (Door)](GFF-UTD)
-  - [UTE (Encounter)](GFF-UTE)
-  - [UTI (Item)](GFF-UTI)
-  - [UTM (Merchant)](GFF-UTM)
-  - [UTP (Placeable)](GFF-UTP)
-  - [UTS (Sound)](GFF-UTS)
-  - [UTT (Trigger)](GFF-UTT)
-  - [UTW (Waypoint)](GFF-UTW)
-- [DDS File Format](DDS-File-Format) ← DirectDraw Surface texture format
-- [LIP File Format](LIP-File-Format) ← [LIP](LIP-File-Format) sync format
-- [LTR File Format](LTR-File-Format) ← Letter format
-- [LYT File Format](LYT-File-Format) ← Layout format
-- [NCS File Format](NCS-File-Format) ← NwScript Compiled Script format
-- [NSS File Format](NSS-File-Format) ← NwScript Source format (nwscript.nss, function/constant definitions)
-- [RIM File Format](ERF-File-Format) ← Resource Image format
-- [SSF File Format](SSF-File-Format) ← [sound set files](SSF-File-Format) format
-- [TLK File Format](TLK-File-Format) ← [Talk Table](TLK-File-Format) format
-- [TPC File Format](TPC-File-Format) ← [texture](TPC-File-Format) Pack Container format
-- [TXI File Format](TXI-File-Format) ← [texture](TPC-File-Format) Info format
-- [VIS File Format](VIS-File-Format) ← Visibility format
-- [WAV File Format](WAV-File-Format) ← Wave audio format
+The linked table of contents for format pages (2DA anchors, GFF variants, archives, media) lives on **[Resource formats and resolution](Resource-Formats-and-Resolution)** together with [ResRef / resource type](Resource-Formats-and-Resolution#resref-and-resource-type) and the [hex resource type ID table](Resource-Formats-and-Resolution#resource-type-identifiers). Narrative resolution order: [Concepts](Concepts#resource-resolution-order).
 
 ### Low-level structures and implementations
 
 Binary layout, engine behaviour, and implementation details for developers and reverse engineering. These pages are **conceptual summaries** for the wiki (no raw tool dumps); see [Wiki Conventions](Wiki-Conventions) and [AGENTS.md](https://github.com/OldRepublicDevs/PyKotor/blob/main/AGENTS.md) for project policy.
 
-- [Reverse Engineering Findings](reverse_engineering_findings)
-- [CExoResMan](CExoResMan)
-- [Game Engine BWM AABB Implementation](Game-Engine-BWM-AABB-Implementation)
+- [Reverse Engineering Findings](reverse_engineering_findings) (includes `CExoResMan` / resource manager notes and BWM / AABB / walkmesh engine analysis)
 - [Qt ItemView selection and RobustTableView](Qt-ItemView-Selection-and-RobustTableView)
 - [UTC Editor field types (AgentDecompile)](UTC-Editor-Field-Types-AgentDecompile)
 - [Indoor Map Builder Implementation Guide](Indoor-Map-Builder-Implementation-Guide) -- Technical details (distinct from the [user guide](Indoor-Map-Builder-User-Guide) in Guides and tutorials)
@@ -265,7 +134,7 @@ Complete game engine rewrites that can load and play KotOR:
 
 - **[xoreos](https://github.com/xoreos/xoreos)** - C++ reimplementation of BioWare's Aurora/Odyssey/Eclipse engine, supports multiple BioWare games including KotOR. ([Mirror: th3w1zard1/xoreos](https://github.com/th3w1zard1/xoreos))
 - **[reone](https://github.com/seedhartha/reone)** - Modern C++ KotOR engine with OpenGL rendering. Focus on performance and clean architecture. ([Mirror: th3w1zard1/reone](https://github.com/th3w1zard1/reone))
-  - **NOTE**: This project seems to be abandoned by seedhartha, but was picked up by the community here: https://github.com/modawan/reone though I can't speak to its authority)
+  - **NOTE**: This project seems to be abandoned by seedhartha, but was picked up by the community here: <https://github.com/modawan/reone> though I can't speak to its authority)
 - **[KotOR.js](https://github.com/KobaltBlu/KotOR.js)** - TypeScript/JavaScript engine running in browsers via WebGL. Enables playing KotOR directly in web browsers. ([Mirror: th3w1zard1/KotOR.js](https://github.com/th3w1zard1/KotOR.js))
 - **[NorthernLights](https://github.com/lachjames/NorthernLights)** - .NET/C# engine implementation with Unity integration capabilities (based on KotOR-Unity project with further improvements) ([Mirror: th3w1zard1/NorthernLights](https://github.com/th3w1zard1/NorthernLights))
 - **[KotOR-Unity](https://github.com/reubenduncan/KotOR-Unity)** - Unity-based KotOR engine rewrite. Leverages Unity's rendering and physics. ([Mirror: th3w1zard1/KotOR-Unity](https://github.com/th3w1zard1/KotOR-Unity))

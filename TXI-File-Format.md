@@ -172,7 +172,7 @@ Many TXI files in the game installation are **empty** (0 bytes). These empty TXI
 - `lda_ehawk01a.txi` - Contains `envmaptexture CM_jedcom`
 - `lda_flr07.txi` - Contains `bumpyshinytexture CM_dantii` and `bumpmaptexture LDA_flr01B`
 
-**Kit Generation Note:** When generating kits from module RIM files, empty TXI files should still be created as placeholders even if they don't exist in the installation. This ensures kit completeness and matches the expected kit structure where many [textures](TPC-File-Format) have corresponding (empty) TXI files.  
+**Kit Generation Note:** When generating kits from module [RIM](RIM-File-Format) archives, empty TXI files should still be created as placeholders even if they don't exist in the installation. This ensures kit completeness and matches the expected kit structure where many [textures](TPC-File-Format) have corresponding (empty) TXI files.  
 
 ---
 
