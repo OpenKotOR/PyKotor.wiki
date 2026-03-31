@@ -389,7 +389,7 @@ UTP files store placeable object templates: containers, furniture, switches, wor
 | `OpenLockDiff` (KotOR2) | [int32](GFF-File-Format#gff-data-types) | Additional difficulty modifier |
 | `OpenLockDiffMod` (KotOR2) | [int32](GFF-File-Format#gff-data-types) | Modifier to difficulty |
 
-**Lock mechanics:**
+**Lock Mechanics:**
 
 - Identical to the [UTD](GFF-Spatial-Objects#utd) door locking system.
 - Prevents access to the placeable's inventory.
