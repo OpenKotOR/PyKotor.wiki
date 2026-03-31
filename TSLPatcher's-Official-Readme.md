@@ -8,7 +8,7 @@ _This page is a preserved primary-source artifact. Keep the original documentati
 
   Last changed 2007-09-19
 
-<https://lucasforumscontainer.com/thread/149285-tslpatcher-v1210b1-mod-installer> <mirror>[TSLPatcher Thread Complete Container](TSLPatcher_Thread_Complete)</mirror>
+<https://lucasforumscontainer.com/thread/149285-tslpatcher-v1210b1-mod-installer>
 
 ## Table of Contents
 
