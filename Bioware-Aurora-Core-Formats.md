@@ -592,7 +592,7 @@ The starting address of a List is specified in its Field's `DataOrDataOffset` va
 - [GFF-IFO](GFF-Module-and-Area#ifo)
 - [GFF-UTI](GFF-Items-and-Economy#uti)
 - [GFF-UTC](GFF-Creature-and-Dialogue#utc) -- KotOR GFF-based resources
-- [KEY-File-Format](Container-Formats#key) -- Resource resolution
+- [Container-Formats#key](Container-Formats#key) -- Resource resolution
 - [TSLPatcher GFFList Syntax](TSLPatcher-GFF-Syntax#gfflist-syntax) -- Patching GFF
 
 
@@ -745,7 +745,7 @@ Try to ensure that no existing data, in a 2da or otherwise, references the starr
 - [2DA-File-Format](2DA-File-Format) -- KotOR 2DA implementation and column reference
 - [TSLPatcher HACKList Syntax](TSLPatcher-Install-and-Hack-Syntax#hacklist-syntax)
 - [TSLPatcher 2DAList Syntax](TSLPatcher-Data-Syntax#2dalist-syntax) -- Patching 2DA
-- [KEY-File-Format](Container-Formats#key) -- Resource resolution
+- [Container-Formats#key](Container-Formats#key) -- Resource resolution
 
 
 ---
@@ -778,7 +778,8 @@ The following terms are used in this document to refer to integer types:
 
 - `WORD`: 16-bit (2-byte) unsigned integer
 - `DWORD`: 32-bit (4-byte) unsigned integer
-1.2. Resource Management
+
+### 1.2. Resource Management
 The game and toolset both use the same resource management system for requesting game
 resources (ie., files).
 Any resource can be obtained simply by specifying a ResRef (filename restricted to 16 characters
@@ -1024,11 +1025,11 @@ Fixed Resource Parts (as defined in the fixed resource table).
 
 ### See also
 
-- [KEY-File-Format](Container-Formats#key) -- KotOR KEY implementation and resolution order
-- [BIF-File-Format](Container-Formats#bif) -- KotOR BIF implementation
+- [Container-Formats#key](Container-Formats#key) -- KotOR KEY implementation and resolution order
+- [Container-Formats#bif](Container-Formats#bif) -- KotOR BIF implementation
 - [Resource formats and resolution](Resource-Formats-and-Resolution#resource-type-identifiers) -- KotOR wiki hex / label resource type table
-- [ERF-File-Format](Container-Formats#erf) -- MOD / generic ERF containers
-- [RIM-File-Format](Container-Formats#rim) -- module RIM archives
+- [Container-Formats#erf](Container-Formats#erf) -- MOD / generic ERF containers
+- [Container-Formats#rim](Container-Formats#rim) -- module RIM archives
 - [GFF-File-Format](GFF-File-Format) -- GFF resources
 
 
@@ -1259,10 +1260,10 @@ and BIF File Format document for a table containing `ResType` values and their m
 
 ### See also
 
-- [ERF-File-Format](Container-Formats#erf) -- KotOR ERF/MOD implementation      
-- [RIM-File-Format](Container-Formats#rim) -- resource image (module RIM archives)
-- [KEY-File-Format](Container-Formats#key)
-- [BIF-File-Format](Container-Formats#bif) -- Resource resolution and BIF layout
+- [Container-Formats#erf](Container-Formats#erf) -- KotOR ERF/MOD implementation      
+- [Container-Formats#rim](Container-Formats#rim) -- resource image (module RIM archives)
+- [Container-Formats#key](Container-Formats#key)
+- [Container-Formats#bif](Container-Formats#bif) -- Resource resolution and BIF layout
 - [Resource formats and resolution](Resource-Formats-and-Resolution#resource-type-identifiers) -- ResType / hex resource type ID table
 - [GFF-File-Format](GFF-File-Format) -- GFF resources inside ERF modules        
 
@@ -1467,9 +1468,9 @@ null-terminated strings. As soon as one string ends, the next one begins.
 
 ### See also
 
-- [TLK-File-Format](Audio-and-Localization-Formats#tlk) -- KotOR TLK implementation
+- [Audio-and-Localization-Formats#tlk](Audio-and-Localization-Formats#tlk) -- KotOR TLK implementation
 - [TSLPatcher TLKList Syntax](TSLPatcher-Data-Syntax#tlklist-syntax) -- Modifying TLK
-- [KEY-File-Format](Container-Formats#key) -- Resource resolution
+- [Container-Formats#key](Container-Formats#key) -- Resource resolution
 
 
 ---
@@ -1483,7 +1484,7 @@ null-terminated strings. As soon as one string ends, the next one begins.
 
 **Source:** This documentation is extracted from the official BioWare Aurora Engine SSF Format PDF, archived in [`xoreos-docs/specs/bioware/SSF_Format.pdf`](https://github.com/xoreos/xoreos-docs/blob/master/specs/bioware/SSF_Format.pdf). The original documentation was published on the now-defunct *nwn.bioware.com* developer site.
 
-**KotOR wiki SSOT (modding):** KotOR uses a **12-byte** header, version **`V1.1`**, and a **28-slot** StrRef table (many writers emit **40** uint32 words including padding). Binary layout, slot names, **[SSFList](TSLPatcher-GFF-Syntax#ssflist-syntax)** patching, and implementation permalinks (PyKotor, reone, KotOR.js, Kotor.NET) are maintained in **[SSF-File-Format](Audio-and-Localization-Formats#ssf)**. Treat this PDF as **historical BioWare / NWN-oriented** reference; verify KotOR-specific claims there before relying on NWN-era entry counts or tooling notes alone.
+**KotOR wiki SSOT (modding):** KotOR uses a **12-byte** header, version **`V1.1`**, and a **28-slot** StrRef table (many writers emit **40** uint32 words including padding). Binary layout, slot names, **[SSFList](TSLPatcher-GFF-Syntax#ssflist-syntax)** patching, and implementation permalinks (PyKotor, reone, KotOR.js, Kotor.NET) are maintained in **[Audio-and-Localization-Formats#ssf](Audio-and-Localization-Formats#ssf)**. Treat this PDF as **historical BioWare / NWN-oriented** reference; verify KotOR-specific claims there before relying on NWN-era entry counts or tooling notes alone.
 
 ---
 
@@ -1713,11 +1714,11 @@ are displayed during player character creation.
 
 ### See also
 
-- [SSF-File-Format](Audio-and-Localization-Formats#ssf) -- KotOR SSF implementation
+- [Audio-and-Localization-Formats#ssf](Audio-and-Localization-Formats#ssf) -- KotOR SSF implementation
 - [GFF-File-Format](GFF-File-Format) -- GFF structure
 - [TSLPatcher SSFList Syntax](TSLPatcher-GFF-Syntax#ssflist-syntax) -- Modifying SSF
-- [TLK-File-Format](Audio-and-Localization-Formats#tlk) -- StrRef
-- [KEY-File-Format](Container-Formats#key) -- Resource resolution
+- [Audio-and-Localization-Formats#tlk](Audio-and-Localization-Formats#tlk) -- StrRef
+- [Container-Formats#key](Container-Formats#key) -- Resource resolution
 
 
 ---
@@ -1820,9 +1821,9 @@ silently use a blank string.
 ### See also
 
 - [GFF-File-Format](GFF-File-Format) -- CExoLocString in GFF
-- [TLK-File-Format](Audio-and-Localization-Formats#tlk) -- Talk table and StrRef
+- [Audio-and-Localization-Formats#tlk](Audio-and-Localization-Formats#tlk) -- Talk table and StrRef
 - [Bioware-Aurora-TalkTable](Bioware-Aurora-Core-Formats#talktable) -- Aurora talk table spec
-- [KEY-File-Format](Container-Formats#key) -- Resource resolution
+- [Container-Formats#key](Container-Formats#key) -- Resource resolution
 
 
 ---

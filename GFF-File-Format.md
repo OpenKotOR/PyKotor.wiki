@@ -45,7 +45,6 @@ GFF files work alongside [2DA](2DA-File-Format) configuration tables, [TLK](Audi
     - [UTS (Sound)](#uts-sound)
     - [UTT (Trigger)](#utt-trigger)
     - [UTW (Waypoint)](#utw-waypoint)
-  - [Alternative Terminology (Historical)](#alternative-terminology-historical)
   - [field data Access Patterns](#field-data-access-patterns)
     - [Direct Access types](#direct-access-types)
     - [Indirect Access types](#indirect-access-types)
@@ -224,6 +223,7 @@ Complex field types store their data in the field data section:
 - [reone](https://github.com/modawan/reone)
 - [`gffreader.cpp` L78–L146](https://github.com/modawan/reone/blob/61531089341caf5827abbc54346c8c959b03d449/src/libs/resource/format/gffreader.cpp#L78-L146)
 
+<a id="field-indices-multiple-element-map--multimap"></a>
 ### field Indices (Multiple Element Map / MultiMap)
 
 When a struct has multiple fields, the struct's data field contains an offset into the field indices array (also called the "Multiple Element Map" or "MultiMap" in [xoreos-docs `specs/torlack/itp.html`](https://github.com/xoreos/xoreos-docs/blob/master/specs/torlack/itp.html)), which lists the field indices for that struct.
@@ -499,7 +499,7 @@ Complex types require accessing data from the field data section:
 - [GIT](GFF-File-Format#git-game-instance-template) -- GFF-based game resources
 - [TSLPatcher GFFList Syntax](TSLPatcher-GFF-Syntax#gfflist-syntax) -- Patching GFF via HoloPatcher/TSLPatcher
 - [Resource formats and resolution](Resource-Formats-and-Resolution#resource-type-identifiers) -- Hex resource type IDs (ResRef + type in archives)
-- [KEY-File-Format](Container-Formats#key) -- Resource resolution
+- [Container-Formats#key](Container-Formats#key) -- Resource resolution
 - [Bioware-Aurora-GFF](Bioware-Aurora-Core-Formats#gff) -- Aurora GFF specification
 - [Community sources and archives](Home#community-sources-and-archives) -- DeadlyStream, forums for GFF structure and modding
 

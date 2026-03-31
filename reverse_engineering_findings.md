@@ -4,6 +4,29 @@
 
 This document summarizes engine-level findings from reverse engineering the KotOR I and II game executables (e.g. with Ghidra). It is meant to inform PyKotor and toolset work at a conceptual level: class names, control flow, and subsystem roles—not step-by-step tool transcripts or raw dumps. For continued analysis, use your usual RE workflow on a loaded game binary and cross-check with vendor and community references; see [Community sources and archives](Home.md#community-sources-and-archives). Walkmesh / BWM / AABB engine behavior is documented under [BWM / walkmesh / AABB (engine implementation analysis)](reverse_engineering_findings.md#bwm-walkmesh-aabb-engine-implementation-analysis) below. Repository automation guidance for agents is in [AGENTS.md](../AGENTS.md) (conceptual wiki policy).
 
+## Table of Contents
+
+- [Engine Architecture](#engine-architecture)
+   - [Scripting Engine (NWScript Virtual Machine)](#scripting-engine-nwscript-virtual-machine)
+   - [Resource Management System](#resource-management-system)
+   - [Graphics and Rendering System](#graphics-and-rendering-system)
+   - [Model Loading System](#model-loading-system)
+- [BWM / walkmesh / AABB (engine implementation analysis)](#bwm-walkmesh-aabb-engine-implementation-analysis)
+   - [Overview](#overview-1)
+   - [Key Data Structures](#key-data-structures)
+   - [Critical Functions](#critical-functions)
+   - [Coordinate Spaces and Transformations](#coordinate-spaces-and-transformations)
+   - [AABB Tree Implementation Details](#aabb-tree-implementation-details)
+   - [Material Handling](#material-handling)
+   - [Adjacency Encoding](#adjacency-encoding)
+   - [Edge and Perimeter Handling](#edge-and-perimeter-handling)
+   - [Implementation Recommendations](#implementation-recommendations)
+   - [References](#references)
+- [Using agdec for further analysis](#using-agdec-for-further-analysis)
+- [Tools Used](#tools-used)
+- [See Also](#see-also)
+- [References](#references-1)
+
 ## Engine Architecture
 
 ### Scripting Engine (NWScript Virtual Machine)
@@ -89,8 +112,8 @@ This section documents the core resource manager used by both KotOR I and II (re
 **Container type flags** (how the engine classifies registered sources):
 
 - `FIXED` (0x00000000): KEY/BIF files (chitin.key + data/*.bif)
-- `RIM` (0x20000000): Resource-image path in the resource manager (e.g. texture packs; naming per MacOS symbols / `AddResourceImageFile()`, see [PyKotor#47](https://github.com/OldRepublicDevs/PyKotor/issues/47); compare on-disk [RIM](RIM-File-Format.md) capsules)
-- `ERF` (0x40000000): Encapsulated archives on disk ([ERF File Format](ERF-File-Format.md), [RIM File Format](RIM-File-Format.md); often `modules/*.rim`, `modules/*.mod`, `modules/*.erf`)
+- `RIM` (0x20000000): Resource-image path in the resource manager (e.g. texture packs; naming per MacOS symbols / `AddResourceImageFile()`, see [PyKotor#47](https://github.com/OldRepublicDevs/PyKotor/issues/47); compare on-disk [RIM](Container-Formats#rim) capsules)
+- `ERF` (0x40000000): Encapsulated archives on disk ([ERF File Format](Container-Formats#erf), [RIM File Format](Container-Formats#rim); often `modules/*.rim`, `modules/*.mod`, `modules/*.erf`)
 - `DIRECTORY` (0x80000000): Loose files in directories
 
 **Logical storage categories** (orthogonal to the flags above):
@@ -129,7 +152,7 @@ This section documents the core resource manager used by both KotOR I and II (re
 
 - When extending RE notes for new resource types, follow the same hash/lookup pattern described above.
 - Cross-check both K1 and TSL; the engines are nearly identical but addresses differ.
-- [2DA-File-Format](2DA-File-Format.md) documents table layout; pair with [KEY-File-Format](KEY-File-Format.md), [BIF-File-Format](BIF-File-Format.md), and [ERF-File-Format](ERF-File-Format.md) for container-level behaviour.
+- [2DA-File-Format](2DA-File-Format.md) documents table layout; pair with [Container-Formats#key](Container-Formats#key), [Container-Formats#bif](Container-Formats#bif), and [Container-Formats#erf](Container-Formats#erf) for container-level behaviour.
 
 Open work: map these methods to the exact BIF/ERF/KEY parser routines in a loaded binary and keep this section aligned with those findings.
 
@@ -341,11 +364,11 @@ These functions correspond to the game engine's MDL/MDX parsing implementation:
                   * case 3: Allocates 0x220 bytes, constructs CSWCAnimBaseHeadWield @ (K1: 0x00698ec0, TSL: 0x006f32a0)
                * Each anim base type has different vtable and member layouts
                * After construction, calls RegisterCallbacks() @ (K1: 0x0061ab40, TSL: 0x00693fe0)
-               * Then calls anim_base->vtable[3](param_1, param_2) - loads model resource
+               * Then calls anim_base->vtable\[3](param_1, param_2) - loads model resource
                * If loading fails, uses sprintf() with error string and returns 0
                * Error string: "CSWCCreature::LoadModel(): Failed to load creature model '%s'." @ (K1: 0x0074f85c, TSL: 0x007c82fc)
                * Cross-reference: Error string referenced at @ (K1: 0x0061b5cf, TSL: 0x0066a0f0) in LoadModel function
-               * On success, calls anim_base->vtable[2](param_3) for additional setup if param_3 is special value
+               * On success, calls anim_base->vtable\[2](param_3) for additional setup if param_3 is special value
                * Returns 1 on success, 0 on failure
             * Callees:
                * operator_new() @ (K1: 0x006fa7e6, TSL: 0x0076d9f6) (memory allocation, called 5 times)
@@ -364,7 +387,7 @@ These functions correspond to the game engine's MDL/MDX parsing implementation:
             * String References:
                * Error string @ (K1: 0x0074f85c, TSL: 0x007c82fc): "CSWCCreature::LoadModel(): Failed to load creature model '%s'."
                   * Referenced in LoadModel error handler (inline code) @ (K1: 0x0061b5cf within CSWCCreature::LoadModel @ 0x0061b380, TSL: 0x0066a0f0) via sprintf() call
-                  * Used when anim_base->vtable[3] returns 0 (model loading failure)
+                  * Used when anim_base->vtable\[3] returns 0 (model loading failure)
          * Creature model loader (1379 bytes, 11 callees)
             * Signature: undefined4 __thiscall CSWCCreature::LoadModel_Internal(int param_1, undefined4 *param_2, undefined4 param_3, char param_4)
             * Address: (K1: 0x0061b380, TSL: 0x00669ea0) (verified via vtable entry at CSWCCreature_LoadModel_vtable_entry @ (K1: 0x0074f670, TSL: 0x007c8040) pointing to this function)
@@ -374,7 +397,7 @@ These functions correspond to the game engine's MDL/MDX parsing implementation:
                * EXECUTION FLOW:
                * 1. Exception handling setup: Saves ExceptionList, initializes SEH frame with __CxxFrameHandler3 @ (K1: 0x00728076, TSL: 0x0079cc86)
                * 2. Cached anim_base check: Checks *(int*)(param_1 + 0x370) for cached anim_base (was this->field158_0x358 in K1)
-                  - If cached exists (non-NULL), destructs current anim_base via vtable[0](1) call at offset 0x68
+                  - If cached exists (non-NULL), destructs current anim_base via vtable\[0](1) call at offset 0x68
                   - Assigns cached to *(undefined4**)(param_1 + 0x68)
                   - Clears cache: *(undefined4*)(param_1 + 0x370) = 0
                   - Copies field159: *(undefined4*)(param_1 + 0x200) = *(undefined4*)(param_1 + 0x374)
@@ -382,7 +405,7 @@ These functions correspond to the game engine's MDL/MDX parsing implementation:
                * 3. Current anim_base validation: Checks *(undefined4**)(param_1 + 0x68) (was this->object.anim_base in K1)
                   - If non-NULL and *(char*)(anim_base + 0x31) == param_4 (type matches), jumps to model loading (label within CSWCCreature::LoadModel_Internal @ (K1: 0x0061b5a7, TSL: 0x0066a0c8))
                      - NOTE: In K1, this is label LAB_0061b5a7 within CSWCCreature::LoadModel() @ 0x0061b380. In TSL, it's a label within CSWCCreature::LoadModel_Internal() @ 0x00669ea0.
-                  - Otherwise, destructs current anim_base via vtable[0](1) and proceeds to allocation
+                  - Otherwise, destructs current anim_base via vtable\[0](1) and proceeds to allocation
                * 4. Switch-based anim_base allocation (param_4 determines type):
                *    * case '\0' (0): Standard anim base
                *      - Allocates 0xfc bytes via operator_new() @ (K1: 0x006fa7e6, TSL: 0x0076d9f6) (was 0xf0 in K1, 12 bytes larger)
@@ -391,15 +414,15 @@ These functions correspond to the game engine's MDL/MDX parsing implementation:
                *    * case '\x01' (1): Head anim base
                *      - Allocates 0x1d0 bytes (was 0x1c4 in K1, 12 bytes larger)
                *      - Calls CSWCAnimBaseHead::CSWCAnimBaseHead(pvVar4, 1) @ (K1: 0x0069bb80, TSL: 0x006f5e60) (CSWCAnimBaseHead constructor, 229 bytes)
-               *      - Adjusts pointer via vtable[4] offset calculation: *(int*)(*piVar6 + 4) + (int)piVar6
+               *      - Adjusts pointer via vtable\[4] offset calculation: *(int*)(*piVar6 + 4) + (int)piVar6
                *    * case '\x02' (2): Wield anim base
                *      - Allocates 0x1dc bytes (was 0x1d0 in K1, 12 bytes larger)
                *      - Calls CSWCAnimBaseWield::CSWCAnimBaseWield(pvVar4, 1) @ (K1: 0x00699dd0, TSL: 0x006f41b0) (CSWCAnimBaseWield constructor, 256 bytes)
-               *      - Adjusts pointer via vtable[4] offset calculation
+               *      - Adjusts pointer via vtable\[4] offset calculation
                *    * case '\x03' (3): Head + Wield anim base
                *      - Allocates 0x22c bytes (was 0x220 in K1, 12 bytes larger)
                *      - Calls CSWCAnimBaseHeadWield::CSWCAnimBaseHeadWield(pvVar4, 1) @ (K1: 0x00698ec0, TSL: 0x006f32a0) (CSWCAnimBaseHeadWield constructor, 197 bytes)
-               *      - Adjusts pointer via vtable[4] offset calculation
+               *      - Adjusts pointer via vtable\[4] offset calculation
                *    * case '\v' (0x0b, 11): Two-Weapon anim base (NEW in TSL, not in K1)
                *      - Allocates 0x180 bytes (384 bytes)
                *      - Calls CSWCAnimBaseTW::CSWCAnimBaseTW() @ (K1: 0x0069cbd0, TSL: 0x006f6fb0) (CSWCAnimBaseTW constructor, 307 bytes)
@@ -419,7 +442,7 @@ These functions correspond to the game engine's MDL/MDX parsing implementation:
                *    - CSWAnimBase::Set() @ (K1: 0x00698e30, TSL: 0x006f3210) implements switch-based setter: param_1 determines offset (4, 8, 0xc, 0x10)
                *    - Sets *(undefined4*)(param_1 + 0x200) = 0 (field159 initialization)
                * 6. Model resource loading:
-               *    - Calls anim_base->vtable[0xc](param_2, param_3) (load model method, offset 0xc = 3rd vtable entry)
+               *    - Calls anim_base->vtable\[0xc](param_2, param_3) (load model method, offset 0xc = 3rd vtable entry)
                *    - If loading fails (returns 0), calls error handler:
                *      * Calls CResRef::CopyToString(param_2) @ (K1: 0x00405f70, TSL: 0x00406050) (resource name getter, 72 bytes)
                *        - CResRef::CopyToString() @ (K1: 0x00405f70, TSL: 0x00406050) stores param_1 (CResRef internal data, 4 dwords) into circular buffer
@@ -438,20 +461,20 @@ These functions correspond to the game engine's MDL/MDX parsing implementation:
                *      * Returns 0 (failure)
                * 7. Special parameter handling (param_3 checks):
                *    - If param_3 is -1, -2, -3, or -4 (special values), performs additional setup:
-               *      * Calls anim_base->vtable[8](param_3) @ (K1: 0x0061b3e2, TSL: 0x0066a150) to get model attachment (call site within CSWCCreature::LoadModel_Internal)
+               *      * Calls anim_base->vtable\[8](param_3) @ (K1: 0x0061b3e2, TSL: 0x0066a150) to get model attachment (call site within CSWCCreature::LoadModel_Internal)
                *        - NOTE: In K1, this is at offset 0x62 within CSWCCreature::LoadModel() @ 0x0061b380. In TSL, it's at offset 0xb0 within CSWCCreature::LoadModel_Internal() @ 0x00669ea0.
-               *      * Calls attachment->vtable[0x74](param_1) (29th entry) - attachment setup
-               *      * Calls attachment->vtable[0x7c](GameObjectType_Constant_5 @ (K1: 0x00746634, TSL: 0x007beaec)) (31st entry) - game object types setup (value: 5)
+               *      * Calls attachment->vtable\[0x74](param_1) (29th entry) - attachment setup
+               *      * Calls attachment->vtable\[0x7c](GameObjectType_Constant_5 @ (K1: 0x00746634, TSL: 0x007beaec)) (31st entry) - game object types setup (value: 5)
                *    - If param_3 == -1 (headconjure special case):
                *      * Initializes quaternion on stack: {0, 0, 0, 1.0f}
                *      * Calls RegisterCallbacks_Headconjure(param_1) @ (K1: 0x0061ab40, TSL: 0x00669570) (RegisterCallbacks for headconjure, 532 bytes)
-               *        - RegisterCallbacks_Headconjure() @ (K1: 0x0061ab40, TSL: 0x00669570) registers sound callbacks via anim_base->vtable[8](0xff)
+               *        - RegisterCallbacks_Headconjure() @ (K1: 0x0061ab40, TSL: 0x00669570) registers sound callbacks via anim_base->vtable\[8](0xff)
                *        - NOTE: In K1, RegisterCallbacks_Headconjure is the same function as RegisterCallbacks (both at 0x0061ab40, 532 bytes). In TSL, they are separate functions.
                *        - Registers callbacks for: "snd_Footstep", "snd_Footstep" (second callback), "snd_hitground", "SwingShort", "SwingLong",
                *          "SwingTwirl", "Clash", "Contact", "HitParry", "blur_start", "blur_end", "doneattack01", "doneattack02",
                *          "GetPersonalRadius", "GetCreatureRadius", "GetPath"
                *        - Stores callback IDs in creature structure offsets 0x404, 0x408, 0x410, 0x414, 0x418, 0x41c, 0x420, 0x424, 0x428, 0x42c, 0x430, 0x434, 0x438, 0x43c, 0x440, 0x444
-               *      * Calls anim_base->vtable[0xa0]("headconjure", &uStack_134, &uStack_128) (40th entry, finds dummy node)
+               *      * Calls anim_base->vtable\[0xa0]("headconjure", &uStack_134, &uStack_128) (40th entry, finds dummy node)
                *      * If headconjure dummy not found (returns 0), sets *(float*)(param_1 + 0xa4) = 0x40066666 (3.2f, default value)
                *      * Otherwise, calculates: *(float*)(param_1 + 0xa4) = fStack_12c - fStack_12c * FloatConstant_0_125 @ (K1: 0x0073f400, TSL: 0x007b7428)
                *        - FloatConstant_0_125 @ (K1: 0x0073f400, TSL: 0x007b7428): Float constant 0.125f (cross-referenced in 9 locations, scale factor)
@@ -459,20 +482,20 @@ These functions correspond to the game engine's MDL/MDX parsing implementation:
                *    - Calls RegisterCallbacks(param_1) @ (K1: 0x0061ab40, TSL: 0x00693fe0) (RegisterCallbacks equivalent, 100 bytes, 177 references)
                *      - RegisterCallbacks() @ (K1: 0x0061ab40, TSL: 0x00693fe0) checks if *(int*)(param_1 + 0xf8) is NULL (cached callback result)
                *      - If NULL and *(int*)(param_1 + 0xe4) == 0, calls GetObjectTypeID() @ (K1: N/A - not used, TSL: 0x004dc2e0) and GetObjectByTypeID() @ (K1: N/A - not used, TSL: 0x004dc650) to get callback handler
-               *        NOTE: In K1, RegisterCallbacks() does not use GetObjectTypeID/GetObjectByTypeID. It directly calls anim_base->vtable[8](0xff) to get the callback handler.
-               *      - Calls handler->vtable[0x10]() to get callback object
+               *        NOTE: In K1, RegisterCallbacks() does not use GetObjectTypeID/GetObjectByTypeID. It directly calls anim_base->vtable\[8](0xff) to get the callback handler.
+               *      - Calls handler->vtable\[0x10]() to get callback object
                *      - Stores result in *(void**)(param_1 + 0xf8)
                *      - If callback object exists, calls SetCallbackTarget(callback, param_1) @ (K1: N/A - not used, TSL: 0x005056f0) to register callbacks
-               *        NOTE: In K1, RegisterCallbacks() directly registers callbacks via handler->vtable[0x28]() without using SetCallbackTarget. TSL uses SetCallbackTarget() for callback registration.
+               *        NOTE: In K1, RegisterCallbacks() directly registers callbacks via handler->vtable\[0x28]() without using SetCallbackTarget. TSL uses SetCallbackTarget() for callback registration.
                *      - Returns *(undefined4*)(param_1 + 0xf8)
                *    - If callback registration succeeds:
-               *      * Calls callback->vtable[0x30]() to get animation object
+               *      * Calls callback->vtable\[0x30]() to get animation object
                *      * If animation exists:
-               *        - Checks *(int*)(animation + 0x24c) and calls anim_base->vtable[0x18c](1) if non-NULL (31st entry)
-               *        - Checks *(int*)(animation + 0x254) and calls anim_base->vtable[0x1a0](0) if non-NULL (40th entry)
-               *      * Calls anim_base->vtable[0x1a0](1) (40th entry, enable animation)
+               *        - Checks *(int*)(animation + 0x24c) and calls anim_base->vtable\[0x18c](1) if non-NULL (31st entry)
+               *        - Checks *(int*)(animation + 0x254) and calls anim_base->vtable\[0x1a0](0) if non-NULL (40th entry)
+               *      * Calls anim_base->vtable\[0x1a0](1) (40th entry, enable animation)
                *    - Gets creature size class: sVar1 = *(short*)(*(int*)(param_1 + 0x310) + 0x80)
-               *    - Calls anim_base->vtable[0x168](sVar1) (90th entry, set size class)
+               *    - Calls anim_base->vtable\[0x168](sVar1) (90th entry, set size class)
                *    - If size class < 0x3d (61):
                *      * If size class < 0x29 (41), performs interpolation calculations:
                *        - fVar9 = 1.0f
@@ -575,12 +598,12 @@ These functions correspond to the game engine's MDL/MDX parsing implementation:
                * - RegisterCallbacks() @ (K1: 0x0061ab40, TSL: 0x00693fe0): RegisterCallbacks equivalent (K1: 532 bytes, TSL: 100 bytes, 177 references)
                *   * NOTE: In K1, RegisterCallbacks() is the same function as RegisterCallbacks_Headconjure() (both at 0x0061ab40, 532 bytes).
                *   * In TSL, RegisterCallbacks() (0x00693fe0, 100 bytes) is a separate, simpler function that uses GetObjectTypeID/GetObjectByTypeID.
-               *   * K1 RegisterCallbacks() directly calls anim_base->vtable[8](0xff) to get callback handler, then registers 16 callbacks.
+               *   * K1 RegisterCallbacks() directly calls anim_base->vtable\[8](0xff) to get callback handler, then registers 16 callbacks.
                *   * TSL RegisterCallbacks() checks if *(int*)(param_1 + 0xf8) is cached (callback result)
                *   * TSL: If NULL and *(int*)(param_1 + 0xe4) == 0:
                *     - Calls GetObjectTypeID(*(uint*)(param_1 + 4)) @ (K1: N/A - not used, TSL: 0x004dc2e0) to get callback type ID
                *     - Calls GetObjectByTypeID(*(void**)(CallbackRegistry @ (K1: N/A, TSL: 0x008283d4) + 8), uVar1) @ (K1: N/A - not used, TSL: 0x004dc650) to get callback handler from registry
-               *     - If handler exists, calls handler->vtable[0x10]() to get callback object
+               *     - If handler exists, calls handler->vtable\[0x10]() to get callback object
                *     - Stores callback in *(void**)(param_1 + 0xf8)
                *     - If callback exists, calls SetCallbackTarget(callback, param_1) @ (K1: N/A - not used, TSL: 0x005056f0) to register callbacks
                *   * Returns *(undefined4*)(param_1 + 0xf8)
@@ -589,15 +612,15 @@ These functions correspond to the game engine's MDL/MDX parsing implementation:
                *   * Signature: void __fastcall RegisterCallbacks_Headconjure(int param_1) @ (K1: 0x0061ab40, TSL: 0x00669570)
                *   * NOTE: In K1, RegisterCallbacks_Headconjure is the same function as RegisterCallbacks (both at 0x0061ab40, 532 bytes). In TSL, they are separate functions.
                *   * Logic (from decompilation):
-               *     * Gets callback handler via anim_base->vtable[8](0xff) call at *(undefined4**)(param_1 + 0x68)
+               *     * Gets callback handler via anim_base->vtable\[8](0xff) call at *(undefined4**)(param_1 + 0x68)
                *     * If handler exists (piVar1 != NULL):
-               *       * Registers 16 sound/animation callbacks via handler->vtable[0x28]() call
+               *       * Registers 16 sound/animation callbacks via handler->vtable\[0x28]() call
                *       * Each callback registered with 0x461c3c00 (10000.0f) as distance parameter
                *       * Stores callback function pointers in creature structure at offsets 0x404 through 0x444
                *     * Returns void
                *   * Callees:
-               *     * anim_base->vtable[8](0xff) @ *(undefined4**)(param_1 + 0x68) (callback handler getter)
-               *     * handler->vtable[0x28]() (callback registration, called 16 times)
+               *     * anim_base->vtable\[8](0xff) @ *(undefined4**)(param_1 + 0x68) (callback handler getter)
+               *     * handler->vtable\[0x28]() (callback registration, called 16 times)
                *     * HitGroundEvent() @ (K1: 0x0060b400, TSL: 0x00657590) (callback function pointer, used for "snd_hitground")
                *     * SwingShortEvent() @ (K1: 0x00610c90, TSL: 0x0065d0c0) (callback function pointer, used for "SwingShort")
                *     * SwingLongEvent() @ (K1: 0x00610d10, TSL: 0x0065d140) (callback function pointer, used for "SwingLong")
@@ -658,14 +681,14 @@ These functions correspond to the game engine's MDL/MDX parsing implementation:
                *   * Called 5 times in LoadModel_Internal for different anim_base types
                * CALLERS: None found via direct references (vtable call via object method)
                * VTABLE ENTRY: Located at offset in CSWCCreature class structure, stored at (K1: 0x0074f670, TSL: 0x007c8040)
-               *   * NOTE: In K1, the vtable entry at 0x0074f670 points to CSWCCreature::LoadModel @ 0x0061b380. This is the vtable entry for CSWCCreature::LoadModel_Internal, referenced in CSWCCreature::LoadModel at K1: 0x0061b3e2 (call site: anim_base->vtable[8](param_3))
+               *   * NOTE: In K1, the vtable entry at 0x0074f670 points to CSWCCreature::LoadModel @ 0x0061b380. This is the vtable entry for CSWCCreature::LoadModel_Internal, referenced in CSWCCreature::LoadModel at K1: 0x0061b3e2 (call site: anim_base->vtable\[8](param_3))
                * STRING REFERENCES (verified via cross-references):
                * - Error string @ (K1: 0x0074f85c, TSL: 0x007c82fc): "CSWCCreature::LoadModel(): Failed to load creature model '%s'."
                *   * Referenced in CSWCCreature::LoadModel error handler @ (K1: 0x0061b5cf, TSL: 0x0066a0f0)
                *   * Format string used in sprintf() @ (K1: 0x006fadb0, TSL: 0x0076dac2) (sprintf equivalent/wrapper)
                *   * Cross-referenced from error handler function only
                * - "headconjure" @ (K1: Inline string literal at 0x0061b676, TSL: 0x007c82f0): Dummy node name for spell visual positioning
-               *   * Referenced in LoadModel_Internal @ (K1: 0x0061b676, TSL: 0x0066a1a5) via anim_base->vtable[0xa0]() call
+               *   * Referenced in LoadModel_Internal @ (K1: 0x0061b676, TSL: 0x0066a1a5) via anim_base->vtable\[0xa0]() call
                *   * NOTE: In K1, the string "headconjure" is passed directly as a string literal at line 148 of CSWCCreature::LoadModel (0x0061b676). The string is stored inline in the code segment rather than as a data constant. Related strings found: "Bheadconjure" @ 0x0074f84f (used elsewhere).
                *   * Also referenced in 7 other functions: FindDummyNode() @ (K1: N/A - TSL-specific utility function, TSL: 0x00702e20), SetupImpactRootNodes() @ (K1: N/A - TSL-specific utility function, TSL: 0x00701870), SetupHeadHitDetection() @ (K1: N/A - TSL-specific utility function, TSL: 0x00700da0), ValidateConjureDummyNodes() @ (K1: N/A - TSL-specific utility function, TSL: 0x006f8590), SetupSpellCastingVisuals() @ (K1: N/A - TSL-specific utility function, TSL: 0x006efe40), LoadCreatureVisualData() @ (K1: N/A - TSL-specific utility function, TSL: 0x006a5490), InitializeConjureVisuals() @ (K1: N/A - TSL-specific utility function, TSL: 0x006efaf0)
                *     NOTE: All TSL functions have been renamed in REVA/Ghidra with descriptive names based on their functionality. These appear to be TSL-specific utility functions not present in K1, or organized differently. All TSL functions documented in REVA/Ghidra with comprehensive comments.
@@ -683,7 +706,7 @@ These functions correspond to the game engine's MDL/MDX parsing implementation:
                * DATA CONSTANTS (verified via cross-references):
                * - GameObjectType_Constant_5 @ (K1: 0x00746634, TSL: 0x007beaec): Game object types constant (value: 5, cross-referenced 78 times)
                *   * Verified in both executables via cross-reference search
-               *   * Passed to anim_base->vtable[0x7c]() for game object type setup
+               *   * Passed to anim_base->vtable\[0x7c]() for game object type setup
                *   * Labeled as GAME_OBJECT_TYPES_00746634 in K1
                * - FloatConstant_0_125 @ (K1: 0x0073f400, TSL: 0x007b7428): Float scale factor (0.125f, cross-referenced 9 times)
                *   * Used in headconjure calculation: fStack_12c - fStack_12c * FloatConstant_0_125 @ (K1: 0x0073f400, TSL: 0x007b7428)
@@ -731,10 +754,10 @@ These functions correspond to the game engine's MDL/MDX parsing implementation:
             * Logic (from decompilation):
                * Checks if (this->object).anim_base is NULL
                * If NULL, allocates 0xf0 bytes and constructs CSWCAnimBasePlaceable @ 0x006e4e50
-               * Calls anim_base->vtable[3](param_1) to load model resource
+               * Calls anim_base->vtable\[3](param_1) to load model resource
                * If loading fails, returns 0
-               * Calls anim_base->vtable[2](param_2) to get model attachment
-               * If attachment exists, calls attachment->vtable[29](this) and attachment->vtable[31](GAME_OBJECT_TYPES)
+               * Calls anim_base->vtable\[2](param_2) to get model attachment
+               * If attachment exists, calls attachment->vtable\[29](this) and attachment->vtable\[31](GAME_OBJECT_TYPES)
                * Extracts model name from param_1 using CResRef::CopyToString()
                * Gets substring from position 4 using CExoString::SubString()
                * Constructs hit detection string by appending "_head_hit" to model name
@@ -758,13 +781,13 @@ These functions correspond to the game engine's MDL/MDX parsing implementation:
             * Logic (from decompilation):
                * Gets (this->object).anim_base
                * If anim_base is non-NULL:
-                  * Calls anim_base->vtable[30]() (unload/cleanup method, vtable offset 0x78)
-                  * Calls anim_base->vtable[0](1) (destructor with delete flag)
+                  * Calls anim_base->vtable\[30]() (unload/cleanup method, vtable offset 0x78)
+                  * Calls anim_base->vtable\[0](1) (destructor with delete flag)
                   * Sets (this->object).anim_base to NULL
                * Returns
             * Callees:
-               * anim_base->vtable[30]() (unload method, virtual call)
-               * anim_base->vtable[0](1) (destructor, virtual call)
+               * anim_base->vtable\[30]() (unload method, virtual call)
+               * anim_base->vtable\[0](1) (destructor, virtual call)
             * VTable Entry: Located in CSWCCreature class structure
          * TSL: Function likely inlined or has different implementation pattern
 
@@ -815,7 +838,7 @@ These functions correspond to the game engine's MDL/MDX parsing implementation:
       --------------
       - "CSWCCreature::LoadModel(): Failed to load creature model '%s'." - K1: 0x0074f85c, TSL: 0x007c82fc
          * Referenced in CSWCCreature::LoadModel() @ 0x0061b5cf
-            * Used in sprintf() call when anim_base->vtable[3] returns 0
+            * Used in sprintf() call when anim_base->vtable\[3] returns 0
             * param_1 is resource name from CResRef::GetResRefStr()
          * TSL: Referenced in CSWCCreature::LoadModel error handler @ 0x0066a0f0
             * Used in sprintf() @ (K1: 0x006fadb0, TSL: 0x0076dac2) (sprintf equivalent/wrapper)
@@ -857,7 +880,7 @@ The game engine uses several key data structures and functions to manage walkmes
 
 #### `CSWWalkMeshHeader`
 
-The *[BWM](BWM-File-Format.md)* file header structure that the game reads directly from disk:
+The *[BWM](Level-Layout-Formats#bwm)* file header structure that the game reads directly from disk:
 
 ```c
 struct CSWWalkMeshHeader {
@@ -993,7 +1016,7 @@ if (iVar2 != 0) {
 3. **Offset 120 (0x78)**: Edge count
 4. **Offset 124 (0x7C)**: Edge offset
 
-This confirms our [BWM](BWM-File-Format.md) documentation is correct!
+This confirms our [BWM](Level-Layout-Formats#bwm) documentation is correct!
 
 #### `CheckAABBNode` / `HitCheckAABBnode`
 
@@ -1126,7 +1149,7 @@ When placed at (100.0, 200.0, 0.0) with 0° rotation:
 
 **Game engine transformation sequence:**
 
-1. Read `world_coords` from [BWM](BWM-File-Format.md) header (offset 0x08)
+1. Read `world_coords` from [BWM](Level-Layout-Formats#bwm) header (offset 0x08)
 2. If `world_coords == 0`:
    - Call `CSWCollisionMesh__LocalToWorld` to transform vertices
    - Apply placeable/door transformation matrix
@@ -1381,7 +1404,7 @@ Based on this analysis, our *PyKotor/HolocronToolset* implementation **MUST**:
 1. **Coordinate spaces**:
    - *WOK* files: Write `world_coords = 1`, store vertices in world space
    - *PWK/DWK* files: Write `world_coords = 0`, store vertices in local space
-   - *ModuleKit*: Do ***NOT*** translate *[WOK](BWM-File-Format.md)* vertices when building composite modules
+   - *ModuleKit*: Do ***NOT*** translate *[WOK](Level-Layout-Formats#bwm)* vertices when building composite modules
 
 2. **AABB trees**:
    - Use **0-based array indexing** for child node references
@@ -1414,7 +1437,7 @@ Based on this analysis, our *PyKotor/HolocronToolset* implementation **MUST**:
 ### References
 
 - *`swkotor.c`* / *`swkotor.h`* — Decompiled engine source/headers used alongside local RE work (not part of the PyKotor distribution)
-- [BWM-File-Format](BWM-File-Format.md) — **Format specification** (binary layout, header, vertices, faces, AABB, adjacency, edges, perimeters). This section covers engine-side behavior only; the BWM wiki is the canonical format reference.
+- [Level-Layout-Formats#bwm](Level-Layout-Formats#bwm) — **Format specification** (binary layout, header, vertices, faces, AABB, adjacency, edges, perimeters). This section covers engine-side behavior only; the BWM wiki is the canonical format reference.
 
 ## Using agdec for further analysis
 
@@ -1422,7 +1445,7 @@ To extend these findings or verify behavior against a specific binary:
 
 1. **Open a game binary in Ghidra:** Load `/K1/k1_win_gog_swkotor.exe`, `/TSL/k2_win_gog_aspyr_swkotor2.exe` into a Ghidra project. Ensure the program is **loaded and analyzed** (e.g. Auto Analysis complete); agdec tools require an open program to query.
 2. **Use the agdec MCP server:** With the binary loaded, tools such as `list-functions`, `search-strings`, `list-exports`, and `list-cross-references` can map entry points, locate format-related strings (e.g. "KEY ", "GFF ", "NCS "), and trace call graphs. This is useful for confirming which functions read KEY/BIF, parse GFF or 2DA, or execute NCS.
-3. **Match findings to format docs:** Cross-reference addresses and function names with vendor implementations (e.g. reone, xoreos) and with this wiki’s format pages. Document engine-specific quirks (e.g. alignment, field order) in the relevant format page; for geometry/walkmesh, align with [BWM / walkmesh / AABB](reverse_engineering_findings.md#bwm-walkmesh-aabb-engine-implementation-analysis) and [BWM-File-Format](BWM-File-Format.md).
+3. **Match findings to format docs:** Cross-reference addresses and function names with vendor implementations (e.g. reone, xoreos) and with this wiki’s format pages. Document engine-specific quirks (e.g. alignment, field order) in the relevant format page; for geometry/walkmesh, align with [BWM / walkmesh / AABB](reverse_engineering_findings.md#bwm-walkmesh-aabb-engine-implementation-analysis) and [Level-Layout-Formats#bwm](Level-Layout-Formats#bwm).
 4. **Community and archives:** For historical RE notes and tool discussions, see [Community sources and archives](Home.md#community-sources-and-archives) (DeadlyStream, LucasForums archives). Wiki content stays conceptual; do not paste raw RE dumps or tool names into format pages—link to this document (especially [Resource Management System](reverse_engineering_findings.md#resource-management-system)) for engine-level detail.
 
 ## Tools Used
@@ -1431,17 +1454,17 @@ To extend these findings or verify behavior against a specific binary:
 - **Ghidra:** Binary analysis and decompilation
 - **Function Analysis:** Cross-referencing and call graph analysis
 
+## See Also
+
+- [Level-Layout-Formats#bwm](Level-Layout-Formats#bwm) -- BWM binary layout (canonical format); [Indoor Map Builder Implementation Guide](Indoor-Map-Builder-Implementation-Guide.md), [Kit-Structure-Documentation](Kit-Structure-Documentation.md) -- Walkmesh extraction
+- [Container-Formats#key](Container-Formats#key), [Container-Formats#bif](Container-Formats#bif), [Container-Formats#erf](Container-Formats#erf) -- Containers and resolution with KEY/BIF
+- [NCS-File-Format](NCS-File-Format.md), [NSS-File-Format](NSS-File-Format.md) -- Script execution; [MDL-MDX-File-Format](MDL-MDX-File-Format.md) -- Model loading
+- [GFF-File-Format](GFF-File-Format.md), [2DA-File-Format](2DA-File-Format.md) -- Engine data formats
+- [Concepts](Concepts.md) -- Resource resolution, ResRef, override folder
+- [Community sources and archives](Home.md#community-sources-and-archives) -- DeadlyStream, LucasForums for RE and tool history
+
 ## References
 
 - Original game executables: `/K1/k1_win_gog_swkotor.exe`, `/TSL/k2_win_gog_aspyr_swkotor2.exe`
 - Analysis conducted using RE tools in Ghidra
 - Findings validated against PyKotor library implementation
-
-### See also
-
-- [BWM-File-Format](BWM-File-Format.md) -- BWM binary layout (canonical format); [Indoor Map Builder Implementation Guide](Indoor-Map-Builder-Implementation-Guide.md), [Kit-Structure-Documentation](Kit-Structure-Documentation.md) -- Walkmesh extraction
-- [KEY-File-Format](KEY-File-Format.md), [BIF-File-Format](BIF-File-Format.md), [ERF-File-Format](ERF-File-Format.md) -- Containers and resolution with KEY/BIF
-- [NCS-File-Format](NCS-File-Format.md), [NSS-File-Format](NSS-File-Format.md) -- Script execution; [MDL-MDX-File-Format](MDL-MDX-File-Format.md) -- Model loading
-- [GFF-File-Format](GFF-File-Format.md), [2DA-File-Format](2DA-File-Format.md) -- Engine data formats
-- [Concepts](Concepts.md) -- Resource resolution, ResRef, override folder
-- [Community sources and archives](Home.md#community-sources-and-archives) -- DeadlyStream, LucasForums for RE and tool history

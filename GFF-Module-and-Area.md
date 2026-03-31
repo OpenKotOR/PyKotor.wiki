@@ -73,7 +73,7 @@ Loading uses the same [resource resolution order](Concepts#resource-resolution-o
 - [Home — Community sources](Home#community-sources-and-archives)
 - [Area Modding and Room Transitions](Area-Modding-and-Room-Transitions)
 
-**BWM / walkmesh normative claims** follow [BWM-File-Format](Level-Layout-Formats#bwm) and repo `docs/solutions/documentation/authoritative-bwm-wiki-from-re-and-pipelines.md`, not forum posts alone.
+**BWM / walkmesh normative claims** follow [Level-Layout-Formats#bwm](Level-Layout-Formats#bwm) and repo `docs/solutions/documentation/authoritative-bwm-wiki-from-re-and-pipelines.md`, not forum posts alone.
 
 ## Core Identity fields
 
@@ -1031,7 +1031,7 @@ Each instance type has common fields plus type-specific data:
 - [GFF-UTT](GFF-Spatial-Objects#utt)
 - [GFF-UTW](GFF-Spatial-Objects#utw) -- Instance types
 - [TSLPatcher GFFList Syntax](TSLPatcher-GFF-Syntax#gfflist-syntax) -- Patching GIT via mod installers
-- [KEY-File-Format](Container-Formats#key) -- Resource resolution
+- [Container-Formats#key](Container-Formats#key) -- Resource resolution
 
 
 ---

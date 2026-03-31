@@ -2,7 +2,7 @@
 
 PyKotor's `resource/formats/` modules mirror executable-level parsing rules for the binary resource formats used by KotOR and TSL. The sections below preserve function addresses, call chains, struct layouts, and runtime behavior derived from disassembly of both executables.
 
-For the condensed RVA lookup tables, see [Appendix: PyKotor resource/formats symbols](reverse_engineering_findings#pykotor-resource-formats-symbols). For the companion MDL binary I/O analysis, see [MDL module engine notes](reverse_engineering_findings_py_kotor_migrated_io_mdl).
+For the condensed RVA lookup tables, see [reverse engineering findings archive: resource formats](reverse_engineering_findings_archive_resource_formats). For the companion MDL binary I/O analysis, see [MDL module engine notes](reverse_engineering_findings_py_kotor_migrated_io_mdl).
 
 This page is a contributor-facing appendix, not the main entry point for readers learning a format. Start with [Reverse Engineering Findings](reverse_engineering_findings) for the synthesis layer, then use this page when you need preserved call chains, addresses, or migrated implementation notes.
 

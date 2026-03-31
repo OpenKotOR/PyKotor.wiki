@@ -8,7 +8,7 @@ PyKotor parses every major KotOR binary resource format: GFF, 2DA, TLK, ERF/RIM,
 
 ## Archived GitHub URL lines — resource/formats/bwm/bwm_data.py
 
-Verbatim lines removed from Libraries/PyKotor/src/pykotor/resource/formats/bwm/bwm_data.py (KotOR.js / kotorblender walkmesh anchors). Normative: wiki/BWM-File-Format.md.
+Verbatim lines removed from Libraries/PyKotor/src/pykotor/resource/formats/bwm/bwm_data.py (KotOR.js / kotorblender walkmesh anchors). Normative: wiki/Level-Layout-Formats#bwm.
 
 
 
@@ -235,7 +235,7 @@ When upstream and mirror SHAs differ, line anchors may not match both trees.
 
 ## Archived GitHub URL lines — `resource/formats/key/key_data.py`
 
-Verbatim lines removed from `Libraries/PyKotor/src/pykotor/resource/formats/key/key_data.py` (Kotor.NET / KotOR.js / KotOR_IO cross-references). Normative layout: `wiki/KEY-File-Format.md`.
+Verbatim lines removed from `Libraries/PyKotor/src/pykotor/resource/formats/key/key_data.py` (Kotor.NET / KotOR.js / KotOR_IO cross-references). Normative layout: `wiki/Container-Formats#key`.
 
 
 

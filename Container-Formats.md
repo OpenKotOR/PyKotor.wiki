@@ -531,8 +531,8 @@ The *Resource ID* in the *BIF* file matches the *Resource ID* in the [KEY File](
 ### See also
 
 - [Resource formats and resolution](Resource-Formats-and-Resolution#resource-type-identifiers) -- Hex resource type IDs
-- [KEY-File-Format](Container-Formats#key) -- *BIF* indexing and resource resolution
-- [ERF-File-Format](Container-Formats#erf) -- *ERF/MOD* containers
+- [Container-Formats#key](Container-Formats#key) -- *BIF* indexing and resource resolution
+- [Container-Formats#erf](Container-Formats#erf) -- *ERF/MOD* containers
 - [GFF-File-Format](GFF-File-Format) -- *GFF* resources in *BIF*
 - [RIM File Format](Container-Formats#rim) — Resource image module archives ([contrast with ERF](Container-Formats#rim-versus-erf))
 - [Bioware-Aurora-KeyBIF](Bioware-Aurora-Core-Formats#keybif) -- *Aurora* *KEY/BIF* specification

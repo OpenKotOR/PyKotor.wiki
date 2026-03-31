@@ -256,7 +256,7 @@ See **Cross-reference implementations** under [File structure overview](#file-st
 - [NSS-File-Format](NSS-File-Format) -- Script strings
 - [Bioware-Aurora-TalkTable](Bioware-Aurora-Core-Formats#talktable) -- Aurora talk table spec
 - [Concepts](Concepts#resource-resolution-order) -- Resource resolution
-- [KEY-File-Format](Container-Formats#key) -- KEY/BIF index
+- [Container-Formats#key](Container-Formats#key) -- KEY/BIF index
 - [Community sources and archives](Home#community-sources-and-archives) -- DeadlyStream, forums for TLK/StrRef modding
 
 ---

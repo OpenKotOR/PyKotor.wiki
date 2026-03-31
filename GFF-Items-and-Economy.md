@@ -373,7 +373,7 @@ Each list element is a struct with (at minimum) the fields PyKotor reads and wri
 - [GFF-GIT](GFF-Module-and-Area#git) — store **instances** in areas
 - [GFF-UTI](GFF-Items-and-Economy#uti) — item templates referenced by `InventoryRes`
 - [Bioware-Aurora-Store](Bioware-Aurora-Items-Economy-and-Narrative#store) — Aurora store documentation
-- [KEY-File-Format](Container-Formats#key) — resource resolution
+- [Container-Formats#key](Container-Formats#key) — resource resolution
 
 
 ---

@@ -779,7 +779,7 @@ When generating an indoor map from kits:
 - **Transforms**: Components can be flipped on X/Y axes and rotated around Z-axis
 - **[BWM](Level-Layout-Formats#bwm) coordinates**: Re-centered to origin (0, 0, 0) for proper alignment in Indoor Map Builder
 
-**Reference**: [`wiki/BWM-File-Format.md`](Level-Layout-Formats#bwm) and [`wiki/LYT-File-Format.md`](Level-Layout-Formats#lyt)
+**Reference**: [`wiki/Level-Layout-Formats#bwm`](Level-Layout-Formats#bwm) and [`wiki/LYT-File-Format.md`](Level-Layout-Formats#lyt)
 
 ---
 
