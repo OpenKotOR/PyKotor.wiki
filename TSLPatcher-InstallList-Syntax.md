@@ -559,7 +559,7 @@ File0=line1.wav
 File1=line2.wav
 ```
 
-## Special Cases and [edge](Level-Layout-Formats#bwm#edges-wok-only) Cases
+## Special Cases and [edge](Level-Layout-Formats#edges-wok-only) Cases
 
 ### Empty InstallList
 
