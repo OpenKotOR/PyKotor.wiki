@@ -8,12 +8,12 @@ _This page is a preserved primary-source artifact. Keep the original documentati
 
   Last changed 2007-09-19
 
-<https://lucasforumscontainer.com/thread/149285-tslpatcher-v1210b1-mod-installer>
+<https://lucasforumscontainer.com/thread/149285-tslpatcher-v1210b1-mod-installer> <mirror>[TSLPatcher Thread Complete Container](TSLPatcher_Thread_Complete)</mirror>
 
 ## Table of Contents
 
 - [TSLPatcher Documentation](#tslpatcher-documentation)
-  - Table of Contents
+  - [Table of Contents](#table-of-contents)
   - [1. About TSLPatcher](#1-about-tslpatcher)
     - [1.1 What can TSLPatcher help with?](#11-what-can-tslpatcher-help-with)
     - [1.2. What can TSLPatcher NOT help with?](#12-what-can-tslpatcher-not-help-with)
@@ -30,34 +30,34 @@ _This page is a preserved primary-source artifact. Keep the original documentati
       - [3.1.8. Required error msg](#318-required-error-msg)
       - [3.1.9. Ask for Game folder](#319-ask-for-game-folder)
     - [3.2. TLK Entries](#32-tlk-entries)
-    - [3.3. 2DA Files](#33-2da-files)
-      - [3.3.1. Way 1: Compare Files for differences and fabricate modifiers](#331-way-1-compare-files-for-differences-and-fabricate-modifiers)
+    - [3.3. 2DA files](#33-2da-files)
+      - [3.3.1. Way 1: Compare files for differences and fabricate modifiers](#331-way-1-compare-files-for-differences-and-fabricate-modifiers)
       - [3.3.2. Way 2: Specify the changes to be made by hand](#332-way-2-specify-the-changes-to-be-made-by-hand)
-        - [3.3.2.1. Add 2da line](#3321-add-2da-line)
+        - [3.3.2.1. Add 2DA line](#3321-add-2da-line)
           - [3.3.2.1.1. Special "columns"](#33211-special-columns)
           - [3.3.2.1.2. About 2DAMEMORY tokens](#33212-about-2damemory-tokens)
-        - [3.3.2.2. Modify 2da line](#3322-modify-2da-line)
+        - [3.3.2.2. Modify 2DA line](#3322-modify-2da-line)
           - [3.3.2.2.1. About 2DAMEMORY tokens](#33221-about-2damemory-tokens)
-        - [3.3.2.3. Copy 2da line](#3323-copy-2da-line)
+        - [3.3.2.3. Copy 2DA line](#3323-copy-2da-line)
           - [3.3.2.3.1. Special "columns"](#33231-special-columns)
           - [3.3.2.3.2. About 2DAMEMORY tokens](#33232-about-2damemory-tokens)
-        - [3.3.2.4. Add 2da column](#3324-add-2da-column)
+        - [3.3.2.4. Add 2DA column](#3324-add-2da-column)
           - [3.3.2.4.1. About 2DAMEMORY tokens](#33241-about-2damemory-tokens)
-    - [3.4. GFF Files](#34-gff-files)
-      - [3.4.1. Modifying existing GFF Fields](#341-modifying-existing-gff-fields)
-      - [3.4.2. Adding new GFF Fields](#342-adding-new-gff-fields)
-        - [3.4.2.1. Field Type](#3421-field-type)
+    - [3.4. GFF files](#34-gff-files)
+      - [3.4.1. Modifying existing GFF fields](#341-modifying-existing-gff-fields)
+      - [3.4.2. Adding new GFF fields](#342-adding-new-gff-fields)
+        - [3.4.2.1. field type](#3421-field-type)
         - [3.4.2.2. Label](#3422-label)
         - [3.4.2.3. Path](#3423-path)
-        - [3.4.2.4. Value](#3424-value)
+        - [3.4.2.4. value](#3424-value)
         - [3.4.2.5. StrRef](#3425-strref)
-        - [3.4.2.6. Type Id](#3426-type-id)
+        - [3.4.2.6. type Id](#3426-type-id)
         - [3.4.2.7. Localized strings](#3427-localized-strings)
-        - [3.4.2.8. Index token](#3428-index-token)
+        - [3.4.2.8. index token](#3428-index-token)
         - [3.4.2.9. Path token](#3429-path-token)
         - [3.4.2.10. Sub-fields](#34210-sub-fields)
-      - [3.4.3. Compare two [GFF files](GFF-File-Format) for differences to create modifiers](#343-compare-two-[GFF](GFF-File-Format)-files-for-differences-to-create-modifiers)
-    - [3.5. Install Files](#35-install-files)
+      - [3.4.3. Compare two GFF files for differences to create modifiers](#343-compare-two-gff-files-for-differences-to-create-modifiers)
+    - [3.5. Install files](#35-install-files)
     - [3.6. Script Source](#36-script-source)
     - [3.7. Soundset files](#37-soundset-files)
     - [3.8. Setup List](#38-setup-list)
@@ -91,6 +91,7 @@ _This page is a preserved primary-source artifact. Keep the original documentati
     - [Change Log for Version 1.1.6 (REL)](#change-log-for-version-116-rel)
     - [Change Log for Version 1.1.2 (REL)](#change-log-for-version-112-rel)
   - [6. Special Thanks](#6-special-thanks)
+    - [See also](#see-also)
 
 ## 1. About TSLPatcher
 
