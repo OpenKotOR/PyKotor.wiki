@@ -80,13 +80,12 @@ The engine uses the four-character file type signature (e.g. `UTC `, `DLG `, `AR
 
 - Area definitions:
 
-  - ARE
+  - [ARE](GFF-File-Format#are-area)
   - [GIT](GFF-File-Format#git-game-instance-template)
   - [IFO](GFF-File-Format#ifo-module-info)
 - Dialogue trees ([DLG](GFF-File-Format#dlg-dialogue))
 - Quest journals ([JRL](GFF-File-Format#jrl-journal))
 - Module information ([IFO](GFF-File-Format#ifo-module-info))
-- Save game state (SAV files contain GFF resources)
 - User interface layouts ([GUI](GFF-File-Format#gui-graphical-user-interface))
 
 Many KotOR file types are GFF containers with different signatures and field schemas, for example:
@@ -94,7 +93,7 @@ Many KotOR file types are GFF containers with different signatures and field sch
 - `.utc` ([UTC](GFF-File-Format#utc-creature))
 - `.uti` ([UTI](GFF-File-Format#uti-item))
 - `.dlg` ([DLG](GFF-File-Format#dlg-dialogue))
-- `.are` (ARE)
+- `.are` ([ARE](GFF-File-Format#are-area))
 
 Dozens of other extensions are documented across this wiki.
 
