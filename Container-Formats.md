@@ -31,13 +31,13 @@ Mods do not normally edit the KEY file. Instead, they place content in the overr
     - [Filename Table](#filename-table)
     - [KEY Table](#key-table)
   - [Resource ID Encoding](#resource-id-encoding)
-  - [Implementation Details](#implementation-details)
+  - [Cross-reference: implementations](#cross-reference-implementations)
 
 ---
 
 ## File structure overview
 
-KEY files map resource names ([ResRefs](GFF-File-Format#gff-data-types)) and types to specific locations within [BIF containers](Container-Formats#bif). KotOR uses `chitin.key` as the main KEY file which references all game [BIF files](Container-Formats#bif). **Modder note:** Mods do not edit the KEY; they add content via the [override folder](Concepts#override-folder) or [MOD/ERF](Concepts#mod-erf-rim) so the engine finds their resources first.
+KEY files map resource names ([ResRefs](Concepts#resref-resource-reference)) and types to specific locations within [BIF containers](Container-Formats#bif). KotOR uses `chitin.key` as the main KEY file which references all game [BIF files](Container-Formats#bif). **Modder note:** Mods do not edit the KEY; they add content via the [override folder](Concepts#override-folder) or [MOD/ERF](Concepts#mod-erf-rim) so the engine finds their resources first.
 
 See:
 
@@ -255,7 +255,7 @@ The encoding allows a single 32-bit integer to precisely locate any resource in 
 
 ---
 
-## Implementation Details
+## Cross-reference: implementations
 
 | Layer | PyKotor (`master`) |
 | ----- | ------------------- |
@@ -302,13 +302,13 @@ BIF files hold the bulk of the game's read-only resources — models, textures, 
   - [BZF Compression](#bzf-compression)
     - [BZF format details](#bzf-format-details)
   - [KEY file Relationship](#key-file-relationship)
-  - [Implementation Details](#implementation-details)
+  - [Cross-reference: implementations](#cross-reference-implementations)
 
 ---
 
 ## File structure overview
 
-BIF files work in tandem with [KEY files](Container-Formats#key) which provide the filename-to-resource mappings. BIF files contain only resource IDs, types, and data - the actual filenames ([ResRefs](GFF-File-Format#gff-data-types)) are stored in the [KEY file](Container-Formats#key). BIF files are [containers](Container-Formats#erf) that store the bulk of game resources.
+BIF files work in tandem with [KEY files](Container-Formats#key) which provide the filename-to-resource mappings. BIF files contain only resource IDs, types, and data - the actual filenames ([ResRefs](Concepts#resref-resource-reference)) are stored in the [KEY file](Container-Formats#key). BIF files are [containers](Container-Formats#erf) that store the bulk of game resources.
 
 ### BIF Usage in KotOR
 
@@ -520,7 +520,7 @@ The *Resource ID* in the *BIF* file matches the *Resource ID* in the [KEY File](
 
 ---
 
-## Implementation Details
+## Cross-reference: implementations
 
 **Binary Reading**: [`Libraries/PyKotor/src/pykotor/resource/formats/bif/io_bif.py`](https://github.com/OldRepublicDevs/PyKotor/tree/master/Libraries/PyKotor/src/pykotor/resource/formats/bif/io_bif.py)
 
@@ -567,13 +567,13 @@ ERF is a self-contained resource archive: every entry carries its own ResRef and
     - [HAK Files (Override Paks)](#hak-files-override-paks)
     - [RIM files (resource image)](#rim-files-resource-image)
     - [ERF Files (Generic Containers)](#erf-files-generic-containers)
-  - [Implementation Details](#implementation-details)
+  - [Cross-reference: implementations](#cross-reference-implementations)
 
 ---
 
 ## File Structure Overview
 
-*ERF* files are self-contained containers that store both resource names ([ResRefs](GFF-File-Format#gff-data-types)) and data in the same file. Unlike [BIF files](Container-Formats#bif) which require a [KEY file](Container-Formats#key) for filename lookups, *ERF* files include *ResRef* information directly in the container. When the engine resolves a resource request, it can service from encapsulated containers (*MOD/ERF* and stock [RIM](Container-Formats#rim) module archives) before falling back to *KEY/BIF*; see [resource resolution order](Concepts#resource-resolution-order).
+*ERF* files are self-contained containers that store both resource names ([ResRefs](Concepts#resref-resource-reference)) and data in the same file. Unlike [BIF files](Container-Formats#bif) which require a [KEY file](Container-Formats#key) for filename lookups, *ERF* files include *ResRef* information directly in the container. When the engine resolves a resource request, it can service from encapsulated containers (*MOD/ERF* and stock [RIM](Container-Formats#rim) module archives) before falling back to *KEY/BIF*; see [resource resolution order](Concepts#resource-resolution-order).
 
 **For mod developers:**
 
@@ -922,7 +922,7 @@ Contrary to popular belief, the engine does **not** identify Save Games based on
 
 ---
 
-## Implementation Details
+## Cross-reference: implementations
 
 | Component | PyKotor (line anchors) |
 | --------- | ------------------------ |
@@ -971,7 +971,7 @@ RIM is the lightweight module archive shipped with the base game. Like [ERF](Con
   - [Resource data and padding](#resource-data-and-padding)
 - [Module file sets (rim, _s, dlg)](#module-file-sets-rim-_s-dlg)
 - [Relationship to ERF and MOD](#relationship-to-erf-and-mod)
-- [Implementation details](#implementation-details)
+- [Cross-reference: implementations](#cross-reference-implementations)
 
 ---
 
@@ -988,7 +988,7 @@ RIM is appropriate to read and edit when you are working directly with shipped m
 
 ## File structure overview
 
-A RIM file is a **self-contained** archive: each stored resource has a [ResRef](GFF-File-Format#gff-data-types), a **resource type** id, and raw **payload bytes**. There is **no** separate [KEY](Container-Formats#key) file and **no** localized description block like ERF’s optional string list.
+A RIM file is a **self-contained** archive: each stored resource has a [ResRef](Concepts#resref-resource-reference), a **resource type** id, and raw **payload bytes**. There is **no** separate [KEY](Container-Formats#key) file and **no** localized description block like ERF's optional string list.
 
 At a high level:
 
@@ -1079,7 +1079,7 @@ For a side-by-side narrative aimed at ERF readers, see [RIM versus ERF](Containe
 
 ---
 
-## Implementation details
+## Cross-reference: implementations
 
 **Cross-reference implementations (line anchors are against `master` and may drift):**
 
