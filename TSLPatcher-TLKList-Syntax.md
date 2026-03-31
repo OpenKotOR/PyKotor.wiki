@@ -14,7 +14,10 @@ TSLPatcher's [TLK](TLK-File-Format) modification system provides several [KEY](K
 
 - **Avoid distributing large files**: The [`dialog.tlk`](TLK-File-Format) file is approximately 10 MB. Instead of distributing the entire modified file, TSLPatcher allows you to add only your new entries, significantly reducing mod file size.
 
-- **Memory system integration**: TSLPatcher keeps StrRefs of newly added entries in memory, allowing you to insert those StrRefs into [2DA](2DA-File-Format) and [GFF files](GFF-File-Format) as needed. For example, if you add the name of a new force power to [`dialog.tlk`](TLK-File-Format), TSLPatcher can memorize the [StrRef](TLK-File-Format#string-references-strref) the name string ended up as, and insert that value into the "name" column in `spells.2da`.
+- **Memory system integration**: TSLPatcher keeps StrRefs of newly added entries in memory, allowing you to insert those StrRefs as needed into:
+  - [2DA](2DA-File-Format) tables
+  - [GFF files](GFF-File-Format)
+  For example, if you add the name of a new force power to [`dialog.tlk`](TLK-File-Format), TSLPatcher can memorize the [StrRef](TLK-File-Format#string-references-strref) the name string ended up as, and insert that value into the "name" column in `spells.2da`.
 
 - **Cross-section token usage**: [StrRef](TLK-File-Format#string-references-strref) tokens created in `[TLKList]` can be used throughout other sections:
   - In `[2DAList]` to assign stringrefs to [2DA](2DA-File-Format) cells
@@ -134,7 +137,9 @@ The ChangeEdit application provides a user-friendly [GUI](GFF-File-Format#gui-gr
 4. **Select entries**: Select an entry you wish TSLPatcher to add to [`dialog.tlk`](TLK-File-Format)
 5. **Add to list**: Press the left arrow icon (←) to add the entry to the list on the left
 6. **Token creation**: Take note of the value in the left column, which should look like `StrRef0` for the first entry, with an incrementing number (`StrRef1`, `StrRef2`, etc.) for each subsequent entry
-7. **Use tokens**: This token (e.g., `StrRef0`) is what you'll use in the [2DA](2DA-File-Format) and [GFF](GFF-File-Format) sections to assign the resulting [StrRef](TLK-File-Format#string-references-strref) value to a [2DA](2DA-File-Format) cell or [GFF](GFF-File-Format) field
+7. **Use tokens**: This token (e.g., `StrRef0`) is what you'll use in other sections to assign the resulting [StrRef](TLK-File-Format#string-references-strref) value:
+   - [2DA](2DA-File-Format) cells (`[2DAList]`)
+   - [GFF](GFF-File-Format) fields (`[GFFList]`)
 
 **Manual Editing**: While ChangeEdit provides a [GUI](GFF-File-Format#gui-graphical-user-interface) interface, you can also edit the `changes.ini` file directly with any text editor (Notepad, VS Code, etc.). The INI format is plain text and human-readable.
 
@@ -413,7 +418,10 @@ TSLPatcher Execution Order (v1.2.8+):
 6. [SSFList]         - Modify soundset files
 ```
 
-**Note**: In TSLPatcher v1.2.8b0 (2006-08-06), the processing order was changed so that [TLK](TLK-File-Format) Appending happens before Install List. According to the official change log, this allows [ERF](ERF-File-Format)/MOD/[RIM](RIM-File-Format) files to be placed in their proper locations before [GFF](GFF-File-Format) and script compilation sections run, so modified files can be saved into those container files.
+**Note**: In TSLPatcher v1.2.8b0 (2006-08-06), the processing order was changed so that [TLK](TLK-File-Format) Appending happens before Install List. According to the official change log, this allows [MOD](ERF-File-Format), [ERF](ERF-File-Format), or [RIM](RIM-File-Format) files to be placed in their proper locations before later sections run, so modified files can be saved into those container files. Those later sections include:
+
+- [GFF](GFF-File-Format) patching
+- Script compilation
 
 **Older TSLPatcher versions** (before 1.2.8) processed InstallList before TLKList.
 
@@ -438,21 +446,32 @@ HoloPatcher Execution Order:
 
 **TSLPatcher's reasoning** (TLKList --> InstallList):
 
-- Allows [ERF](ERF-File-Format)/MOD/[RIM](RIM-File-Format) files to be placed before [GFF](GFF-File-Format)/Compile sections that save into them
+- Allows [MOD](ERF-File-Format), [ERF](ERF-File-Format), and [RIM](RIM-File-Format) files to be placed before sections that save into them ([GFF](GFF-File-Format) and Compile)
 
 **HoloPatcher's reasoning** (InstallList --> TLKList):
 
 - ✅ **More flexible**: Users can install a custom base [`dialog.tlk`](TLK-File-Format) file via InstallList, then [TLK](TLK-File-Format) appending modifies it
 - ✅ **Better for testing**: Allows installing known-good [TLK files](TLK-File-Format) before appending new entries
-- ✅ **Preserves dependencies**: [TLK](TLK-File-Format) entries are still processed before [2DA](2DA-File-Format)/[GFF](GFF-File-Format)/Compile/[SSF](SSF-File-Format) sections that reference them
+- ✅ **Preserves dependencies**: [TLK](TLK-File-Format) entries are still processed before sections that reference them:
+  - [2DA](2DA-File-Format)
+  - [GFF](GFF-File-Format)
+  - Compile
+  - [SSF](SSF-File-Format)
 - ✅ **More intuitive**: file installation happens first, then modifications are applied
 
 **Critical Timing** (applies to both TSLPatcher and HoloPatcher):
 
-- [TLK](TLK-File-Format) entries are added to the destination target [`dialog.tlk`](TLK-File-Format) **before** [2DA](2DA-File-Format) and [GFF](GFF-File-Format) modifications
+- [TLK](TLK-File-Format) entries are added to the destination target [`dialog.tlk`](TLK-File-Format) **before** these modifications run:
+
+  - [2DA](2DA-File-Format)
+  - [GFF](GFF-File-Format)
 - This ensures stringrefs/[TLK](TLK-File-Format) entries are available when referenced by other sections
 - Script compilation happens **after** [TLK](TLK-File-Format) processing, so `#[StrRef](TLK-File-Format#string-references-strref)#` tokens can be resolved
-- Tokens are substituted in [2DA](2DA-File-Format), [GFF](GFF-File-Format), and script files after [TLK](TLK-File-Format) entries have been appended
+- Tokens are substituted after [TLK](TLK-File-Format) entries have been appended in:
+
+  - [2DA](2DA-File-Format)
+  - [GFF](GFF-File-Format)
+  - Script files
 
 ## file structure
 
@@ -668,7 +687,7 @@ AppendFile1=another.tlk
 
 **Solutions**:
 
-- Ensure values are valid integers for [StrRef](TLK-File-Format#string-references-strref)/AppendFile mappings
+- Ensure values are valid integers for [StrRef](TLK-File-Format#string-references-strref) mappings and for AppendFile mappings
 - Check that numeric keys can be parsed as integers if using numeric format
 - Verify no extra spaces or invalid characters
 
@@ -892,7 +911,14 @@ StrRef2=2
 # Memory: memory.memory_str[10] = new_stringref (from dialog.tlk append)
 ```
 
-**[KEY](KEY-File-Format) Points**: See [How Token Creation Works](#how-token-creation-works) and [Memory System](#memory-system) for details. Tokens are available for use in `[2DAList]`, `[GFFList]`, and `[CompileList]` sections.
+**[KEY](KEY-File-Format) Points**:
+
+- See [How Token Creation Works](#how-token-creation-works) for token lifecycle
+- See [Memory System](#memory-system) for StrRef retention
+- Tokens are available for use in these sections:
+  - `[2DAList]`
+  - `[GFFList]`
+  - `[CompileList]`
 
 ### Processing Flow
 
@@ -936,7 +962,7 @@ StrRef2=2
 **TSLPatcher v1.2.8b0 (2006-08-06)**:
 
 - Changed processing order: [TLK](TLK-File-Format) Appending now happens before Install List
-- This allows [ERF](ERF-File-Format)/MOD/[RIM](RIM-File-Format) files to be placed before [GFF](GFF-File-Format) and script compilation sections run
+- This allows [MOD](ERF-File-Format), [ERF](ERF-File-Format), or [RIM](RIM-File-Format) files to be placed before [GFF](GFF-File-Format) and script compilation sections run
 
 **TSLPatcher v1.2.8b8 (2006-12-02)**:
 
@@ -946,7 +972,9 @@ StrRef2=2
 
 - [TLK-File-Format](TLK-File-Format) -- Talk table structure and StrRef
 - [TSLPatcher's Official Readme](TSLPatcher's-Official-Readme) -- General TSLPatcher and ChangeEdit
-- [TSLPatcher 2DAList Syntax](TSLPatcher-2DAList-Syntax) -- Modify [2DA](2DA-File-Format) with [StrRef](TLK-File-Format#string-references-strref) tokens
+- [TSLPatcher 2DAList Syntax](TSLPatcher-2DAList-Syntax)
+  - Merge rows in [2DA](2DA-File-Format) tables
+  - Pipe memorized [StrRef](TLK-File-Format#string-references-strref) tokens into those cells
 - [TSLPatcher GFFList Syntax](TSLPatcher-GFFList-Syntax) -- Modify [GFF](GFF-File-Format) with StrRef tokens
 - [TSLPatcher SSFList Syntax](TSLPatcher-SSFList-Syntax) -- Modify soundset files with StrRef tokens
 - [TSLPatcher InstallList Syntax](TSLPatcher-InstallList-Syntax) -- Install files and script compilation

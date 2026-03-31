@@ -1,5 +1,7 @@
 # TSLPatcher v1.2.10b1 (mod installer) - Complete Thread Container
 
+_This page is a preserved historical archive. Use it for provenance, release-history context, and original discussion, but keep modern narrative summaries on the current workflow and syntax pages rather than copying large portions of the thread into them._
+
 **Source:** LucasForums Container - <https://lucasforumscontainer.com/thread/149285-tslpatcher-v1210b1-mod-installer>
 
 **Note: LucasForums Container Project**
@@ -27,23 +29,23 @@ ChangeEdit is a support utility, used to create TSLPatcher configuration files w
 
 It can, in general terms:
 
-- Add new entries to the [dialog.tlk](TLK-File-Format) file, so you won't have to distribute the whole 10 MB file with a mod, and make it compatible with other mods adding new entries.
+- Add new entries to the [dialog.tlk](Audio-and-Localization-Formats#tlk) file, so you won't have to distribute the whole 10 MB file with a mod, and make it compatible with other mods adding new entries.
 
 - Modify and add new lines and columns to [2DA files](2DA-File-Format) that might already exist in the user's override folder, allowing different mods to modify the same [2DA file](2DA-File-Format) with less risk of causing incompatibility.
 
-- Modify values in fields and add new fields to [GFF](GFF-File-Format) format files (UT\*, [DLG](GFF-File-Format#dlg-dialogue), [JRL](GFF-File-Format#jrl-journal), [GIT](GFF-File-Format#git-game-instance-template), are, [IFO](GFF-File-Format#ifo-module-info) etc...) that might already exist in the user's override folder or inside [ERF](ERF-File-Format)/[RIM](RIM-File-Format) containers. Again to reduce incompatibility when different mods need to do things to the same file.
+- Modify values in fields and add new fields to [GFF](GFF-File-Format) format files (UT\*, [DLG](GFF-File-Format#dlg-dialogue), [JRL](GFF-File-Format#jrl-journal), [GIT](GFF-File-Format#git-game-instance-template), are, [IFO](GFF-File-Format#ifo-module-info) etc...) that might already exist in the user's override folder or inside [ERF](Container-Formats#erf)/[RIM](Container-Formats#rim) containers. Again to reduce incompatibility when different mods need to do things to the same file.
 
-- Dynamically assign StrRefs from your new [dialog.tlk](TLK-File-Format) entries to [2DA](2DA-File-Format), [GFF](GFF-File-Format), [NSS](NSS-File-Format) and [SSF](SSF-File-Format) format files, allowing you to use your new [TLK](TLK-File-Format) entries regardless of which [StrRef](TLK-File-Format#string-references-strref) indexes they were added as, through the use of token references. (E.g. add the correct [StrRef](TLK-File-Format#string-references-strref) values to the "name" and "desc" column in [spells.2da](2DA-spells) if you add a new force power.)
+- Dynamically assign StrRefs from your new [dialog.tlk](Audio-and-Localization-Formats#tlk) entries to [2DA](2DA-File-Format), [GFF](GFF-File-Format), [NSS](NSS-File-Format) and [SSF](Audio-and-Localization-Formats#ssf) format files, allowing you to use your new [TLK](Audio-and-Localization-Formats#tlk) entries regardless of which [StrRef](Audio-and-Localization-Formats#string-references-strref) indexes they were added as, through the use of token references. (E.g. add the correct [StrRef](Audio-and-Localization-Formats#string-references-strref) values to the "name" and "desc" column in [spells.2da](2DA-File-Format#spells2da) if you add a new force power.)
 
-- Dynamically assign values from [2DA](2DA-File-Format) and [GFF files](GFF-File-Format) to cells and fields in other [2DA](2DA-File-Format), [GFF](GFF-File-Format) and [NSS files](NSS-File-Format), such as the line numbers from newly added rows in a [2DA file](2DA-File-Format) or the field path label of a newly added field. This can be used to link together files that reference eachother dynamically, regardless of where in the files your additions end up. E.g. linking new heads.2da --> [appearance.2da](2DA-appearance) --> portrait.2da lines together to add a new player appearance. Or linking a new [appearance.2da](2DA-appearance) line for an NPC to the "Appearance\_Type" field in their [UTC](GFF-File-Format#utc-creature) template, just to mention a couple of potential uses.
+- Dynamically assign values from [2DA](2DA-File-Format) and [GFF files](GFF-File-Format) to cells and fields in other [2DA](2DA-File-Format), [GFF](GFF-File-Format) and [NSS files](NSS-File-Format), such as the line numbers from newly added rows in a [2DA file](2DA-File-Format) or the field path label of a newly added field. This can be used to link together files that reference eachother dynamically, regardless of where in the files your additions end up. E.g. linking new heads.2da --> [appearance.2da](2DA-File-Format#appearance2da) --> portrait.2da lines together to add a new player appearance. Or linking a new [appearance.2da](2DA-File-Format#appearance2da) line for an NPC to the "Appearance\_Type" field in their [UTC](GFF-File-Format#utc-creature) template, just to mention a couple of potential uses.
 
-- Insert [StrRef](TLK-File-Format#string-references-strref) or [2DA](2DA-File-Format)/[GFF](GFF-File-Format) token values into scripts and recompile those scripts automatically with the correct values. (E.g. adding new Force Powers with an impact script that needs to know which lines in [spells.2da](2DA-spells) the new powers are defined at.)
+- Insert [StrRef](Audio-and-Localization-Formats#string-references-strref) or [2DA](2DA-File-Format)/[GFF](GFF-File-Format) token values into scripts and recompile those scripts automatically with the correct values. (E.g. adding new Force Powers with an impact script that needs to know which lines in [spells.2da](2DA-File-Format#spells2da) the new powers are defined at.)
 
-- Dynamically modify SSF (Soundset) files to point to new entries you have added to [dialog.tlk](TLK-File-Format).
+- Dynamically modify SSF (Soundset) files to point to new entries you have added to [dialog.tlk](Audio-and-Localization-Formats#tlk).
 
-- Automatically put other files that does not need to be modified into the correct folder within your game folder (e.g. "Override", "Modules", "StreamMusic" etc...), or inside [ERF](ERF-File-Format) or [RIM](RIM-File-Format) format container files existing in any of those folders.
+- Automatically put other files that does not need to be modified into the correct folder within your game folder (e.g. "Override", "Modules", "StreamMusic" etc...), or inside [ERF](Container-Formats#erf) or [RIM](Container-Formats#rim) format container files existing in any of those folders.
 
-- Insert modified [GFF files](GFF-File-Format) into a [RIM](RIM-File-Format) or [ERF](ERF-File-Format) format file ([ERF](ERF-File-Format), MOD, SAV etc), found in the game folder or any of its sub-folders, or modify existing files already found in that destination file. Recompiled [NCS](NCS-File-Format) script files can also be inserted into [RIM](RIM-File-Format) and [ERF](ERF-File-Format) format files (but only overwrite, not modify existing scripts with the same name).
+- Insert modified [GFF files](GFF-File-Format) into a [RIM](Container-Formats#rim) or [ERF](Container-Formats#erf) format file ([ERF](Container-Formats#erf), MOD, SAV etc), found in the game folder or any of its sub-folders, or modify existing files already found in that destination file. Recompiled [NCS](NCS-File-Format) script files can also be inserted into [RIM](Container-Formats#rim) and [ERF](Container-Formats#erf) format files (but only overwrite, not modify existing scripts with the same name).
 
 - Make unaltered backup copies of any files it modifies or overwrites, making it a little easier to uninstall a mod again.
 
@@ -57,7 +59,7 @@ It cannot, in no uncertain terms:
 
 - Resolve naming/priority conflicts resulting from placing several variants of files with the same name in different sub-folders inside the override folder. It will always assume that all files it is supposed to modify are located directly in the override folder and not in any subfolders to avoid ambiguous situations.
 
-- Modify files held inside [BIF files](BIF-File-Format) in the game, since [KEY](KEY-File-Format)/[BIF files](BIF-File-Format) work pretty much the same as the override folder in most cases, and editing the [KEY](KEY-File-Format)/[BIF](BIF-File-Format) data can lead to problems. This does of course not prevent you from extracting whatever files you need from the [BIF](BIF-File-Format) data in advance and put them in the TSLPatcher's data folder.
+- Modify files held inside [BIF files](Container-Formats#bif) in the game, since [KEY](Container-Formats#key)/[BIF files](Container-Formats#bif) work pretty much the same as the override folder in most cases, and editing the [KEY](Container-Formats#key)/[BIF](Container-Formats#bif) data can lead to problems. This does of course not prevent you from extracting whatever files you need from the [BIF](Container-Formats#bif) data in advance and put them in the TSLPatcher's data folder.
 
 A few quick "how to" examples:
 
@@ -69,7 +71,7 @@ Q: I get a RichEdit line insertion error when trying to install mods. What's wro
 
 A: It seems a few people have odd versions of the RichEdit DLL files installed in their system that doesn't play nice with the colored text box component TSLPatcher uses. To work around this you could try to replace the RichEd DLL files with versions that should work. Extract the two DLL files from this container (<http://www.starwarsknights.com/forumdl/richedlibraries.rar>) and put them in your Windows\\Windows32 folder. Move existing files with those names to a safe location first so you can restore them if this causes other problems! Do not overwrite them!
 
-Alternatively, if you don't want to mess with your DLL files, you could force TSLPatcher to use a plain text box for status messages rather than the colored/formatted one. To do this, use Notepad to open the changes.ini file found inside the tslpatchdata folder that came with the mod you wish to install. Under the \[Settings\] section, change the value of the [KEY](KEY-File-Format) PlaintextLog from 0 to 1.
+Alternatively, if you don't want to mess with your DLL files, you could force TSLPatcher to use a plain text box for status messages rather than the colored/formatted one. To do this, use Notepad to open the changes.ini file found inside the tslpatchdata folder that came with the mod you wish to install. Under the \[Settings\] section, change the value of the [KEY](Container-Formats#key) PlaintextLog from 0 to 1.
 
 Q: I'm not seeing any Install Mod button, and the text field in the TSLPatcher window seems to extend behind the window boundraries.
 
@@ -79,9 +81,9 @@ Q: When trying to install a mod it complains that it's not a valid installation 
 
 A: Make sure you are selecting the folder the game is installed in, not the override folder, when the TSLPatcher asks you where to install the mod.
 
-Q: When trying to install a mod it complains that access was denied to the [dialog.tlk](TLK-File-Format) file.
+Q: When trying to install a mod it complains that access was denied to the [dialog.tlk](Audio-and-Localization-Formats#tlk) file.
 
-A: Make sure that your [dialog.tlk](TLK-File-Format) file is not write protected. This file is found in the same folder as the swkotor.exe binary. To check if it's write protected and undo it, right-click on the file, pick Properties in the context menu and uncheck the write protected checkbox.
+A: Make sure that your [dialog.tlk](Audio-and-Localization-Formats#tlk) file is not write protected. This file is found in the same folder as the swkotor.exe binary. To check if it's write protected and undo it, right-click on the file, pick Properties in the context menu and uncheck the write protected checkbox.
 
 \* \* \*
 
@@ -94,7 +96,7 @@ EDIT(2006-12-12) Uploaded TSLPatcher v1.2.8b10 hopefully making the Require file
 
 EDIT(2006-12-10) Uploaded TSLPatcher v1.2.8b9 fixing a bug with the patcher not checking for required file if using multiple setups and auto-detecting the game install location. Thanks to Darkkender for pointing this out.
 
-EDIT(2006-12-02) Uploaded TSLPatcher v1.2.8b8, which contains fixes for two bugs that sneaked their way into version 1.2.8b6. The bugs would cause installation to abort if the [dialog.tlk](TLK-File-Format) file was write protected, or if copying a [2DA](2DA-File-Format) line and using a high() token to assign a new value to a column of the new line. Thanks to DarthCyclopsRLZ for pointing out these bugs.
+EDIT(2006-12-02) Uploaded TSLPatcher v1.2.8b8, which contains fixes for two bugs that sneaked their way into version 1.2.8b6. The bugs would cause installation to abort if the [dialog.tlk](Audio-and-Localization-Formats#tlk) file was write protected, or if copying a [2DA](2DA-File-Format) line and using a high() token to assign a new value to a column of the new line. Thanks to DarthCyclopsRLZ for pointing out these bugs.
 
 EDIT(2006-10-03) Uploaded TSLPatcher v1.2.8b6, which contains a whole bunch of bug fixes and some new features. Please see this post for details (<http://www.lucasforums.com/showpost.php?p=2186813&postcount=210>).
 
@@ -104,9 +106,9 @@ EDIT(2006-08-28) TSLPatcher v1.2.8b3 uploaded, this hopefully fixes the occasion
 
 EDIT(2006-08-09) TSLPatcher v1.2.8b2 uploaded. This version fixes a bug with the RIM handling class which caused the game to have trouble loading RIMs modified by the Patcher, caused by an error in the RIM specifications I had at my disposal. The game should now properly load modified RIM files without problems.
 
-EDIT(2006-08-09) TSLPatcher v1.2.8b1 and ChangeEdit v1.0.4b8 uploaded. This version allows the "Install" function to place files into [ERF](ERF-File-Format)/[RIM](RIM-File-Format) containers, allows options for renaming files during installation, and adds a "config summary" button to the main TSLPatcher window.
+EDIT(2006-08-09) TSLPatcher v1.2.8b1 and ChangeEdit v1.0.4b8 uploaded. This version allows the "Install" function to place files into [ERF](Container-Formats#erf)/[RIM](Container-Formats#rim) containers, allows options for renaming files during installation, and adds a "config summary" button to the main TSLPatcher window.
 
-EDIT(2006-08-06) TSLPatcher v1.2.8b0 and ChangeEdit v1.0.4b7 uploaded. This version changes how the [ERF](ERF-File-Format) handling functionality works to make it more useful. See this post (<http://www.lucasforums.com/showpost.php?p=2144898&postcount=181>) for more info.
+EDIT(2006-08-06) TSLPatcher v1.2.8b0 and ChangeEdit v1.0.4b7 uploaded. This version changes how the [ERF](Container-Formats#erf) handling functionality works to make it more useful. See this post (<http://www.lucasforums.com/showpost.php?p=2144898&postcount=181>) for more info.
 
 EDIT(2006-07-25) TSLPatcher v1.2.7b9 and ChangeEdit v1.0.4b6 uploaded. This version has some changed made to the Add/Modify [GFF](GFF-File-Format) field functionality, allowing to to be used to insert new conversation branched into [DLG](GFF-File-Format#dlg-dialogue) files. Various minor user interface changes have also been made.
 
@@ -122,7 +124,7 @@ EDIT(2006-03-25) Updated ChangeEdit to v1.0.3a with [GFF](GFF-File-Format) Compa
 
 EDIT(2006-03-19) Updated TSLPatcher to v1.2.6a (wip v2), which fixes a bug that would prevent the script compilation function to work properly on Windows 98 and Windows 2000 computers.
 
-EDIT(2006-03-09) Uploaded new test version, TSLPatcher v1.2.6a (WIP v1) with added support for modifying [SSF](SSF-File-Format) Soundset files with dynamic StrRefs for added [TLK](TLK-File-Format) entries. See this post (<http://64.20.36.211/showpost.php?p=2041981&postcount=159>) for a little more detail.
+EDIT(2006-03-09) Uploaded new test version, TSLPatcher v1.2.6a (WIP v1) with added support for modifying [SSF](Audio-and-Localization-Formats#ssf) Soundset files with dynamic StrRefs for added [TLK](Audio-and-Localization-Formats#tlk) entries. See this post (<http://64.20.36.211/showpost.php?p=2041981&postcount=159>) for a little more detail.
 
 EDIT(2006-02-03) I've uploaded a new test version, TSLPatcher v.1.2.5a, which has some limited ERF (e.g. module file) packing functionality added. See this post (<http://64.20.36.211/showpost.php?p=2010175&postcount=150>) for more details.
 
@@ -189,9 +191,9 @@ This is what has changed since the first release, snipped from the Readme:
 TSLPatcher v1.1.1b
 ------------------------
 
-- Added a new Setting that when set will make the Patcher run in Installer mode instead. When doing this, the Patcher will not ask for each individual file. It will only ask the user for the folder where the game is installed, and then automatically use the [dialog.tlk](TLK-File-Format) file found in that folder, and the override folder located there. If no Override folder exists within the selected folder, one will be created. The patcher will then check the Override folder for the presence of any of the files (except [dialog.tlk](TLK-File-Format) of course) it should modify. If present, it will modify those existing files. If the files are not present, the Patcher will look in the "tslpatchdata" folder for the file, which will then be copied to Override and modified there. Thus, when using the Patcher in Installer mode, all data files that make up your mod should be put in the "tslpatchdata" folder (except [dialog.tlk](TLK-File-Format)). In the case of [2DA files](2DA-File-Format), don't put the modified version here, put an unaltered copy of the [2DA files](2DA-File-Format) in "tslpatchdata". They will only be used if the user doesn't already have a custom version of that file in their Override folder.
+- Added a new Setting that when set will make the Patcher run in Installer mode instead. When doing this, the Patcher will not ask for each individual file. It will only ask the user for the folder where the game is installed, and then automatically use the [dialog.tlk](Audio-and-Localization-Formats#tlk) file found in that folder, and the override folder located there. If no Override folder exists within the selected folder, one will be created. The patcher will then check the Override folder for the presence of any of the files (except [dialog.tlk](Audio-and-Localization-Formats#tlk) of course) it should modify. If present, it will modify those existing files. If the files are not present, the Patcher will look in the "tslpatchdata" folder for the file, which will then be copied to Override and modified there. Thus, when using the Patcher in Installer mode, all data files that make up your mod should be put in the "tslpatchdata" folder (except [dialog.tlk](Audio-and-Localization-Formats#tlk)). In the case of [2DA files](2DA-File-Format), don't put the modified version here, put an unaltered copy of the [2DA files](2DA-File-Format) in "tslpatchdata". They will only be used if the user doesn't already have a custom version of that file in their Override folder.
 
-- Added a bare bones file "installer" feature to allow the Patcher to also install files it shouldn't modify. All files must be located within the "tslpatchdata" folder, and will be copied to the specified folder within the main Game folder the user has selected (override in most cases). This will only work when the patcher runs in Installer mode. Intended to allow the patcher to fully install a mod into the game, not just the files that it should modify. Useful for things like [textures](TPC-File-Format), icons, unmodified scripts etc.
+- Added a bare bones file "installer" feature to allow the Patcher to also install files it shouldn't modify. All files must be located within the "tslpatchdata" folder, and will be copied to the specified folder within the main Game folder the user has selected (override in most cases). This will only work when the patcher runs in Installer mode. Intended to allow the patcher to fully install a mod into the game, not just the files that it should modify. Useful for things like [textures](Texture-Formats#tpc), icons, unmodified scripts etc.
 
 - Added support for the orientation and position type of fields (that I missed earlier) when modifying [GFF](GFF-File-Format) fields. If you wish to use it for whatever reason, orientation is set as four decimal values separated by a | character. position works the same, but is three numbers instead of four. For example:
 
@@ -206,7 +208,7 @@ TalkEd v0.9.9b
 - Added new option in the Search dialog to search for each word individually. Checking this box and typing "vogga dance" as criteria would match the string "Do you wish to dance for vogga?" for example.
 
 - Fixed some annoying behavior in the list when adding new entries. The list should now display all new entries that have been added since the current file was loaded (or created in case it is a new file) when a new entry has been added.
-- Added support for associating TalkEd with [TLK files](TLK-File-Format) in the Windows Explorer. If a [TLK files](TLK-File-Format) is drag-n-dropped on the TalkEd icon, that file will be opened. If TalkEd is associated with [TLK files](TLK-File-Format), doubleclicking a [TLK file](TLK-File-Format) will open it in TalkEd.
+- Added support for associating TalkEd with [TLK files](Audio-and-Localization-Formats#tlk) in the Windows Explorer. If a [TLK files](Audio-and-Localization-Formats#tlk) is drag-n-dropped on the TalkEd icon, that file will be opened. If TalkEd is associated with [TLK files](Audio-and-Localization-Formats#tlk), doubleclicking a [TLK file](Audio-and-Localization-Formats#tlk) will open it in TalkEd.
 
 ChangeEdit v0.9.3b
 -------------------------
@@ -233,5 +235,5 @@ _Note: The complete thread container continues with 260+ posts across all 6 page
 ### See also
 
 - [TSLPatcher's Official Readme](TSLPatcher's-Official-Readme) -- Current TSLPatcher documentation
-- [HoloPatcher README for Mod Developers](HoloPatcher-README-for-mod-developers) -- PyKotor patcher; [Installing Mods with HoloPatcher](Installing-Mods-with-HoloPatcher) -- User guide
-- [TLK-File-Format](TLK-File-Format), [2DA-File-Format](2DA-File-Format), [GFF-File-Format](GFF-File-Format) -- Patched resources
+- [HoloPatcher README for Mod Developers](HoloPatcher#mod-developers) -- PyKotor patcher; [Installing Mods with HoloPatcher](HoloPatcher#installing-mods) -- User guide
+- [TLK-File-Format](Audio-and-Localization-Formats#tlk), [2DA-File-Format](2DA-File-Format), [GFF-File-Format](GFF-File-Format) -- Patched resources

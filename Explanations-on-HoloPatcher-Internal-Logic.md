@@ -1,14 +1,25 @@
-_This page describes the internal logic and some nuances of the patcher. If you're just getting started with HoloPatcher, please visit [Installing Mods with HoloPatcher](https://github.com/OldRepublicDevs/PyKotor/wiki/Installing-Mods-with-HoloPatcher)_
+_This page is for people who need to understand how HoloPatcher actually works under the hood. If you just want to install a mod, start with [Installing Mods with HoloPatcher](https://github.com/OldRepublicDevs/PyKotor/wiki/Installing-Mods-with-HoloPatcher)._
 
-Generally speaking, HoloPatcher is composed of three main parts:
+HoloPatcher is best understood as three cooperating layers:
 
 - the [UI/Interface](https://github.com/OldRepublicDevs/PyKotor/blob/92f5fb81a7b9642085c67b7b48ddd50f2df4378d/Tools/HoloPatcher/src/holopatcher/__main__.py)
 - the [ConfigReader](https://github.com/OldRepublicDevs/PyKotor/blob/92f5fb81a7b9642085c67b7b48ddd50f2df4378d/Libraries/PyKotor/src/pykotor/tslpatcher/reader.py#L129)
 - the [Patcher](https://github.com/OldRepublicDevs/PyKotor/blob/92f5fb81a7b9642085c67b7b48ddd50f2df4378d/Libraries/PyKotor/src/pykotor/tslpatcher/patcher.py) (see [The Patch Routine](#the-patch-routine))
 
+Together, those layers parse installer configuration, build an ordered list of patch operations, and apply them against a target game installation with backup and logging behavior that is intentionally close to classic TSLPatcher semantics.
+
+## Verified against source files
+
+- [Tools/HoloPatcher/src/holopatcher/__main__.py](https://github.com/OldRepublicDevs/PyKotor/blob/92f5fb81a7b9642085c67b7b48ddd50f2df4378d/Tools/HoloPatcher/src/holopatcher/__main__.py)
+- [Tools/HoloPatcher/src/holopatcher/app.py](https://github.com/OldRepublicDevs/PyKotor/blob/92f5fb81a7b9642085c67b7b48ddd50f2df4378d/Tools/HoloPatcher/src/holopatcher/app.py)
+- [Tools/HoloPatcher/src/holopatcher/cli.py](https://github.com/OldRepublicDevs/PyKotor/blob/92f5fb81a7b9642085c67b7b48ddd50f2df4378d/Tools/HoloPatcher/src/holopatcher/cli.py)
+- [Libraries/PyKotor/src/pykotor/tslpatcher/reader.py](https://github.com/OldRepublicDevs/PyKotor/blob/92f5fb81a7b9642085c67b7b48ddd50f2df4378d/Libraries/PyKotor/src/pykotor/tslpatcher/reader.py)
+- [Libraries/PyKotor/src/pykotor/tslpatcher/patcher.py](https://github.com/OldRepublicDevs/PyKotor/blob/92f5fb81a7b9642085c67b7b48ddd50f2df4378d/Libraries/PyKotor/src/pykotor/tslpatcher/patcher.py)
+- [Libraries/PyKotor/src/pykotor/tslpatcher/mods](https://github.com/OldRepublicDevs/PyKotor/tree/92f5fb81a7b9642085c67b7b48ddd50f2df4378d/Libraries/PyKotor/src/pykotor/tslpatcher/mods)
+
 ## Toolchain flow (high-level)
 
-End-to-end story: **Holocron Toolset** (and other editors) produce assets; **HoloPatcher** INI describes install and merge steps; **players** run HoloPatcher against the **game root**; **PyKotor CLI** and **KotorDiff** support headless packaging and regression diffs; **KotORModSync** optionally helps manage multi-mod setups. This stack is **complementary**—not a requirement to drop other tools. Reader-facing overview and “when to use what”: [Home — KotOR modding toolchain](Home#documentation).
+End-to-end story: **Holocron Toolset** and other editors produce assets; **HoloPatcher** INI describes install and merge steps; **players** run HoloPatcher against the **game root**; **PyKotor CLI** and **KotorDiff** support headless packaging and regression diffs; **KotORModSync** optionally helps manage multi-mod setups. This stack is complementary, not exclusive. Reader-facing overview and “when to use what” lives on [Home — KotOR modding toolchain](Home#documentation).
 
 ```mermaid
 flowchart LR
@@ -36,7 +47,9 @@ source code @ [Tools/HoloPatcher/src](https://github.com/OldRepublicDevs/PyKotor
 
 This is a simple **GUI interface** to _HoloPatcher_. What you'll find here:
 
-- Tools such as [_fix iOS case sensitivity_](https://github.com/OldRepublicDevs/PyKotor/blob/92f5fb81a7b9642085c67b7b48ddd50f2df4378d/Tools/HoloPatcher/src/holopatcher/app.py#L970) and [_fix permissions_](https://github.com/OldRepublicDevs/PyKotor/blob/92f5fb81a7b9642085c67b7b48ddd50f2df4378d/Tools/HoloPatcher/src/holopatcher/app.py#L970)
+- Tools such as:
+  - [_fix iOS case sensitivity_](https://github.com/OldRepublicDevs/PyKotor/blob/92f5fb81a7b9642085c67b7b48ddd50f2df4378d/Tools/HoloPatcher/src/holopatcher/app.py#L970)
+  - [_fix permissions_](https://github.com/OldRepublicDevs/PyKotor/blob/92f5fb81a7b9642085c67b7b48ddd50f2df4378d/Tools/HoloPatcher/src/holopatcher/app.py#L970)
 - Top Menu options (discord links, about, help, etc)
 - Loading Mod Path/Game paths into comboboxes
 - [CLI parsing](https://github.com/OldRepublicDevs/PyKotor/blob/92f5fb81a7b9642085c67b7b48ddd50f2df4378d/Tools/HoloPatcher/src/holopatcher/__main__.py#L73)
@@ -72,11 +85,22 @@ The patcher itself handles all the errors/output/modifications of the patches ac
 
 source code @ [pykotor.tslpatcher.mods](https://github.com/OldRepublicDevs/PyKotor/tree/92f5fb81a7b9642085c67b7b48ddd50f2df4378d/Libraries/PyKotor/src/pykotor/tslpatcher/mods)
 
-Each file represents a different patch list such as [[GFFList]](https://github.com/OldRepublicDevs/PyKotor/blob/92f5fb81a7b9642085c67b7b48ddd50f2df4378d/Libraries/PyKotor/src/pykotor/tslpatcher/mods/[GFF](GFF-File-Format).py) [[CompileList]](https://github.com/OldRepublicDevs/PyKotor/blob/92f5fb81a7b9642085c67b7b48ddd50f2df4378d/Libraries/PyKotor/src/pykotor/tslpatcher/mods/[NSS](NSS-File-Format).py) [[SSFList]](https://github.com/OldRepublicDevs/PyKotor/blob/92f5fb81a7b9642085c67b7b48ddd50f2df4378d/Libraries/PyKotor/src/pykotor/tslpatcher/mods/[SSF](SSF-File-Format).py) etc.
+Each Python module under `tslpatcher/mods` implements a different patch list. Examples:
+
+- [GFFList](TSLPatcher-GFFList-Syntax) — [`gff.py`](https://github.com/OldRepublicDevs/PyKotor/blob/92f5fb81a7b9642085c67b7b48ddd50f2df4378d/Libraries/PyKotor/src/pykotor/tslpatcher/mods/gff.py)
+- [CompileList](TSLPatcher's-Official-Readme) (NSS compile) — [`nss.py`](https://github.com/OldRepublicDevs/PyKotor/blob/92f5fb81a7b9642085c67b7b48ddd50f2df4378d/Libraries/PyKotor/src/pykotor/tslpatcher/mods/nss.py)
+- [SSFList](TSLPatcher's-Official-Readme) — [`ssf.py`](https://github.com/OldRepublicDevs/PyKotor/blob/92f5fb81a7b9642085c67b7b48ddd50f2df4378d/Libraries/PyKotor/src/pykotor/tslpatcher/mods/ssf.py)
+- [2DAList](TSLPatcher-2DAList-Syntax) — [`twoda.py`](https://github.com/OldRepublicDevs/PyKotor/blob/92f5fb81a7b9642085c67b7b48ddd50f2df4378d/Libraries/PyKotor/src/pykotor/tslpatcher/mods/twoda.py)
+- [TLKList](TSLPatcher-TLKList-Syntax) — [`tlk.py`](https://github.com/OldRepublicDevs/PyKotor/blob/92f5fb81a7b9642085c67b7b48ddd50f2df4378d/Libraries/PyKotor/src/pykotor/tslpatcher/mods/tlk.py)
+- [HACKList](TSLPatcher-HACKList-Syntax) / NCS — [`ncs.py`](https://github.com/OldRepublicDevs/PyKotor/blob/92f5fb81a7b9642085c67b7b48ddd50f2df4378d/Libraries/PyKotor/src/pykotor/tslpatcher/mods/ncs.py)
+- [InstallList](TSLPatcher-InstallList-Syntax) — [`install.py`](https://github.com/OldRepublicDevs/PyKotor/blob/92f5fb81a7b9642085c67b7b48ddd50f2df4378d/Libraries/PyKotor/src/pykotor/tslpatcher/mods/install.py)
 
 As can be seen each class inherits [PatcherModifications](https://github.com/OldRepublicDevs/PyKotor/blob/92f5fb81a7b9642085c67b7b48ddd50f2df4378d/Libraries/PyKotor/src/pykotor/tslpatcher/mods/template.py#L25). This causes the following behavior:
 
-- Each patch list will always contain the same [TSLPatcher exclamation-point variables](https://github.com/OldRepublicDevs/PyKotor/blob/92f5fb81a7b9642085c67b7b48ddd50f2df4378d/Libraries/PyKotor/src/pykotor/tslpatcher/mods/template.py#L53). Some patch lists may have different handling of each variable ([example1](https://github.com/OldRepublicDevs/PyKotor/blob/92f5fb81a7b9642085c67b7b48ddd50f2df4378d/Libraries/PyKotor/src/pykotor/tslpatcher/mods/tlk.py#L40), [example2](https://github.com/OldRepublicDevs/PyKotor/blob/92f5fb81a7b9642085c67b7b48ddd50f2df4378d/Libraries/PyKotor/src/pykotor/tslpatcher/mods/ncs.py#L69)), this shows that everything follows more-or-less the same patch routine, which we will talk about in the next section:
+- Each patch list will always contain the same [TSLPatcher exclamation-point variables](https://github.com/OldRepublicDevs/PyKotor/blob/92f5fb81a7b9642085c67b7b48ddd50f2df4378d/Libraries/PyKotor/src/pykotor/tslpatcher/mods/template.py#L53). Some patch lists may have different handling of each variable. Examples:
+  - [TLK handling](https://github.com/OldRepublicDevs/PyKotor/blob/92f5fb81a7b9642085c67b7b48ddd50f2df4378d/Libraries/PyKotor/src/pykotor/tslpatcher/mods/tlk.py#L40)
+  - [NCS handling](https://github.com/OldRepublicDevs/PyKotor/blob/92f5fb81a7b9642085c67b7b48ddd50f2df4378d/Libraries/PyKotor/src/pykotor/tslpatcher/mods/ncs.py#L69)
+  This shows that everything follows more-or-less the same patch routine, which we will talk about in the next section:
 
 ## The Patch Routine
 
@@ -150,7 +174,12 @@ class OverrideType:
     RENAME = "rename"  # Rename the file in the Override folder with the 'old_' prefix. Also logs a warning.
 ```
 
-Capsule formats: [ERF / MOD](ERF-File-Format) and [RIM](RIM-File-Format) ([comparison](ERF-File-Format#rim-versus-erf)).
+Capsule formats:
+
+- [ERF / MOD](ERF-File-Format)
+- [RIM](RIM-File-Format)
+
+[RIM versus ERF](ERF-File-Format#rim-versus-erf) compares the on-disk layouts.
 
 source code @ [tslpatcher.mods.template](https://github.com/OldRepublicDevs/PyKotor/blob/92f5fb81a7b9642085c67b7b48ddd50f2df4378d/Libraries/PyKotor/src/pykotor/tslpatcher/mods/template.py#L25)
 
@@ -166,6 +195,9 @@ source code @ [tslpatcher.mods.template](https://github.com/OldRepublicDevs/PyKo
 
 ### See also
 
-- [Installing Mods with HoloPatcher](Installing-Mods-with-HoloPatcher) -- User installation; [HoloPatcher README for Mod Developers](HoloPatcher-README-for-mod-developers) -- Mod development
-- [TSLPatcher's Official Readme](TSLPatcher's-Official-Readme) -- TSLPatcher syntax; [TSLPatcher GFFList Syntax](TSLPatcher-GFFList-Syntax), [TSLPatcher InstallList Syntax](TSLPatcher-InstallList-Syntax) -- Patch list docs
-- [KEY-File-Format](KEY-File-Format) -- Resource resolution
+- [Installing Mods with HoloPatcher](Installing-Mods-with-HoloPatcher) — User installation
+- [HoloPatcher README for Mod Developers](HoloPatcher-README-for-mod-developers) — Mod development
+- [TSLPatcher's Official Readme](TSLPatcher's-Official-Readme) — TSLPatcher syntax
+- [TSLPatcher GFFList Syntax](TSLPatcher-GFFList-Syntax)
+- [TSLPatcher InstallList Syntax](TSLPatcher-InstallList-Syntax)
+- [KEY-File-Format](KEY-File-Format) — Resource resolution

@@ -6,7 +6,9 @@ This guide explains how to install files using TSLPatcher syntax. For general TS
 
 **Cross-reference:**
 
-- [th3w1zard1/TSLPatcher](https://github.com/th3w1zard1/TSLPatcher) — original Perl TSLPatcher (stoffe lineage)
+- **th3w1zard1/TSLPatcher** — original Perl TSLPatcher (stoffe lineage)
+
+  - Canonical (th3w1zard1/TSLPatcher): <https://github.com/th3w1zard1/TSLPatcher/tree/ad04700a47086c25e1c6ef4b4961f76dfa8cc6a5>
 - [`Tools/HolocronToolset/src/toolset/gui/dialogs/install_mod.py`](https://github.com/OldRepublicDevs/PyKotor/blob/master/Tools/HolocronToolset/src/toolset/gui/dialogs/install_mod.py) - HoloPatcher [GUI](GFF-File-Format#gui-graphical-user-interface) implementation
 - [`KotOR.js/src/manager/`](https://github.com/KobaltBlu/KotOR.js/tree/master/src/manager) - TypeScript mod management (different approach)
 
@@ -21,7 +23,7 @@ This guide explains how to install files using TSLPatcher syntax. For general TS
 
 ## Overview
 
-The `[InstallList]` section in TSLPatcher's changes.ini file enables you to copy files from your mod's `tslpatchdata` folder to their proper location in the game installation. This includes installing files to folders (such as `Override`, `Modules`, `StreamVoice`, etc.) or directly into [ERF](ERF-File-Format)/[RIM](RIM-File-Format)/MOD container files. Unlike other patch lists, InstallList is designed for copying files that haven't been modified by other sections.
+The `[InstallList]` section in TSLPatcher's changes.ini file enables you to copy files from your mod's `tslpatchdata` folder to their proper location in the game installation. This includes installing files to folders (such as `Override`, `Modules`, `StreamVoice`, etc.) or directly into module capsules ([MOD](ERF-File-Format), [ERF](ERF-File-Format), or [RIM](RIM-File-Format)). Unlike other patch lists, InstallList is designed for copying files that haven't been modified by other sections.
 
 **Important:** Do **not** add any files that have been modified by any of the other sections ([GFFList](TSLPatcher-GFFList-Syntax), CompileList, [2DAList](TSLPatcher-2DAList-Syntax), etc.) to the InstallList, or the modified files might be overwritten! The other sections already handle saving files to their proper locations. The only exception to this is [ERF files](ERF-File-Format) which have had files added to them by those sections. They must still be added to the InstallList to be put in their proper places.
 
@@ -282,7 +284,7 @@ File0=file2.mod
 
 ## Installing to Containers
 
-InstallList supports installing files directly into [ERF](ERF-File-Format)/MOD/[RIM](RIM-File-Format) container files. This is done by specifying the container file path (relative to the game folder) as the destination.
+InstallList supports installing files directly into [MOD](ERF-File-Format), [ERF](ERF-File-Format), or [RIM](RIM-File-Format) container files. This is done by specifying the container file path (relative to the game folder) as the destination.
 
 ### Container file Syntax
 
@@ -413,7 +415,7 @@ In this example:
 
 ## Override type Handling
 
-When installing files to containers ([ERF](ERF-File-Format)/MOD/[RIM](RIM-File-Format)), there's a potential conflict: a file might already exist in the Override folder with the same name. The `!OverrideType` setting controls how this conflict is handled:
+When installing files to containers ([MOD](ERF-File-Format), [ERF](ERF-File-Format), or [RIM](RIM-File-Format)), there's a potential conflict: a file might already exist in the Override folder with the same name. The `!OverrideType` setting controls how this conflict is handled:
 
 | value | Behavior | Description |
 |-------|----------|-------------|

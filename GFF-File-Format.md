@@ -1,16 +1,16 @@
-# KotOR GFF file format Documentation
+# GFF — Generic File Format
 
-This document describes the GFF (Generic File Format) used in Knights of the Old Republic (KotOR) and The Sith Lords (TSL). GFF is BioWare's binary container for structured game data: areas, creatures, items, dialogues, placeables, triggers, and more. **Audience:** modders editing or creating GFF-based resources, and developers implementing read/write support.
+The Generic File Format (GFF) is the all-purpose binary container used to store structured game data in Knights of the Old Republic and The Sith Lords. Nearly every non-script, non-texture resource the engine reads at runtime is a GFF file: area definitions, creature templates, item blueprints, dialogue trees, journal entries, placeables, triggers, waypoints, and user interface layouts. The format was designed for rapid iteration — new fields can be added to any resource type without breaking backward compatibility, because readers simply skip labels they do not recognize.
 
-**Official Bioware Documentation:** For the authoritative Bioware Aurora Engine GFF format specification, see [Bioware Aurora GFF Format](Bioware-Aurora-GFF) and [Bioware Aurora Common GFF Structs](Bioware-Aurora-CommonGFFStructs).
+GFF is shared across BioWare's Aurora engine family. The [official BioWare GFF specification](Bioware-Aurora-Core-Formats#gff) describes the original container design; KotOR and TSL build on that same structure with game-specific field schemas, resource subtypes, and modding workflows. For the common GFF struct schemas shared across area and module files, see [Bioware Aurora Common GFF Structs](Bioware-Aurora-Module-and-Area#commongffstructs).
 
-**For mod developers:** To modify GFF files in your mods, see the [TSLPatcher GFFList Syntax Guide](TSLPatcher-GFFList-Syntax). For general modding information, see [HoloPatcher README for Mod Developers](HoloPatcher-README-for-mod-developers).
+Like all game resources, GFF files are resolved through the standard [resource resolution order](Concepts#resource-resolution-order): the engine checks the [override folder](Concepts#override-folder) first, then the active [MOD/ERF](Container-Formats#erf) module capsule, then [KEY/BIF](Container-Formats#key) base data. Modders can therefore shadow any vanilla GFF by placing a replacement in override or inside a module `.mod` file (see [Mod Creation Best Practices](Mod-Creation-Best-Practices#file-priority-and-where-to-put-your-files)). For merge-safe field-level edits, use [TSLPatcher/HoloPatcher GFFList syntax](TSLPatcher-GFF-Syntax#gfflist-syntax) instead of full-file replacement.
 
-**Related formats:** GFF files often reference other formats such as [2DA files](2DA-File-Format) for configuration data, [TLK files](TLK-File-Format) for text strings, [MDL/MDX files](MDL-MDX-File-Format) for 3D [models](MDL-MDX-File-Format), and [NCS files](NCS-File-Format) for scripts. Loading any GFF (ARE, DLG, UTC, UTI, etc.) uses the same [resource resolution order](Concepts#resource-resolution-order) as other resources: override, then loaded MOD/SAV, then KEY/BIF. **Modder note:** Tools like KotOR Tool, K-GFF, and Holocron Toolset edit GFF; TSLPatcher/HoloPatcher [GFFList](TSLPatcher-GFFList-Syntax) can add or modify fields but not remove structs—see [Mod-Creation-Best-Practices](Mod-Creation-Best-Practices#removing-gff-structs-when-patchers-cannot) for script-based removal. [Concepts](Concepts) defines GFF and related terms. **Historical tooling:** LucasForums Archive — [K-GFF (GFF editor) v1.3.0 thread](https://www.lucasforumsarchive.com/thread/149407); Deadly Stream — [TOOL: K-GFF](https://deadlystream.com/topic/3770-toolk-gff/) and [file listing](https://deadlystream.com/files/file/719-k-gff/) (dated community context; this wiki + Holocron remain the practical references for format semantics).
+GFF files work alongside [2DA](2DA-File-Format) configuration tables, [TLK](Audio-and-Localization-Formats#tlk) localized strings, [MDL/MDX](MDL-MDX-File-Format) 3D models, and [NCS](NCS-File-Format) compiled scripts. Historical editors include K-GFF ([LucasForums thread](https://www.lucasforumsarchive.com/thread/149407), [Deadly Stream listing](https://deadlystream.com/files/file/719-k-gff/)) and KotOR Tool; for current editing, use [Holocron Toolset](Holocron-Toolset-Getting-Started).
 
 ## Table of Contents
 
-- [KotOR GFF file format Documentation](#kotor-gff-file-format-documentation)
+- GFF — Generic File Format
   - Table of Contents
   - [File structure overview](#file-structure-overview)
     - [GFF as a Universal Container](#gff-as-a-universal-container)
@@ -56,52 +56,78 @@ This document describes the GFF (Generic File Format) used in Knights of the Old
 
 ## File structure overview
 
-GFF files use a hierarchical structure with structs containing fields, which can be simple values or nested structs and lists. The format supports version V3.2 (KotOR) and later versions (V3.3, V4.0, V4.1) used in other BioWare games.
+A GFF file is a hierarchical tree of structs, fields, and lists. Each struct contains named fields; each field holds either a simple value (integer, float, string) or a reference to a nested struct or list of structs. This recursive design means the same binary container can represent a creature with an inventory of items, a dialogue tree with branching replies, or an area definition with dozens of placed objects — all without changing the file format itself.
 
-### GFF as a Universal Container
+### GFF as a universal container
 
-GFF is BioWare's universal container format for structured game data. Think of it as a binary JSON or XML with strong typing:
+The format provides several properties that made it practical for rapid game development:
 
-**Advantages:**
+- **Type safety**: every field carries an explicit data type, so readers can validate structure without external schemas.
+- **Compact binary encoding**: significantly smaller than equivalent XML or JSON, which mattered for CD-based distribution.
+- **Direct memory mapping**: the offset-based layout allows fast load without full parsing.
+- **Backward and forward compatibility**: readers skip unknown labels, so adding a new field to a creature template does not break older tools or saves.
 
-- **type Safety**: Each field has an explicit data type (unlike text formats)
-- **Compact**: Binary encoding is much smaller than equivalent XML/JSON
-- **Fast**: Direct memory mapping without parsing overhead
-- **Hierarchical**: Natural representation of nested game data
-- **Extensible**: New fields can be added without breaking compatibility
+The engine uses the four-character file type signature (e.g. `UTC `, `DLG `, `ARE `) plus the version tag `V3.2` to identify GFF content. The same binary layout serves all of these resource types:
 
 **Common Uses:**
 
-- Character/Creature templates ([UTC](GFF-File-Format#utc-creature), [UTP](GFF-File-Format#utp-placeable), [UTD](GFF-File-Format#utd-door), [UTE](GFF-File-Format#ute-encounter), etc.)
-- Area definitions (are, [GIT](GFF-File-Format#git-game-instance-template), [IFO](GFF-File-Format#ifo-module-info))
+- Character/Creature templates:
+
+  - [UTC](GFF-File-Format#utc-creature)
+  - [UTP](GFF-File-Format#utp-placeable)
+  - [UTD](GFF-File-Format#utd-door)
+  - [UTE](GFF-File-Format#ute-encounter)
+  - Other UT* templates as needed
+
+- Area definitions:
+
+  - ARE
+  - [GIT](GFF-File-Format#git-game-instance-template)
+  - [IFO](GFF-File-Format#ifo-module-info)
 - Dialogue trees ([DLG](GFF-File-Format#dlg-dialogue))
 - Quest journals ([JRL](GFF-File-Format#jrl-journal))
 - Module information ([IFO](GFF-File-Format#ifo-module-info))
 - Save game state (SAV files contain GFF resources)
 - User interface layouts ([GUI](GFF-File-Format#gui-graphical-user-interface))
 
-Every `.utc` ([UTC](GFF-File-Format#utc-creature)), `.uti` ([UTI](GFF-File-Format#uti-item)), `.dlg` ([DLG](GFF-File-Format#dlg-dialogue)), `.are` (are), and dozens of other KotOR file types are GFF files with different file type signatures and field schemas.
+Many KotOR file types are GFF containers with different signatures and field schemas, for example:
 
-**Implementation (PyKotor):** [`resource/formats/gff/`](https://github.com/OldRepublicDevs/PyKotor/tree/master/Libraries/PyKotor/src/pykotor/resource/formats/gff/) — binary read [`GFFBinaryReader.load` L82+](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/gff/io_gff.py#L82), write [`GFFBinaryWriter.write` L355+](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/gff/io_gff.py#L355); data model [`GFF` L509+](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/gff/gff_data.py#L509), [`GFFStruct` L689+](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/gff/gff_data.py#L689); XML/JSON/Twine variants in `io_gff_xml`, `io_gff_json`, `io_gff_twine`.
+- `.utc` ([UTC](GFF-File-Format#utc-creature))
+- `.uti` ([UTI](GFF-File-Format#uti-item))
+- `.dlg` ([DLG](GFF-File-Format#dlg-dialogue))
+- `.are` (ARE)
+
+Dozens of other extensions are documented across this wiki.
+
+**Implementation (PyKotor):**
+
+- package: [`resource/formats/gff/`](https://github.com/OldRepublicDevs/PyKotor/tree/master/Libraries/PyKotor/src/pykotor/resource/formats/gff/)
+- binary read [`GFFBinaryReader.load` L82+](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/gff/io_gff.py#L82)
+- write [`GFFBinaryWriter.write` L355+](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/gff/io_gff.py#L355)
+- data model [`GFF` L509+](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/gff/gff_data.py#L509)
+- [`GFFStruct` L689+](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/gff/gff_data.py#L689)
+- XML/JSON/Twine variants in `io_gff_xml`, `io_gff_json`, `io_gff_twine`
 
 **Cross-reference (other implementations):**
 
 | Project | Path | Role |
 |---------|------|------|
-| [reone](https://github.com/modawan/reone) | [`gffreader.cpp`](https://github.com/modawan/reone/blob/master/src/libs/resource/format/gffreader.cpp), [`gffwriter.cpp`](https://github.com/modawan/reone/blob/master/src/libs/resource/format/gffwriter.cpp), [`gff.cpp`](https://github.com/modawan/reone/blob/master/src/libs/resource/gff.cpp) | C++ reader/writer |
+| [reone](https://github.com/modawan/reone) | [`gffreader.cpp`](https://github.com/modawan/reone/blob/master/src/libs/resource/format/gffreader.cpp) | C++ reader |
+| [reone](https://github.com/modawan/reone) | [`gffwriter.cpp`](https://github.com/modawan/reone/blob/master/src/libs/resource/format/gffwriter.cpp) | C++ writer |
+| [reone](https://github.com/modawan/reone) | [`gff.cpp`](https://github.com/modawan/reone/blob/master/src/libs/resource/gff.cpp) | core GFF types |
 | [xoreos](https://github.com/xoreos/xoreos) | [`gff3file.cpp`](https://github.com/xoreos/xoreos/blob/master/src/aurora/gff3file.cpp) | Aurora GFF3 |
-| [KotOR.js](https://github.com/KobaltBlu/KotOR.js) | [`GFFObject.ts` L24+](https://github.com/KobaltBlu/KotOR.js/blob/master/src/resource/GFFObject.ts#L24) | TypeScript parser |
-| [Kotor.NET](https://github.com/NickHugi/Kotor.NET) | [`GFF.cs` L18+](https://github.com/NickHugi/Kotor.NET/blob/master/Kotor.NET/Formats/KotorGFF/GFF.cs#L18) | .NET reader/writer |
+| [KotOR.js](https://github.com/KobaltBlu/KotOR.js) | [`GFFObject.ts` L24+](https://github.com/KobaltBlu/KotOR.js/blob/ea9491d5c783364cf285f178434b84405bee3608/src/resource/GFFObject.ts#L24) | TypeScript parser |
+| [Kotor.NET](https://github.com/NickHugi/Kotor.NET) | [`GFF.cs` L18+](https://github.com/NickHugi/Kotor.NET/blob/6dca4a6a1af2fee6e36befb9a6f127c8ba04d3e2/Kotor.NET/Formats/KotorGFF/GFF.cs#L18) | .NET reader/writer |
 | [KotOR-Unity](https://github.com/reubenduncan/KotOR-Unity) | [`GFFObject.cs`](https://github.com/reubenduncan/KotOR-Unity/blob/master/Assets/Scripts/FileObjects/GFFObject.cs) | C# Unity loader |
 | [xoreos-tools](https://github.com/xoreos/xoreos-tools) | [`gff3file.cpp`](https://github.com/xoreos/xoreos-tools/blob/master/src/aurora/gff3file.cpp) | CLI tools |
 | [bioware-kaitai-formats](https://github.com/OldRepublicDevs/bioware-kaitai-formats) | GFF Kaitai specs | Format specs |
 
 ### See also
 
-- [TSLPatcher GFFList Syntax](TSLPatcher-GFFList-Syntax) - Modding GFF files with TSLPatcher
+- [TSLPatcher GFFList Syntax](TSLPatcher-GFF-Syntax#gfflist-syntax) - Modding GFF files with TSLPatcher
 - [2DA File Format](2DA-File-Format) - Configuration data referenced by GFF files
-- [TLK File Format](TLK-File-Format) - Text strings used by GFF LocalizedString fields
-- [Bioware Aurora GFF Format](Bioware-Aurora-GFF) - Official BioWare specification
+- [TLK File Format](Audio-and-Localization-Formats#tlk) - Text strings used by GFF LocalizedString fields
+- [Bioware Aurora GFF Format](Bioware-Aurora-Core-Formats#gff) - Official BioWare specification
 
 ---
 
@@ -128,7 +154,11 @@ The file header is 56 bytes in size:
 | List indices offset  | UInt32  | 48 (0x30) | 4    | offset to list indices array                  |
 | List indices count   | UInt32  | 52 (0x34) | 4    | Number of list indices                        |
 
-**References:** PyKotor [`io_gff.py` `GFFBinaryReader.load` L82+](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/gff/io_gff.py#L82); [reone](https://github.com/modawan/reone) [`gffreader.cpp` L30–L44](https://github.com/modawan/reone/blob/master/src/libs/resource/format/gffreader.cpp#L30-L44).
+**References:**
+
+- PyKotor [`io_gff.py` `GFFBinaryReader.load` L82+](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/gff/io_gff.py#L82)
+- [reone](https://github.com/modawan/reone)
+- [`gffreader.cpp` L30–L44](https://github.com/modawan/reone/blob/61531089341caf5827abbc54346c8c959b03d449/src/libs/resource/format/gffreader.cpp#L30-L44)
 
 ### Label array
 
@@ -138,7 +168,10 @@ Labels are 16-[byte](https://en.wikipedia.org/wiki/Byte) [null-terminated](https
 | ------ | -------- | ---- | ---------------------------------------------------------------- |
 | Labels | [char](GFF-File-Format#gff-data-types) | 16×N | array of field name labels (null-padded to 16 bytes)            |
 
-**References:** [reone](https://github.com/modawan/reone) [`gffreader.cpp` L151–L154](https://github.com/modawan/reone/blob/master/src/libs/resource/format/gffreader.cpp#L151-L154).
+**References:**
+
+- [reone](https://github.com/modawan/reone)
+- [`gffreader.cpp` L151–L154](https://github.com/modawan/reone/blob/61531089341caf5827abbc54346c8c959b03d449/src/libs/resource/format/gffreader.cpp#L151-L154)
 
 ### Struct array
 
@@ -150,7 +183,10 @@ Each struct entry is 12 bytes:
 | data/offset| UInt32 | 4 (0x04) | 4    | field index (if 1 field) or offset to field indices (if multiple) |
 | field count| UInt32 | 8 (0x08) | 4    | Number of fields in this struct (0, 1, or >1)                   |
 
-**References:** [reone](https://github.com/modawan/reone) [`gffreader.cpp` L40–L62](https://github.com/modawan/reone/blob/master/src/libs/resource/format/gffreader.cpp#L40-L62).
+**References:**
+
+- [reone](https://github.com/modawan/reone)
+- [`gffreader.cpp` L40–L62](https://github.com/modawan/reone/blob/61531089341caf5827abbc54346c8c959b03d449/src/libs/resource/format/gffreader.cpp#L40-L62)
 
 ### field array
 
@@ -162,7 +198,10 @@ Each field entry is 12 bytes:
 | Label index | UInt32 | 4 (0x04) | 4    | index into label array for field name                           |
 | data/offset | UInt32 | 8 (0x08) | 4    | Inline data (simple types) or offset to field data (complex types) |
 
-**References:** [reone](https://github.com/modawan/reone) [`gffreader.cpp` L67–L76](https://github.com/modawan/reone/blob/master/src/libs/resource/format/gffreader.cpp#L67-L76).
+**References:**
+
+- [reone](https://github.com/modawan/reone)
+- [`gffreader.cpp` L67–L76](https://github.com/modawan/reone/blob/61531089341caf5827abbc54346c8c959b03d449/src/libs/resource/format/gffreader.cpp#L67-L76)
 
 ### field data
 
@@ -175,12 +214,15 @@ Complex field types store their data in the field data section:
 | double            | 8 bytes (double)                                                    |
 | string            | 4 bytes length + N bytes string data                                |
 | ResRef            | 1 byte length + N bytes ResRef data (max 16 chars)                  |
-| LocalizedString   | 4 bytes count + N×8 bytes ([Language ID](Concepts#language-ids-kotor) + [StrRef](TLK-File-Format#string-references-strref) pairs)              |
+| LocalizedString   | 4 bytes count + N×8 bytes ([Language ID](Concepts#language-ids-kotor) + [StrRef](Audio-and-Localization-Formats#string-references-strref) pairs)              |
 | Binary            | 4 bytes length + N bytes binary data                                 |
 | Vector3           | 12 bytes (3×float)                                                   |
 | Vector4           | 16 bytes (4×float)                                                   |
 
-**References:** [reone](https://github.com/modawan/reone) [`gffreader.cpp` L78–L146](https://github.com/modawan/reone/blob/master/src/libs/resource/format/gffreader.cpp#L78-L146).
+**References:**
+
+- [reone](https://github.com/modawan/reone)
+- [`gffreader.cpp` L78–L146](https://github.com/modawan/reone/blob/61531089341caf5827abbc54346c8c959b03d449/src/libs/resource/format/gffreader.cpp#L78-L146)
 
 ### field Indices (Multiple Element Map / MultiMap)
 
@@ -188,7 +230,10 @@ When a struct has multiple fields, the struct's data field contains an offset in
 
 **Access Pattern**: When a struct has exactly one field, the struct's data field directly contains the field index. When a struct has more than one field, the data field contains a byte offset into the field indices array, which is an array of uint32 values listing the field indices.
 
-**References:** [xoreos-docs](https://github.com/xoreos/xoreos-docs) [`specs/torlack/itp.html`](https://github.com/xoreos/xoreos-docs/blob/master/specs/torlack/itp.html) — MultiMap, entry/entity access.
+**References:**
+
+- [xoreos-docs](https://github.com/xoreos/xoreos-docs)
+- [`specs/torlack/itp.html`](https://github.com/xoreos/xoreos-docs/blob/master/specs/torlack/itp.html) — MultiMap, entry/entity access
 
 ### List indices
 
@@ -196,7 +241,10 @@ Lists are stored as arrays of struct indices. The list field contains an offset 
 
 **Access Pattern**: For a LIST type field, the field's data/offset value specifies a byte offset into the list indices table. At that offset, the first uint32 is the count of entries, followed by that many uint32 values representing the struct indices.
 
-**References:** [xoreos-docs](https://github.com/xoreos/xoreos-docs) [`specs/torlack/itp.html`](https://github.com/xoreos/xoreos-docs/blob/master/specs/torlack/itp.html) — LIST access.
+**References:**
+
+- [xoreos-docs](https://github.com/xoreos/xoreos-docs)
+- [`specs/torlack/itp.html`](https://github.com/xoreos/xoreos-docs/blob/master/specs/torlack/itp.html) — LIST access
 
 ---
 
@@ -224,13 +272,13 @@ GFF supports the following field types:
 | 15      | List              | 4             | List of structs (offset to list indices stored inline)            |
 | 16      | orientation       | 16            | Quaternion (4×float, stored in field data as Vector4)            |
 | 17      | vector            | 12            | 3D vector (3×float, stored in field data)                       |
-| 18      | [StrRef](TLK-File-Format#string-references-strref)            | 4             | string reference ([TLK](TLK-File-Format) [StrRef](TLK-File-Format#string-references-strref), stored inline as int32)             |
+| 18      | [StrRef](Audio-and-Localization-Formats#string-references-strref)            | 4             | string reference ([TLK](Audio-and-Localization-Formats#tlk) [StrRef](Audio-and-Localization-Formats#string-references-strref), stored inline as int32)             |
 
 **References**
 
 **PyKotor:**
 
-- [`Libraries/PyKotor/src/pykotor/resource/formats/gff/gff_data.py:73-108`](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/gff/gff_data.py#L73-L108) - GFF data type definitions
+- [`Libraries/PyKotor/src/pykotor/resource/formats/gff/gff_data.py:73-108`](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/gff/gff_data.py#L73-L108) - GFF data type definitions
 
 **type Selection Guidelines:**
 
@@ -241,13 +289,17 @@ GFF supports the following field types:
 - Use **double** for high-precision calculations (rare in KotOR)
 - Use **CExoString** for text that doesn't need localization
 - Use **CExoLocString** for player-visible text that should be translated
-- Use **ResRef** for filenames without extensions ([models](MDL-MDX-File-Format), [textures](TPC-File-Format), scripts)
+- Use **ResRef** for filenames without extensions. Typical payloads include:
+
+  - [models](MDL-MDX-File-Format)
+  - [textures](Texture-Formats#tpc)
+  - Scripts and other resources referenced by ResRef
 - Use **Void** for binary blobs like encrypted data or custom structures
 - Use **Struct** for nested objects with multiple fields
 - Use **List** for arrays of structs (inventory items, dialogue replies)
 - Use **vector** for 3D positions and directions
 - Use **orientation** for [quaternion](MDL-MDX-File-Format#node-header) rotations
-- Use **[StrRef](TLK-File-Format#string-references-strref)** for references to [dialog.tlk](TLK-File-Format) entries
+- Use **[StrRef](Audio-and-Localization-Formats#string-references-strref)** for references to [dialog.tlk](Audio-and-Localization-Formats#tlk) entries
 
 **Storage Optimization:**
 
@@ -315,19 +367,19 @@ GFF files are used as containers for various game resource types. Each generic t
 
 ### ARE (Area)
 
-See [ARE (Area)](GFF-ARE) for detailed documentation.
+See [ARE (Area)](GFF-Module-and-Area#are) for detailed documentation.
 
 ### DLG (Dialogue)
 
-See [DLG (Dialogue)](GFF-DLG) for detailed documentation.
+See [DLG (Dialogue)](GFF-Creature-and-Dialogue#dlg) for detailed documentation.
 
 ### FAC (Faction)
 
-See [FAC (Faction)](GFF-FAC) for detailed documentation.
+See [FAC (Faction)](GFF-Items-and-Economy#fac) for detailed documentation.
 
 ### GIT (game instance template)
 
-See [GIT (Game Instance Template)](GFF-GIT) for detailed documentation.
+See [GIT (Game Instance Template)](GFF-Module-and-Area#git) for detailed documentation.
 
 ### GUI (Graphical User Interface)
 
@@ -335,51 +387,51 @@ See [GUI (Graphical User Interface)](GFF-GUI) for detailed documentation.
 
 ### IFO (module info)
 
-See [IFO (Module Info)](GFF-IFO) for detailed documentation.
+See [IFO (Module Info)](GFF-Module-and-Area#ifo) for detailed documentation.
 
 ### JRL (Journal)
 
-See [JRL (Journal)](GFF-JRL) for detailed documentation.
+See [JRL (Journal)](GFF-Items-and-Economy#jrl) for detailed documentation.
 
 ### PTH (Path)
 
-See [PTH (Path)](GFF-PTH) for detailed documentation.
+See [PTH (Path)](GFF-Spatial-Objects#pth) for detailed documentation.
 
 ### UTC (Creature)
 
-See [UTC (Creature)](GFF-UTC) for detailed documentation.
+See [UTC (Creature)](GFF-Creature-and-Dialogue#utc) for detailed documentation.
 
 ### UTD (Door)
 
-See [UTD (Door)](GFF-UTD) for detailed documentation.
+See [UTD (Door)](GFF-Spatial-Objects#utd) for detailed documentation.
 
 ### UTE (Encounter)
 
-See [UTE (Encounter)](GFF-UTE) for detailed documentation.
+See [UTE (Encounter)](GFF-Spatial-Objects#ute) for detailed documentation.
 
 ### UTI (Item)
 
-See [UTI (Item)](GFF-UTI) for detailed documentation.
+See [UTI (Item)](GFF-Items-and-Economy#uti) for detailed documentation.
 
 ### UTM (Merchant)
 
-See [UTM (Merchant)](GFF-UTM) for detailed documentation.
+See [UTM (Merchant)](GFF-Items-and-Economy#utm) for detailed documentation.
 
 ### UTP (Placeable)
 
-See [UTP (Placeable)](GFF-UTP) for detailed documentation.
+See [UTP (Placeable)](GFF-Spatial-Objects#utp) for detailed documentation.
 
 ### UTS (Sound)
 
-See [UTS (Sound)](GFF-UTS) for detailed documentation.
+See [UTS (Sound)](GFF-Spatial-Objects#uts) for detailed documentation.
 
 ### UTT (Trigger)
 
-See [UTT (Trigger)](GFF-UTT) for detailed documentation.
+See [UTT (Trigger)](GFF-Spatial-Objects#utt) for detailed documentation.
 
 ### UTW (Waypoint)
 
-See [UTW (Waypoint)](GFF-UTW) for detailed documentation.
+See [UTW (Waypoint)](GFF-Spatial-Objects#utw) for detailed documentation.
 
 ## Alternative Terminology (Historical)
 
@@ -398,7 +450,10 @@ The following terminology mapping may be helpful when reading older specificatio
 
 **Note**: The first entry in the struct array is always the root of the entire hierarchy. All other structs and fields can be accessed from this root entry.
 
-**References:** [xoreos-docs](https://github.com/xoreos/xoreos-docs) [`specs/torlack/itp.html`](https://github.com/xoreos/xoreos-docs/blob/master/specs/torlack/itp.html) — Torlack GFF/ITP spec.
+**References:**
+
+- [xoreos-docs](https://github.com/xoreos/xoreos-docs)
+- [`specs/torlack/itp.html`](https://github.com/xoreos/xoreos-docs/blob/master/specs/torlack/itp.html) — Torlack GFF/ITP spec
 
 ## field data Access Patterns
 
@@ -415,7 +470,7 @@ Complex types require accessing data from the field data section:
 - **ResRef**: The offset points to a uint8 length (max 16) followed by the resource name bytes (not [null-terminated](https://en.cppreference.com/w/c/string/byte)).
 - **LocalizedString (CExoLocString)**: The offset points to a structure containing:
   - uint32: Total size (not including this count)
-  - int32: [StrRef](TLK-File-Format#string-references-strref) ID ([dialog.tlk](TLK-File-Format) reference, -1 if none)
+  - int32: [StrRef](Audio-and-Localization-Formats#string-references-strref) ID ([dialog.tlk](Audio-and-Localization-Formats#tlk) reference, -1 if none)
   - uint32: Number of language-specific strings
   - For each language string (if count > 0):
     - uint32: Language ID ([Concepts](Concepts#language-ids-kotor))
@@ -430,26 +485,32 @@ Complex types require accessing data from the field data section:
 - **Struct (CAPREF)**: The field's data/offset contains a struct index (not an offset). This references a struct in the struct array.
 - **List**: The field's data/offset contains a byte offset into the list indices array. At that offset, the first uint32 is the entry count, followed by that many uint32 struct indices.
 
-**References:** [xoreos-docs](https://github.com/xoreos/xoreos-docs) [`specs/torlack/itp.html`](https://github.com/xoreos/xoreos-docs/blob/master/specs/torlack/itp.html) — access patterns, code examples.
+**References:**
+
+- [xoreos-docs](https://github.com/xoreos/xoreos-docs)
+- [`specs/torlack/itp.html`](https://github.com/xoreos/xoreos-docs/blob/master/specs/torlack/itp.html) — access patterns, code examples
 
 ## Implementation Details
 
 | Component | PyKotor path | Line reference |
 |-----------|--------------|----------------|
-| Binary read | `io_gff.py` | [`GFFBinaryReader.load` L82+](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/gff/io_gff.py#L82) |
-| Binary write | `io_gff.py` | [`GFFBinaryWriter.write` L345+](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/gff/io_gff.py#L345) |
-| GFF data model | `gff_data.py` | [`GFF` L509+](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/gff/gff_data.py#L509) |
-| GFFStruct | `gff_data.py` | [L689+](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/gff/gff_data.py#L689) |
+| Binary read | `io_gff.py` | [`GFFBinaryReader.load` L82+](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/gff/io_gff.py#L82) |
+| Binary write | `io_gff.py` | [`GFFBinaryWriter.write` L345+](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/gff/io_gff.py#L345) |
+| GFF data model | `gff_data.py` | [`GFF` L509+](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/gff/gff_data.py#L509) |
+| GFFStruct | `gff_data.py` | [L689+](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/gff/gff_data.py#L689) |
 
 ### See also
 
-- [GFF-ARE](GFF-ARE), [GFF-DLG](GFF-DLG), [GFF-IFO](GFF-IFO), [GFF-UTI](GFF-UTI), [GFF-UTC](GFF-UTC), [GIT](GFF-File-Format#git-game-instance-template) -- GFF-based game resources
-- [TSLPatcher GFFList Syntax](TSLPatcher-GFFList-Syntax) -- Patching GFF via HoloPatcher/TSLPatcher
+- [GFF-ARE](GFF-Module-and-Area#are)
+- [GFF-DLG](GFF-Creature-and-Dialogue#dlg)
+- [GFF-IFO](GFF-Module-and-Area#ifo)
+- [GFF-UTI](GFF-Items-and-Economy#uti)
+- [GFF-UTC](GFF-Creature-and-Dialogue#utc)
+- [GIT](GFF-File-Format#git-game-instance-template) -- GFF-based game resources
+- [TSLPatcher GFFList Syntax](TSLPatcher-GFF-Syntax#gfflist-syntax) -- Patching GFF via HoloPatcher/TSLPatcher
 - [Resource formats and resolution](Resource-Formats-and-Resolution#resource-type-identifiers) -- Hex resource type IDs (ResRef + type in archives)
-- [KEY-File-Format](KEY-File-Format) -- Resource resolution
-- [Bioware-Aurora-GFF](Bioware-Aurora-GFF) -- Aurora GFF specification
+- [KEY-File-Format](Container-Formats#key) -- Resource resolution
+- [Bioware-Aurora-GFF](Bioware-Aurora-Core-Formats#gff) -- Aurora GFF specification
 - [Community sources and archives](Home#community-sources-and-archives) -- DeadlyStream, forums for GFF structure and modding
 
 ---
-
-This documentation aims to provide a comprehensive overview of the KotOR GFF file format, focusing on the detailed file structure and data formats used within the games.

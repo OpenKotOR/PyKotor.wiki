@@ -1,7 +1,5 @@
 # Tutorial: Creating custom robes
 
-*This tutorial is merged from the Holocron Toolset in-app help (Tools/HolocronToolset/src/toolset/help/tutorials/).*
-
 This tutorial covers creating a new, custom-textured robe and adding it to the game. The steps use KotOR 1 but are very similar for TSL.
 
 ## Step 1: Extract Resources
@@ -50,10 +48,10 @@ Copy all files into your game's **override** folder. In-game, use the cheat **gi
 
 ### See also
 
-- [GFF-UTI](GFF-UTI) -- Item (UTI) format
-- [TPC-File-Format](TPC-File-Format) -- Textures
+- [Tutorial: Creating a new store](Tutorial-Creating-a-New-Store) -- Store and dialogue workflow
+- [Tutorial: Area transitions](Tutorial-Area-Transitions) -- Connecting areas with doors and triggers
+- [Tutorial: Creating static cameras](Tutorial-Creating-Static-Cameras) -- Camera placement in modules
+- [GFF-UTI](GFF-Items-and-Economy#uti) -- Item (UTI) format
+- [TPC-File-Format](Texture-Formats#tpc) -- Textures
 - [Mod Creation Best Practices](Mod-Creation-Best-Practices) -- Override and compatibility
 - [Concepts](Concepts#override-folder) -- Override folder
-- [Home — toolchain overview](Home#documentation) -- When to use HoloPatcher vs CLI vs diff tools
-- [HoloPatcher README for Mod Developers](HoloPatcher-README-for-mod-developers) -- Shipping a patcher-based mod
-- [Concepts — module packaging](Concepts#module-packaging-for-mod-authors-override-vs-modules) -- When override alone is not enough

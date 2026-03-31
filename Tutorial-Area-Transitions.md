@@ -1,7 +1,5 @@
 # Tutorial: Area transitions
 
-*This tutorial is merged from the Holocron Toolset in-app help (Tools/HolocronToolset/src/toolset/help/tutorials/).*
-
 This tutorial shows how to link two modules with area transitions. You will:
 
 - Create a new module with the Map Builder
@@ -93,9 +91,11 @@ You should be able to move between the Jedi Enclave and the new module via the d
 
 ### See also
 
+- [Tutorial: Creating a new store](Tutorial-Creating-a-New-Store) -- Store and dialogue workflow
+- [Tutorial: Creating static cameras](Tutorial-Creating-Static-Cameras) -- Camera placement in modules
+- [Tutorial: Creating custom robes](Tutorial-Creating-Custom-Robes) -- Item creation and texture workflow
 - [Indoor Map Builder User Guide](Indoor-Map-Builder-User-Guide) -- Building Modules
 - [Area Modding and Room Transitions](Area-Modding-and-Room-Transitions) -- LYT/VIS/WOK concepts; Deadly Stream workflows (e.g. [Adding Rooms to a Module](https://deadlystream.com/topic/8517-adding-existing-rooms-to-a-module/)) are **community context**, not engine SSOT
 - [GFF-UTD](GFF-File-Format#utd-door) -- Door instances and links
-- [GFF-UTT](GFF-UTT) -- Trigger format
-- [GFF-UTW](GFF-File-Format#utw-waypoint) -- Waypoints
+- [GFF-UTT](GFF-Spatial-Objects#utt) -- Trigger format
 - [GFF-GIT](GFF-File-Format#git-game-instance-template) -- Placing instances
