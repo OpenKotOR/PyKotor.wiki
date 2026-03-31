@@ -114,12 +114,7 @@ The file header is 64 bytes in size:
 
 **Note on Header Variations**: **[xoreos-docs](https://github.com/xoreos/xoreos-docs)**: [`specs/torlack/key.html`](https://github.com/xoreos/xoreos-docs/blob/master/specs/torlack/key.html) (Tim Smith/Torlack's reverse-engineered documentation) shows the header ending at offset `0x0040` with unknown values at offset `0x0018`. The structure shown here (with *Build Year*/*Build Day* and *Reserved* fields) matches the actual *KotOR KEY* File Format.
 
-**References**
-
-**Vendor Implementations:**
-
-- [Kotor.NET `KEYBinaryStructure.cs` L17–L114](https://github.com/NickHugi/Kotor.NET/blob/6dca4a6a1af2fee6e36befb9a6f127c8ba04d3e2/Kotor.NET/Formats/KotorKEY/KEYBinaryStructure.cs#L17-L114) — .NET *KEY* binary layout (`FileRoot` constructor walks BIF list, filename table, then keys).
-- [xoreos-docs Torlack `key.html`](https://github.com/xoreos/xoreos-docs/blob/master/specs/torlack/key.html) — historical community *KEY* write-up (header details may differ slightly from KotOR on-disk layout above).
+The same overall KEY layout is also visible in Kotor.NET's binary structure reader ([KEYBinaryStructure.cs L17-L114](https://github.com/NickHugi/Kotor.NET/blob/6dca4a6a1af2fee6e36befb9a6f127c8ba04d3e2/Kotor.NET/Formats/KotorKEY/KEYBinaryStructure.cs#L17-L114)) and the Torlack/xoreos historical notes ([specs/torlack/key.html](https://github.com/xoreos/xoreos-docs/blob/master/specs/torlack/key.html)).
 
 ### File Table
 
@@ -165,11 +160,7 @@ The drive system was originally designed so the engine could:
 - Optimize installation by allowing users to choose what to install vs. run from [CD](https://en.wikipedia.org/wiki/Compact_disc)
 - Support partial installs to save disk space (common in the early 2000s)
 
-**References**
-
-**Vendor Implementations:**
-
-- [reone `keyreader.cpp` `loadFiles` / `readFileEntry` L41–L66](https://github.com/modawan/reone/blob/61531089341caf5827abbc54346c8c959b03d449/src/libs/resource/format/keyreader.cpp#L41-L66) — file table and filename resolution.
+That filename-table and drive-flag record layout is directly reflected in reone's KEY reader ([keyreader.cpp `loadFiles` / `readFileEntry` L41-L66](https://github.com/modawan/reone/blob/61531089341caf5827abbc54346c8c959b03d449/src/libs/resource/format/keyreader.cpp#L41-L66)).
 
 ### Filename Table
 
