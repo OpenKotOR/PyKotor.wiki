@@ -814,7 +814,7 @@ input fields may be dimmed down or enabled.
 
 ##### 3.4.2.2. Label
 
-type in the label of your new field here. A label is an identifier [KEY](Container-Formats#key) used to retrieve the value
+type in the label of your new field here. A label is an identifier key used to retrieve the value
 from the [GFF file](GFF-File-Format). A label can be at most 16 characters long, may only contain alphanumerical
 characters and no spaces. Labels must be unique on each level of the [GFF](GFF-File-Format) tree (i.e. within the
 same STRUCT), but may be named identically in separate parts of the field tree. All fields must
@@ -1213,7 +1213,7 @@ format would get messed up and only the text before the first LF/CR would be
 added to the [GFF files](GFF-File-Format). Now all the text should be properly added. Updated
 both TSLPatcher and ChangeEdit to fix this. INI config files already broken
 by this bug can be fixed manually by making sure all the text in following a
-lang# [KEY](Container-Formats#key) is on the same line in the INI file, and then insert <#LF#> where a new
+lang# key is on the same line in the INI file, and then insert <#LF#> where a new
 line should be. E.g...
 lang0=The quick brown fox<#LF#><#LF#>jumps over the lazy dog!
 ...would end up like this in the [GFF](GFF-File-Format) substring after patching:
@@ -1268,20 +1268,20 @@ Added the HackList modifiers to the Configuration Summary display. Added
 name of source file if different from the destination file name (configured with
 the new !SourceFile and !SaveAs keys).
 
-Added an optional !OverrideType [KEY](Container-Formats#key) to the [filename] sections of files
+Added an optional !OverrideType key to the [filename] sections of files
 to be saved into [ERF](Container-Formats#erf) or [RIM](Container-Formats#rim) files. If set it can determine how TSLPatcher
 should react if a file with the same name already exists in the override folder
-(and thus would make the game not use the one in the [ERF](Container-Formats#erf) or [RIM](Container-Formats#rim)). This [KEY](Container-Formats#key) can
+(and thus would make the game not use the one in the [ERF](Container-Formats#erf) or [RIM](Container-Formats#rim)). This key can
 hold one of three values: ignore (default behavior), warn (post a warning in the
 progress log) or rename (add a old_ prefix to the name of the file in the
 override folder to deactivate it).
 
-Added an optional !DefaultDestination [KEY](Container-Formats#key) to the [CompileList] section
+Added an optional !DefaultDestination key to the [CompileList] section
 which will determine where the [NCS files](NCS-File-Format) should be put if no specific
-destination has been set. Default value if the [KEY](Container-Formats#key) is left out is the override
+destination has been set. Default value if the key is left out is the override
 folder as before. In addition to override it can be set the the relative path (from
 the game folder) and name of an [ERF](Container-Formats#erf) or [RIM](Container-Formats#rim) file to insert the scripts into. This
-value can then be overridden with the !Destination [KEY](Container-Formats#key) for individual files as
+value can then be overridden with the !Destination key for individual files as
 before.
 
 Optimized speed and efficiency of storing many recompiled [NCS files](NCS-File-Format) into an
@@ -1399,7 +1399,7 @@ as keys must always come below the Add field section in which they are set).
 The main TSLPatcher window now shows the installation path both when
 reading it from the registry and when then user has selected it.
 
-Added a "!SourceFile" special [KEY](Container-Formats#key) to all sections except:
+Added a "!SourceFile" special key to all sections except:
 
 - [TLK](Audio-and-Localization-Formats#tlk)
 - [2DA](2DA-File-Format)
@@ -1418,12 +1418,12 @@ manually.
 
 2006-07-08
 Some improvements to the user interface of ChangeEdit. The
-"ExclusiveColumn" [KEY](Container-Formats#key) now has a text box of its own and is not added to the
+"ExclusiveColumn" key now has a text box of its own and is not added to the
 column list. Column labels are now loaded into the dropdown boxed in the
 Add/Copy [2DA](2DA-File-Format) line editors automatically if the [2DA](2DA-File-Format) file exists in the same folder
 as the changes.ini file (usually tslpatchdata). Fixed TSLPatcher to display the
 folder installation will be made to in the statusbar if the "Let user select" option
-is not set. Modified TSLPatcher to allow the "ExclusiveColumn" [KEY](Container-Formats#key) to occur
+is not set. Modified TSLPatcher to allow the "ExclusiveColumn" key to occur
 anywhere in a [2DA](2DA-File-Format) modifier section, not just at the top, to eliminate a potential
 source for errors.
 
@@ -1433,7 +1433,7 @@ source for errors.
 Added option for the Patcher to look up the game folder locations in the
 Registry instead of asking the user for the location. Two new keys under the
 [Settings] section determine if this is active. If LookupGameFolder is set to 1 the
-game paths will be looked up in the registry. If the LookupGameNumber [KEY](Container-Formats#key) is set
+game paths will be looked up in the registry. If the LookupGameNumber key is set
 to 1 the path to KotOR1 will be looked up, if set to 2 KotOR2:TSL will be used.
 
 ### Change Log for Version 1.2.7b4 (REL)
@@ -1492,7 +1492,7 @@ Added functionality for the Patcher process [NSS files](NSS-File-Format) for tok
 compile them with NWNNSSComp.exe.
 
  2006-01-14
-Added "ScriptCompilerFlags" [KEY](Container-Formats#key) to "Settings" section of INI that allows
+Added "ScriptCompilerFlags" key to "Settings" section of INI that allows
 
 setting of extra commandline parameters to nwnnsscomp.exe.
 
@@ -1508,7 +1508,7 @@ Changed InstallList behavior to create the specified folder path if it
 does not already exist, instead of skipping that folder.
 
 2006-01-26
-Added an optional "!ReplaceFile" [KEY](Container-Formats#key) for [GFF](GFF-File-Format) Modifier lists which will
+Added an optional "!ReplaceFile" key for [GFF](GFF-File-Format) Modifier lists which will
 make the file be overwritten rather than modified in place if it already
 exists in the override folder.
 
@@ -1524,13 +1524,13 @@ Added support for high() token when assigning a RowLabel to
 a new line, not just a copied line like before.
 
  2005-08-23
-Added a "Required" [KEY](Container-Formats#key) to the "Settings" section. When set to a
+Added a "Required" key to the "Settings" section. When set to a
 
 filename that file must exist in the override folder in order for
 
  the installer to proceed. If it does not exist, it will log an error
 
-message found in the "RequiredMsg" [KEY](Container-Formats#key).
+message found in the "RequiredMsg" key.
 
 ### Change Log for Version 1.1.6 (REL)
 
@@ -1539,12 +1539,12 @@ Added fallback plaintext logging since it seems calling RTF a
 
 "standard" would be a mistake... Version incompatibilities++ :/
 
-Add a "PlaintextLog" [KEY](Container-Formats#key) under "Settings" in the INI to use it.
+Add a "PlaintextLog" key under "Settings" in the INI to use it.
 
 ### Change Log for Version 1.1.2 (REL)
 
  2005-06-07
-Added "ExclusiveColumn" [KEY](Container-Formats#key) to Add2daLine() and Copy2daLine()
+Added "ExclusiveColumn" key to Add2daLine() and Copy2daLine()
 
 which allows skipping adding lines if a line with the same
 
@@ -1569,10 +1569,10 @@ Progress log now saved to installlog.rtf when completed.
 Added support for overwriting HACK and INSTALL files.
 
  2005-06-09
-Added "ReplaceFile" [KEY](Container-Formats#key) to HACK file modifier list.
+Added "ReplaceFile" key to HACK file modifier list.
 
  2005-06-09
-Added "Replace#" [KEY](Container-Formats#key) to InstallList file list.
+Added "Replace#" key to InstallList file list.
 
  2005-06-09
 Fixed user-selected files in InstallMode, now copied to Override

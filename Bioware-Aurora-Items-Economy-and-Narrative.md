@@ -1,3 +1,8 @@
+<<<<<<< HEAD:wiki/Bioware-Aurora-Item.md
+# Item (UTI) format — BioWare Aurora Engine
+
+*Official BioWare Aurora documentation (archived extract).*
+=======
 # BioWare Aurora Engine: Items Economy and Narrative
 
 *Official Bioware Aurora Documentation — Grouped Reference*
@@ -22,825 +27,689 @@
 > **Note**: This official BioWare documentation was originally written for **Neverwinter Nights**, but the Item (UTI) format is **identical in KotOR**. All structures, fields, and behaviors described here apply to KotOR as well. The examples may reference NWN-specific features, but the core format is the same.
 
 **Source:** This documentation is extracted from the official BioWare Aurora Engine Item Format PDF, archived in **[xoreos-docs](https://github.com/xoreos/xoreos-docs)**: [`specs/bioware/Item_Format.pdf`](https://github.com/xoreos/xoreos-docs/blob/master/specs/bioware/Item_Format.pdf). The original documentation was published on the now-defunct nwn.bioware.com developer site.
+>>>>>>> 5be92464342446d66dc3d86baf7cd406f19d5b2d:wiki/Bioware-Aurora-Items-Economy-and-Narrative.md
 
 ---
 
-## Page 1
-
-BioWare Corp.
-<http://www.bioware.com>
-BioWare Aurora Engine
-Item Format
-
-### 1. INTRODUCTION
-
-3
-1.1. Overview
-3
-1.2. Terminology
-3
-
-### 2. ITEM STRUCT
-
-3
-2.1 Common Item Fields
-3
-2.1.1. Item Fields in All Items
-3
-2.1.2. Additional Item Fields by ModelType
-4
-2.1.3. ItemProperty Fields
-5
-2.2. Item Blueprint Fields
-6
-2.3. Item Instance Fields
-6
-2.4. Item Game Instance Fields
-7
-
-### 3. INVENTORYOBJECT STRUCT
-
-7
-3.1 Common InventoryObject Fields
-7
-3.2. InventoryObject Blueprint Fields
-7
-3.3. InventoryObject Instance Fields
-7
-3.4. InventoryObject Game Instance Fields
-8
-
-### 4. CALCULATIONS AND PROCEDURES
-
-8
-4.1. Icon and Model Part Availability
-8
-4.1.1. Simple
-8
-4.1.2. Layered
-8
-4.1.3. Composite
-9
-4.1.4. Armor
-9
-4.2. Property Availability
-11
-4.3. Property Description Construction
-11
-4.3.1. PropertyName
-11
-4.3.2. Subtype
-11
-4.3.3. CostTable Value
-11
-4.3.4. Param
-12
-4.4. Cost Calculation
-12
-4.4.1. Base Cost
-12
-4.4.2. Multipliers
-12
-
-## Page 2
-
-BioWare Corp.
-<http://www.bioware.com>
-4.4.3. Cast Spell Costs
-13
-4.5. Required Lore and Level
-14
-
-### 5. ITEM-RELATED 2DA FILES
-
-14
-5.1. Base Items
-14
-5.2. Item Property Definitions
-18
-5.3. Item Property Availability
-18
-5.4. Item Property Subtype Tables
-19
-5.5. Item Cost Tables
-20
-Cost Tables
-20
-5.6. Item Param Tables
-22
-ItemProperty Param tables
-22
-5.7. Miscellaneous Item Tables
-23
-
-## Page 3
-
-BioWare Corp.
-<http://www.bioware.com>
-
-1. Introduction
-1.1. Overview
-An Item is an object that can be placed in an area, or carried in a container, whether the container be a
-creature, placeable object, or store.
-Items are stored in the game and toolset using BioWare's Generic File Format (GFF), and it is assumed
-that the reader of this document is familiar with GFF.
-Items can be blueprints or instances. Item blueprints are saved as GFF files having a UTI extension and
-"UTI " as the FileType string in their header. Item instances are stored as Item Structs within a
-module's GIT files.
-1.2. Terminology
-icon: the 2D image of an item as it appears in a player's inventory. The term "icon" may refer to the
-entire image, or to the component parts of the image, if the inventory icon is constructed from several
-other images.
-model: the 3D model of an item as it appears in the game environment. This may refer to the model as
-seen when equipped by the player or when lying on the ground. An item's equipped model and ground
-model may or may not be the same, and not all items have equipped models.
-2. Item Struct
-The tables in this section describe the GFF Struct for an Item. Some Fields are only present on Instances
-and others only on Blueprints.
-For List Fields, the tables indicate the StructID used by the List elements.
-2.1 Common Item Fields
-2.1.1. Item Fields in All Items
-The Table below lists the Fields that are present in all Item Structs, regardless of whether they are found
-in blueprints, instances, toolset data, or game data.
-Table 2.1.1: Fields in all Item Structs
-Label
-Type
-Description
-AddCost
-
-### DWORD
-
-Additional cost
-BaseItem
-INT
-Index into baseitems.2da.
-Charges
-
-### BYTE
-
-Number of charges left on this item. Note that there is
-no property for the original number of charges.
-Cost
-
-### DWORD
-
-Cost of the Item
-Cursed
-
-### BYTE
-
-1 if the item cannot be removed from its container (ie.,
-undroppable, unsellable, unpickpocketable).
-0 if the item can be removed from its container.
-DescIdentified
-CExoLocString
-Identified description
-Description
-CExoLocString
-Unidentified description
-LocName
-CExoLocString
-Name of the Item as it appears on the toolset's Item
-
-## Page 4
-
-BioWare Corp.
-<http://www.bioware.com>
-palette, in the Name field of the toolset's Item
-Properties dialog, and in the game if it has been
-Identified.
-Plot
-
-### BYTE
-
-1 if this is a Plot Item. Plot Items cannot be sold.
-0 if this is a normal Item.
-PropertiesList
-List
-List of ItemProperty Structs. StructID 0. See Section
-2.1.3.
-StackSize
-
-### WORD
-
-1 if item has an unstackable base item type.
-Otherwise, this is the stack size of the item, always
-greater than or equal to 1. (eg., 50 arrows)
-Stolen
-
-### BYTE
-
-1 if stolen
-0 if not stolen
-Tag
-CExoString
-Tag of the Item. Up to 32 characters.
-TemplateResRef
-CResRef
-For blueprints (UTI files), this should be the same as
-the filename.
-For instances, this is the ResRef of the blueprint that
-the instance was created from.
-2.1.2. Additional Item Fields by ModelType
-The BaseItem of an item specifies a row in baseitems.2da that provides information on the item type.
-One of the columns in baseitems.2da is the ModelType, which controls what the item looks like. Refer
-to the ModelType entry in Table 4.1.1.
-Depending on the ModelType, an Item Struct will contain the Fields listed in one or more of the tables
-below, in addition to those in Table 2.1.1.
-Table 2.1.2.1: Fields in Layered (ModelType 1) and Armor (ModelType 3) Item Structs
-Label
-Type
-Description
-Cloth1Color
-
-### BYTE
-
-Index into a row of pixels in pal_cloth01.tga.
-Specifies the colors to use for cloth1 PLT layer.
-Cloth2Color
-
-### BYTE
-
-Index into a row of pixels in pal_cloth01.tga.
-Specifies the colors to use for cloth2 PLT layer.
-Leather1Color
-
-### BYTE
-
-Index into a row of pixels in pal_leath01.tga.
-Specifies the colors to use for leather1 PLT layer.
-Leather2Color
-
-### BYTE
-
-Index into a row of pixels in pal_leath01.tga.
-Specifies the colors to use for leather2 PLT layer.
-Metal1Color
-
-### BYTE
-
-index into a row of pixels in pal_armor01.tga.
-Specifies the colors to use for metal1 PLT layer.
-Metal2Color
-
-### BYTE
-
-index into a row of pixels in pal_armor01.tga.
-Specifies the colors to use for metal2 PLT layer.
-Table 2.1.2.2: Fields in Simple (ModelType 0) and Layered (ModelType 1) Item Structs
-Label
-Type
-Description
-ModelPart1
-
-### BYTE
-
-part number
-Table 2.1.2.3: Fields in Composite Item (ModelType 2) Structs
-Label
-Type
-Description
-ModelPart1
-
-### BYTE
-
-part number
-ModelPart2
-
-### BYTE
-
-part number
-ModelPart3
-
-### BYTE
-
-part number
-Table 2.1.2.4: Fields in Armor (ModelType 3) Item Structs
-Label
-Type
-Description
-ArmorPart_Belt
-
-### BYTE
-
-Index into parts_belt.2da
-
-## Page 5
-
-BioWare Corp.
-<http://www.bioware.com>
-ArmorPart_LBicep BYTE
-Index into parts_bicep.2da
-ArmorPart_LFArm
-
-### BYTE
-
-Index into parts_forearm.2da
-ArmorPart_LFoot
-
-### BYTE
-
-Index into parts_foot.2da
-ArmorPart_LHand
-
-### BYTE
-
-Index into parts_hand.2da
-ArmorPart_LShin
-
-### BYTE
-
-Index into parts_shin.2da
-ArmorPart_LShoul BYTE
-Index into parts_shoulder.2da
-ArmorPart_LThigh BYTE
-Index into parts_legs.2da
-ArmorPart_Neck
-
-### BYTE
-
-Index into parts_neck.2da
-ArmorPart_Pelvis BYTE
-Index into parts_pelvis.2da
-ArmorPart_RBicep BYTE
-Index into parts_bicep.2da
-ArmorPart_RFArm
+## Table of contents
+
+- [About this document](#about-this-document)
+- [1. Introduction](#1-introduction)
+  - [1.1 Overview](#11-overview)
+  - [1.2 Terminology](#12-terminology)
+- [2. Item struct](#2-item-struct)
+  - [2.1 Common item fields](#21-common-item-fields)
+    - [2.1.1 Fields in all items (Table 2.1.1)](#211-fields-in-all-items-table-211)
+    - [2.1.2 Additional fields by ModelType](#212-additional-fields-by-modeltype)
+    - [2.1.3 ItemProperty fields (Table 2.1.3)](#213-itemproperty-fields-table-213)
+  - [2.2 Item blueprint fields (Table 2.2)](#22-item-blueprint-fields-table-22)
+  - [2.3 Item instance fields (Table 2.3)](#23-item-instance-fields-table-23)
+  - [2.4 Item game instance fields (Table 2.4)](#24-item-game-instance-fields-table-24)
+- [3. InventoryObject struct](#3-inventoryobject-struct)
+  - [3.1 Common fields (Table 3.1)](#31-common-fields-table-31)
+  - [3.2 Blueprint fields (Table 3.2)](#32-blueprint-fields-table-32)
+  - [3.3 Instance fields](#33-instance-fields)
+  - [3.4 Game instance fields](#34-game-instance-fields)
+- [4. Calculations and procedures](#4-calculations-and-procedures)
+  - [4.1 Icon and model part availability](#41-icon-and-model-part-availability)
+  - [4.2 Property availability](#42-property-availability)
+  - [4.3 Property description construction](#43-property-description-construction)
+  - [4.4 Cost calculation](#44-cost-calculation)
+  - [4.5 Required lore and level](#45-required-lore-and-level)
+- [5. Item-related 2DA files](#5-item-related-2da-files)
+  - [5.1 Base items (`baseitems.2da`)](#51-base-items-baseitems2da)
+  - [5.2 Item property definitions (`itempropdef.2da`)](#52-item-property-definitions-itempropdef2da)
+  - [5.3 Item property availability (`itemprops.2da`)](#53-item-property-availability-itemprops2da)
+  - [5.4 Item property subtype tables](#54-item-property-subtype-tables)
+  - [5.5 Item cost tables](#55-item-cost-tables)
+  - [5.6 Item param tables](#56-item-param-tables)
+  - [5.7 Miscellaneous item tables](#57-miscellaneous-item-tables)
+- [See also](#see-also)
+
+---
+
+## About this document
+
+**Source:** Official BioWare Aurora Engine Item Format PDF, archived in [`vendor/xoreos-docs/specs/bioware/Item_Format.pdf`](https://github.com/xoreos/xoreos-docs/blob/master/specs/bioware/Item_Format.pdf) (mirror: [`th3w1zard1/xoreos-docs/.../Item_Format.pdf`](https://github.com/th3w1zard1/xoreos-docs/blob/master/specs/bioware/Item_Format.pdf)). Originally published on `nwn.bioware.com`.
+
+> **Note:** Written for **Neverwinter Nights**; the **Item (UTI) format is identical in KotOR**. NWN-specific examples may appear, but the core GFF layout and procedures match KotOR.
+
+*BioWare Corp. · [bioware.com](http://www.bioware.com) · BioWare Aurora Engine — Item format*
+
+---
+
+## 1. Introduction
+
+### 1.1 Overview
+
+An **item** can sit in an area or in a **container** (creature, placeable, store, etc.).
+
+Items use **[GFF](Bioware-Aurora-GFF)**. This document assumes GFF literacy.
+
+- **Blueprints** — GFF files with extension **`.uti`** and **`FileType`** **`"UTI "`**.
+- **Instances** — **Item** structs inside a module’s **GIT** files.
+
+### 1.2 Terminology
+
+| Term | Meaning |
+|------|---------|
+| **icon** | 2D inventory image; may be one texture or composed from parts. |
+| **model** | 3D representation (ground vs equipped may differ; some items have no equipped model). |
+
+---
+
+## 2. Item struct
+
+GFF **Item** struct fields differ between **blueprints** and **instances**. **List** fields note the **StructID** of list elements.
+
+### 2.1 Common item fields
+
+#### 2.1.1 Fields in all items (Table 2.1.1)
+
+Present on **all** Item structs (blueprint, instance, toolset, or game).
+
+| Label | Type | Description |
+|-------|------|-------------|
+| `AddCost` | DWORD | Additional cost. |
+| `BaseItem` | INT | Row index in `baseitems.2da`. |
+| `Charges` | BYTE | Charges **remaining** (no separate “max charges” field). |
+| `Cost` | DWORD | Item cost. |
+| `Cursed` | BYTE | **1** = cannot remove from container (undroppable / unsellable / unpickpocketable); **0** = removable. |
+| `DescIdentified` | CExoLocString | Identified description. |
+| `Description` | CExoLocString | Unidentified description. |
+| `LocName` | CExoLocString | Name in toolset palette, Item Properties dialog, and in-game when **identified**. |
+| `Plot` | BYTE | **1** = plot item (cannot be sold); **0** = normal. |
+| `PropertiesList` | List | **ItemProperty** structs. **StructID 0.** See [§2.1.3](#213-itemproperty-fields-table-213). |
+| `StackSize` | WORD | **1** if base item is unstackable; else stack count **≥ 1** (e.g. 50 arrows). |
+| `Stolen` | BYTE | **1** if stolen; **0** if not. |
+| `Tag` | CExoString | Item tag (up to **32** characters). |
+| `TemplateResRef` | CResRef | **Blueprint:** should match UTI filename. **Instance:** ResRef of source blueprint. |
+
+#### 2.1.2 Additional fields by ModelType
+
+`BaseItem` selects a `baseitems.2da` row; **`ModelType`** controls appearance (see [§4.1](#41-icon-and-model-part-availability)). Besides [Table 2.1.1](#211-fields-in-all-items-table-211), include the rows from the tables below that match the item’s ModelType.
+
+**Table 2.1.2.1 — Layered (ModelType **1**) and Armor (ModelType **3**)**
+
+| Label | Type | Description |
+|-------|------|-------------|
+| `Cloth1Color` | BYTE | Row index into `pal_cloth01.tga` for **cloth1** PLT layer. |
+| `Cloth2Color` | BYTE | **cloth2** PLT layer. |
+| `Leather1Color` | BYTE | Row index into `pal_leath01.tga` for **leather1**. |
+| `Leather2Color` | BYTE | **leather2**. |
+| `Metal1Color` | BYTE | Row index into `pal_armor01.tga` for **metal1**. |
+| `Metal2Color` | BYTE | **metal2**. |
+
+**Table 2.1.2.2 — Simple (ModelType **0**) and Layered (ModelType **1**)**
+
+| Label | Type | Description |
+|-------|------|-------------|
+| `ModelPart1` | BYTE | Part number. |
+
+**Table 2.1.2.3 — Composite (ModelType **2**)**
+
+| Label | Type | Description |
+|-------|------|-------------|
+| `ModelPart1` | BYTE | Part number. |
+| `ModelPart2` | BYTE | Part number. |
+| `ModelPart3` | BYTE | Part number. |
+
+**Table 2.1.2.4 — Armor (ModelType **3**)**
 
-### BYTE
-
-Index into parts_forearm.2da
-ArmorPart_RFoot
-
-### BYTE
+| Label | Type | Description |
+|-------|------|-------------|
+| `ArmorPart_Belt` | BYTE | Index into `parts_belt.2da`. |
+| `ArmorPart_LBicep` | BYTE | `parts_bicep.2da` |
+| `ArmorPart_LFArm` | BYTE | `parts_forearm.2da` |
+| `ArmorPart_LFoot` | BYTE | `parts_foot.2da` |
+| `ArmorPart_LHand` | BYTE | `parts_hand.2da` |
+| `ArmorPart_LShin` | BYTE | `parts_shin.2da` |
+| `ArmorPart_LShoul` | BYTE | `parts_shoulder.2da` |
+| `ArmorPart_LThigh` | BYTE | `parts_legs.2da` |
+| `ArmorPart_Neck` | BYTE | `parts_neck.2da` |
+| `ArmorPart_Pelvis` | BYTE | `parts_pelvis.2da` |
+| `ArmorPart_RBicep` | BYTE | `parts_bicep.2da` |
+| `ArmorPart_RFArm` | BYTE | `parts_forearm.2da` |
+| `ArmorPart_RFoot` | BYTE | `parts_foot.2da` |
+| `ArmorPart_RHand` | BYTE | `parts_hand.2da` |
+| `ArmorPart_Robe` | BYTE | `parts_robe.2da` |
+| `ArmorPart_RShin` | BYTE | `parts_shin.2da` |
+| `ArmorPart_RShoul` | BYTE | `parts_shoulder.2da` |
+| `ArmorPart_RThigh` | BYTE | `parts_legs.2da` |
+| `ArmorPart_Torso` | BYTE | `parts_torso.2da` |
 
-Index into parts_foot.2da
-ArmorPart_RHand
+#### 2.1.3 ItemProperty fields (Table 2.1.3)
 
-### BYTE
+Each element of **`PropertiesList`** (**StructID 0**):
 
-Index into parts_hand.2da
-ArmorPart_Robe
+| Label | Type | Description |
+|-------|------|-------------|
+| `ChanceAppear` | BYTE | Obsolete; always **100**. |
+| `CostTable` | BYTE | Index into `iprp_costtable.2da`. Must match **`CostTableResRef`** on the `itempropdef.2da` row indexed by **`PropertyName`**. Required. |
+| `CostValue` | WORD | Index into the **cost** 2DA named by the **`Name`** column of `iprp_costtable.2da` at row **`CostTable`**. Required. |
+| `Param1` | BYTE | Index into `iprp_paramtable.2da` (params table). **−1** / no parameters: see below. |
+| `Param1Value` | BYTE | Index into the params 2DA whose ResRef is **`TableResRef`** on the `iprp_paramtable.2da` row **`Param1`**. Defaults to **0** if unused. |
+| `Param2` | BYTE | Obsolete (was second param table ref). |
+| `Param2Value` | BYTE | Obsolete. |
+| `PropertyName` | WORD | Index into **`itempropdef.2da`**. Required. |
+| `Subtype` | WORD | Index into subtype 2DA whose ResRef is **`SubTypeResRef`** on the `itempropdef.2da` row **`PropertyName`**. **0** if no subtype table. |
 
-### BYTE
+**When are there no `Param1` parameters?**
 
-Index into parts_robe.2da
-ArmorPart_RShin
+- **If Subtype is used:** no params if the subtype table has **no** `Param1ResRef` column, or that column is **`****`** on the row indexed by **`Subtype`**.
+- **If no Subtype:** no params if **`itempropdef.2da`** has **`****`** in **`Param1ResRef`** on the row indexed by **`PropertyName`**.
 
-### BYTE
+### 2.2 Item blueprint fields (Table 2.2)
 
-Index into parts_shin.2da
-ArmorPart_RShoul BYTE
-Index into parts_shoulder.2da
-ArmorPart_RThigh BYTE
-Index into parts_legs.2da
-ArmorPart_Torso
+Top-level UTI struct: [Table 2.1.1](#211-fields-in-all-items-table-211) **plus**:
 
-### BYTE
+| Label | Type | Description |
+|-------|------|-------------|
+| `Comment` | CExoString | Designer comment. |
+| `PaletteID` | BYTE | Item palette tree node ID. |
+| `TemplateResRef` | CResRef | Must match the **UTI filename**; tools may validate this instead of the file ResRef. If you rename the file outside the toolset, update this field. |
 
-Index into parts_torso.2da
-2.1.3. ItemProperty Fields
-Each ItemProperty element in the PropertiesList of an Item contains the Fields given below.
-Table 2.1.3: Fields in ItemProperty Structs (StructID 0)
-Label
-Type
-Description
-ChanceAppear
+### 2.3 Item instance fields (Table 2.3)
 
-### BYTE
+GIT **Item** instance: [Table 2.1.1](#211-fields-in-all-items-table-211) **plus**:
 
-Obsolete. Always 100.
-CostTable
+| Label | Type | Description |
+|-------|------|-------------|
+| `TemplateResRef` | CResRef | Blueprint ResRef this instance was created from. |
+| `XOrientation` | FLOAT | X component of orientation unit vector. |
+| `YOrientation` | FLOAT | Y component. |
+| `XPosition` | FLOAT | Position in area. |
+| `YPosition` | FLOAT | |
+| `ZPosition` | FLOAT | |
 
-### BYTE
+An Item instance inside an **InventoryObject** (see [§3](#3-inventoryobject-struct)) **does not** add these extra fields beyond what InventoryObject + Item rules require.
 
-Index into iprp_costtable.2da.
+### 2.4 Item game instance fields (Table 2.4)
 
-Equal to the value in the CostTableResRef column of
-itempropdef.2da at the row specified by the
-PropertyName Field.
-
-Must always be specified.
-CostValue
-
-### WORD
-
-Index into a cost table.
-
-The ResRef of the cost table is the value under the
-Name column of iprp_costtable.2da, at the row
-specified by the CostTable Field.
-
-Must always be specified.
-Param1
-
-### BYTE
-
-Index into iprp_paramtable.2da. Specifies a params
-table.
-
-This value is -1 if there are no parameters. There are 2
-ways to determine if there are no parameters depending
-on whether the ItemProperty struct has a non-zero
-Subtype Field or not.
-
-If there is a Subtype: there are no parameters if the
-Param1ResRef column does not exist in the subtype
-table (see the Subtype Field description in this struct)
-or if there is a Param1ResRef column and the value is
-**** in the row indexed by the Subtype Field.
-
-## Page 6
-
-BioWare Corp.
-<http://www.bioware.com>
-If there is no Subtype: there are no parameters if the
-itempropdef.2da has **** as the value under its
-Param1ResRef column at the row indexed by the
-PropertyName Field.
-
-Param1Value
-
-### BYTE
-
-Index into a params 2da.
-
-The ResRef of the params 2da is specified by the
-TableResRef column of iprp_paramtable.2da at the
-row specified by the Param1 Field.
-
-If an ItemProperty does not have a params table, this
-Field defaults to 0.
-Param2
-
-### BYTE
-
-Obsolete. Would be the same as Param1 but using the
-Param1ResRef column instead.
-Param2Value
-
-### BYTE
-
-Obsolete. Would be the same as Param1.
-PropertyName
-
-### WORD
-
-Index into itempropdefs.2da.
-Must always be specified.
-Subtype
-
-### WORD
-
-Index into a item property subtype 2da.
-
-The ResRef of the subtype 2da is specified by the
-SubTypeResRef column value in itempropdefs.2da, at
-the row specified by the PropertyName Field.
-
-Set to 0 if there is no SubTypeResRef.
-2.2. Item Blueprint Fields
-The Top-Level Struct in a UTI file contains all the Fields in Table 2.1.1 above, plus those in Table 2.2
-below.
-Table 2.2: Fields in Item Blueprint Structs
-Label
-Type
-Description
-Comment
-CExoString
-Module designer comment.
-PaletteID
-
-### BYTE
-
-ID of the node that the Item Blueprint appears under in
-the Item palette.
-TemplateResRef
-CResRef
-The filename of the UTI file itself. It is an error if this
-is different. Certain applications check the value of this
-Field instead of the ResRef of the actual file.
-If you manually rename a UTI file outside of the
-toolset, then you must also update the TemplateResRef
-Field inside it.
-2.3. Item Instance Fields
-An Item Instance Struct in a GIT file contains all the Fields in Table 2.1.1, plus those in Table 2.3
-below.
-An Item Instance Struct in an InventoryObject instance contains does not contain any additional Fields.
-Table 2.3: Fields in Item Instance Structs
-Label
-Type
-Description
-TemplateResRef
-CResRef
-For instances, this is the ResRef of the blueprint that
-the instance was created from.
-
-## Page 7
-
-BioWare Corp.
-<http://www.bioware.com>
-XOrientation
-YOrientation
-
-### FLOAT
-
-x,y vector pointing in the direction of the item's
-orientation
-XPosition
-YPosition
-ZPosition
-
-### FLOAT
-
-(x,y,z) coordinates of the Item within the Area that it is
-located in.
-2.4. Item Game Instance Fields
-After a GIT file has been saved by the game, the Item Instance Struct not only contains the Fields in
-Table 2.1.1 and Table 2.3, it also contains the Fields in Table 2.4.
-INVALID_OBJECT_ID is a special constant equal to 0x7f000000 in hex.
-Table 2.4: Fields in Item Instance Structs in SaveGames
-Label
-Type
-Description
-ObjectId
-
-### DWORD
-
-Object ID used by game for this object.
-VarTable
-List
-List of scripting variables stored on this object.
-StructID 0. See Section 3 of the Common GFF
-Structs document.
-3. InventoryObject Struct
-An InventoryObject is a Struct that may be present in the inventory list of a Container object. Creatures,
-Items, and Placeable Objects can all be Containers.
-A Container Item contains a Field called ItemList, of GFF type List, containing InventoryObject Structs.
-Items in the toolset never have an ItemList, but they can in a savegame (inside the GIT and/or IFO files)
-or character file (BIC). The game saves the StructIDs as being equal to the index of the Struct element
-within the ItemList.
-3.1 Common InventoryObject Fields
-The Table below lists the Fields that are present in all InventoryObject Structs, regardless of where they
-are found.
-Table 3.1: Fields in all InventoryObject Structs
-Label
-Type
-Description
-Repos_PosX
-
-### WORD
-
-x-position of item in inventory grid
-Repos_PosY
-
-### WORD
-
-y-position of item in inventory grid
-3.2. InventoryObject Blueprint Fields
-An InventoryObject Blueprint Struct contains all the Fields in Table 3.1, plus those in Table 3.2 below.
-Table 3.2: Fields in InventoryObject Blueprint Structs
-Label
-Type
-Description
-InventoryRes
-CResRef
-ResRef of UTI Item Blueprint file
-3.3. InventoryObject Instance Fields
-An Item Instance Struct in a GIT file contains all the Fields in Table 3.1, plus those in Item Instances,
-as given in Tables 2.1.1 and 2.3.
-
-## Page 8
-
-BioWare Corp.
-<http://www.bioware.com>
-3.4. InventoryObject Game Instance Fields
-An Item Instance Struct in a GIT file contains all the Fields in Table 3.1, plus those in Item Game
-Instances, as given in Tables 2.1.1, 2.3, and 2.4.
-The XOrientation is always 1.0, and the YOrientation and 3 Position Fields are always 0.0.
-Character files use the same format as savegames for InventoryObjects, except that they do not include
-the Fields in Table 2.4.
-4. Calculations and Procedures
-4.1. Icon and Model Part Availability
-The icons and model resources for items have ResRefs that end in a 3-digit, zero-padded numerical
-string.
-Examples: helm_001.mdl, pmh0_bicepl006.mdl, waxbt_b_011.mdl, iwaxbt_t_011.tga.
-This section describes how to determine the ResRefs (aka filenames) of the model and icon resources
-for an item, depending on its ModelType as specified in baseitems.2da. In the descriptions below, the
-following tokens are used:
-•
-<ItemClass> = the ItemClass from baseitems.2da.
-•
-<number> = part number
-If an item model cannot be found, then the MDL file specified by the DefaultModel column in
-baseitems.2da will be used instead.
-If an item icon cannot be found, then the icon specified by the DefaultIcon column in baseitems.2da
-will be used instead.
-The icon for an item must have dimensions equal to 32 pixels multiplied by the InvSlotWidth and
-InvSlotHeight values from baseitems.2da.
-4.1.1. Simple
-Model = <ItemClass>*<number>.mdl
-(eg., it_torch_001.mdl)
-Icon = i<ItemClass>*<number>.tga
-(eg., iit_torch_001.tga)
-Simple item types typically use one model for all variants, with only the icon being different.
-The available icons in the toolset consist of all existing TGA icons from the MinRange to the
-MaxRange as specified in baseitems.2da, using the Icon ResRef naming convention given above.
-4.1.2. Layered
-Model = <ItemClass>_<number>.mdl
-
-## Page 9
-
-BioWare Corp.
-<http://www.bioware.com>
-(eg., helm_001.mdl)
-Icon = i<ItemClass>*<number>.plt
-(eg., ihelm_001.plt)
-The available parts are determined by scanning for all existing PLT icons from the MinRange to the
-MaxRange as specified in baseitems.2da, using the Icon ResRef naming convention given above. If an
-icon exists, assume that the MDL also exists and make that part number selectable in the toolset.
-(Exception: for helmets: check for the MDL instead of the PLT)
-4.1.3. Composite
-Model = <ItemClass>*<position>*<number>.mdl
-(eg., waxbt_b_011.mdl, waxbt_m_011.mdl, waxbt_t_011.mdl)
-Icon = i<Model ResRef>.tga
-(eg., iwaxbt_b_011.tga, iwaxbt_m_011.tga, iwaxbt_t_011.tga)
-The <position> is one of the following letters: b (bottom), m (middle), or t (top), usually corresponding
-to the pommel, hilt, or blade of a weapon.
-For weapons, the 3-digit <number> field is broken up into two parts. The first 2 digits map to a
-physical shape variant, and the last digit is a color variant. For example, parts 011, 021, and 031 all
-have the same color, but different shapes. Parts 011, 012, and 013 all have the same shape, but
-different colors.
-To determine what colors are available for each of the b, m, and t portions of a composite item, do the
-following steps. Scan for icons, incrementing the <number> from the baseitems.2da MinRange to
-MaxRange, and find first icon file that exists. Check the color code in the icon's resref (the last digit).
-This is the minimum available color. Increment the <number> from there until another icon is found
-that has the same color. Recall what color the icon was before that. That color is the maximum
-available color.
-To determine what shapes are available, scan for TGA icons from <number> = (MinRange + minimum
-color) to <number> = MaxRange, incrementing by 10 each time. If an icon exists, then assume that all
-the MDL file exists as well, and also assume that the shape variant exists in all the other colors as well.
-For example, suppose that the minimum color found earlier was 2, the maximum color was 4,
-MinRange = 10, and MaxRange = 100. The icon scan would check for 012, 022, 032, ... 092. If 082
-exists, for example, then assume that 083 and 084 also exist
-When drawing the Icon for a composite item, the 3 portions are painted one after the other in the order:
-bottom, middle, top. The order is important because the icons overlap.
-4.1.4. Armor
-Model = p<gender><race><phenotype>*<bodypart><number>.mdl
-
-(eg., pmh0_chest001.mdl)
-Icon = ip<gender>_<bodypart><number>.plt
-
-## Page 10
-
-BioWare Corp.
-<http://www.bioware.com>
-
-(eg., ipm_chest001.plt)
-where
-<gender> = m or f
-<bodypart> = belt, bicepl, bicepr, chest, footl, footr, forel, forer, handl, handr, legl, legr, neck,
-pelvis, shinl, shinr, shol, shor--as listed in capart.2da
-The complete icon for an Armor item consists of several individual bodypart icons drawn onto a
-surface in the following order: pelvis, chest, belt, right shoulder, left shoulder, robe. The order is
-important because the icons may overlap. There are no icons for the other body parts.
-
-For each <bodypart>, the available <number> values are determined by checking the appropriate
-parts_<armorpart>.2da file, as given in Table 4.1.4 below.
-Table 4.1.4: Armor body part and parts 2da matchups
-Body Part
-2DA
-belt
-parts_belt
-bicep1
-bicepr
-parts_bicep
-chest
-parts_chest
-footl
-footr
-parts_foot
-forel
-forer
-parts_forearm
-handl
-handr
-parts_hand
-legl
-legr
-parts_legs
-neck
-parts_neck
-pelvis
-parts_pelvis
-robe
-parts_robe
-shinl
-shinr
-parts_shin
-shol
-shor
-parts_shoulder
-If a row in the parts_<armorpart>.2da file has an ACBONUS column value that is not ****, then the
-<number> equal to that row index is available as a selectable bodypart. Note that in some cases, part
-000 is available even though there are no 000 MDL or PLT files for armor. If part 000 is selected, then
-that armor part is empty. (For example, no shoulder or belt, or no robe.)
-In the toolset, the available parts are sorted in order of increasing ACBONUS as listed in the parts 2da.
-If several parts have identical ACBONUS, then they are sorted in order of increasing row number. Note
-that for all armor parts except the chest, the ACBONUS 2da value is used only for sorting part
-numbers, and do not actually affect the AC of the armor.
-Robe parts are different from other armor parts in that they may hide other parts. A robe-hidden part
-does not appear in the armor icon, and its 3D model is not rendered. The parts_robe.2da file contains
-additional columns beyond those normally present in a parts 2da. There exists one column for every
-other part, each one titled HIDE<PART>, where <PART> is one of the values in the Body Part
-
-## Page 11
-
-BioWare Corp.
-<http://www.bioware.com>
-column of Table 4.1.4. For example, HIDEFOREL, HIDELEGR and HIDECHEST. Each
-HIDE<PART> column contains a 1 if the specified part is hidden by the robe, or 0 if not.
-4.2. Property Availability
-To determine which Item Properties are available for a given base item type, get the number in the
-PropColumn column from baseitems.2da (Table 5.1), then find the column in itemprops.2da (Table
-5.3) that starts with that number in its name. If a row in itemprops.2da has 1 as the value under that
-column, then the Item Property for the corresponding row in itempropdefs.2da (Table 5.2) is available
-for the baseitem. If the value in itemprops.2da is ****, then the corresponding Item Property in
-itempropdefs.2da is not available.
-For example, baseitem 12 (amulet) has 16 as its PropColumn value. Thus, the available Item Properties
-are determined by checking under the column "16_Misc" in itemprops.2da. This means that AC Bonus
-vs. Alignment is available for amulets but Enhancement Bonus is not.
-4.3. Property Description Construction
-The format used by the toolset for an item property description is:
+After the **game** saves GIT, the Item instance also has:
+
+| Label | Type | Description |
+|-------|------|-------------|
+| `ObjectId` | DWORD | Engine object ID. |
+| `VarTable` | List | Script variables. **StructID 0.** See **§3** of [Bioware Aurora Common GFF Structs](Bioware-Aurora-CommonGFFStructs). |
+
+**`INVALID_OBJECT_ID`** = **`0x7F000000`**.
+
+---
+
+## 3. InventoryObject struct
+
+**InventoryObject** structs live in a container’s **`ItemList`**. Creatures, items, and placeables can be containers.
+
+Toolset items normally have **no** `ItemList`; save games / GIT / IFO / **BIC** may. The game may set each list element’s **StructID** to its **index** in `ItemList`.
+
+### 3.1 Common fields (Table 3.1)
+
+| Label | Type | Description |
+|-------|------|-------------|
+| `Repos_PosX` | WORD | Grid X. |
+| `Repos_PosY` | WORD | Grid Y. |
+
+### 3.2 Blueprint fields (Table 3.2)
+
+[Table 3.1](#31-common-fields-table-31) **plus**:
+
+| Label | Type | Description |
+|-------|------|-------------|
+| `InventoryRes` | CResRef | UTI blueprint ResRef. |
+
+### 3.3 Instance fields
+
+InventoryObject instance = [Table 3.1](#31-common-fields-table-31) plus Item instance fields from [Tables 2.1.1 and 2.3](#211-fields-in-all-items-table-211).
+
+### 3.4 Game instance fields
+
+GIT InventoryObject game instance = [Table 3.1](#31-common-fields-table-31) plus Item fields from [2.1.1, 2.3, and 2.4](#211-fields-in-all-items-table-211). For placement in container UI: **`XOrientation`** = **1.0**; **`YOrientation`** and positions = **0.0**.
+
+**BIC** matches save-game InventoryObjects **except** it omits [Table 2.4](#24-item-game-instance-fields-table-24) fields.
+
+---
+
+## 4. Calculations and procedures
+
+### 4.1 Icon and model part availability
+
+Model and icon ResRefs end with a **3-digit zero-padded** number, e.g. `helm_001.mdl`, `iwaxbt_t_011.tga`.
+
+**Tokens**
+
+- **`<ItemClass>`** — from `baseitems.2da`.
+- **`<number>`** — part number.
+
+If a model is missing, use **`DefaultModel`** from `baseitems.2da`. If an icon is missing, use **`DefaultIcon`**.
+
+Icon pixel size: **32 × `InvSlotWidth`** by **32 × `InvSlotHeight`** (from `baseitems.2da`).
+
+#### 4.1.1 Simple (ModelType 0)
+
+```text
+Model  = <ItemClass>*<number>.mdl      e.g. it_torch_001.mdl
+Icon   = i<ItemClass>*<number>.tga     e.g. iit_torch_001.tga
+```
+
+Usually one shared model; icons vary. Toolset offers icons for existing TGAs from **`MinRange`–`MaxRange`**.
+
+#### 4.1.2 Layered (ModelType 1)
+
+```text
+Model  = <ItemClass>_<number>.mdl     e.g. helm_001.mdl
+Icon   = i<ItemClass>*<number>.plt     e.g. ihelm_001.plt
+```
+
+Scan PLT icons from **`MinRange`–`MaxRange`**; if icon exists, assume matching MDL exists (exception: **helmets** — verify **MDL**).
+
+#### 4.1.3 Composite (ModelType 2)
+
+```text
+Model  = <ItemClass>*<position>*<number>.mdl   e.g. waxbt_b_011.mdl
+Icon   = i<Model ResRef>.tga
+```
+
+**`<position>`** = **`b`** (bottom), **`m`** (middle), **`t`** (top) — e.g. pommel / hilt / blade.
+
+For weapons, the three digits split into **shape** (first two) and **color** (last digit): `011`, `021`, `031` same color; `011`, `012`, `013` same shape.
+
+**Color range per layer:** scan icons from MinRange–MaxRange; first hit gives min color (last digit); continue until color changes — previous color was max.
+
+**Shapes:** scan `012`, `022`, … (step **10**). If `082` exists, assume `083`, `084` exist for that shape.
+
+Composite icon paint order: **bottom → middle → top** (overlapping).
+
+#### 4.1.4 Armor (ModelType 3)
+
+```text
+Model  = p<gender><race><phenotype>*<bodypart><number>.mdl   e.g. pmh0_chest001.mdl
+Icon   = ip<gender>_<bodypart><number>.plt                   e.g. ipm_chest001.plt
+```
+
+- **`<gender>`** = **`m`** or **`f`**
+- **`<bodypart>`** — see **`capart.2da`** (belt, bicepl, bicepr, chest, footl, footr, forel, forer, handl, handr, legl, legr, neck, pelvis, shinl, shinr, shol, shor, …)
+
+Full armor icon draw order: **pelvis, chest, belt, right shoulder, left shoulder, robe** (others have no icons).
+
+**Table 4.1.4 — Body part → `parts_*.2da`**
+
+| Body part(s) | 2DA |
+|--------------|-----|
+| belt | `parts_belt` |
+| bicepl, bicepr | `parts_bicep` |
+| chest | `parts_chest` |
+| footl, footr | `parts_foot` |
+| forel, forer | `parts_forearm` |
+| handl, handr | `parts_hand` |
+| legl, legr | `parts_legs` |
+| neck | `parts_neck` |
+| pelvis | `parts_pelvis` |
+| robe | `parts_robe` |
+| shinl, shinr | `parts_shin` |
+| shol, shor | `parts_shoulder` |
+
+If a `parts_<part>.2da` row has **`ACBONUS`** ≠ **`****`**, that row index is a selectable part. Part **000** can mean “empty” piece (no geometry). Toolset sorts by **`ACBONUS`** then row index (for non-chest, used for sorting only, not AC). **Robes** can hide other parts via **`HIDE<PART>`** columns in `parts_robe.2da` (**1** = hidden).
+
+### 4.2 Property availability
+
+Use **`PropColumn`** from `baseitems.2da` → find the column in **`itemprops.2da`** whose name starts with that number (e.g. **`16_Misc`**). Value **1** = property row available for that base item; **`****`** = not available. Rows align with **`itempropdef.2da`**.
+
+*Example:* base item **12** (amulet) has **`PropColumn` 16** → read column **`16_Misc`** in `itemprops.2da`.
+
+### 4.3 Property description construction
+
+Toolset format:
+
+```text
 PropertyName : Subtype [CostValue] [Param1: Param1Value]
-eg., Damage Bonus vs. Racial Type: Dragon [1 Damage] [Type: Acid]
-eg., On Hit: Daze [DC = 14] [Duration: 50% / 2 rounds]
-eg., Light [Dim (5m)] [Color: Blue]
-The game uses similar formatting, but without the square brackets.
-This section describes how to get the text for the various components of an Item Property description.
-4.3.1. PropertyName
-Look up the StrRef stored in column 0 (should be Name) of itempropdef.2da (Table 5.2), at the row
-indexed by the ItemProperty Struct's PropertyName Field (see Table 2.1.3). This StrRef points to the
-name of the Item Property (eg., "Damage Bonus vs. Racial Type", "On Hit", "Light")
-4.3.2. Subtype
-In itempropdef.2da, look up the SubTypeResRef column value at the row indexed by the ItemProperty
-Struct's PropertyName Field. If it is ****, then there are no subtypes for this Item Property, so there is
-no subtype portion of the Item Property description. Otherwise, the string under this column is the
-ResRef of the subtype table 2da.
-If there is a subtype table, load it and use the ItemProperty Struct's Subtype Field as an index into the
-2da. Get the StrRef from the name column. This StrRef points to the name of the Subtype (eg.,
-"Dragon", "Daze").
-4.3.3. CostTable Value
-In itempropdef.2da, look up the CostTableResRef number at the row indexed by the ItemProperty
-Struct's PropertyName Field. This should be the same as the ItemProperty Struct's CostTable Field.
+```
 
-## Page 12
+Examples: `Damage Bonus vs. Racial Type: Dragon [1 Damage] [Type: Acid]` — game uses similar text **without** square brackets.
 
-BioWare Corp.
-<http://www.bioware.com>
-Use the CostTableResRef value as an index into iprp_costtable.2da and get the string under the Name
-column. This is the ResRef of the cost table 2da to use.
-Load the cost table 2da. Using the ItemProperty Struct's CostValue Field as an index into the cost table,
-get the Name column StrRef. This StrRef points to the name of the Cost value (eg., "1 Damage", "DC =
-14", "Dim (5m)")
-4.3.4. Param
-Get the ResRef of the Param Table.
-If the ItemProperty has a subtype table (see Section 4.3.2), then look for a Param1ResRef column in the
-subtype table. This column contains the param table index, and should be identical the Param1 Field of
-the ItemProperty Struct.
-If the ItemProperty does not have a subtype table, or the subtype table does not have a Param1ResRef
-column, then look under the Param1ResRef column in itempropdef.2da, and use that as the param
-table index. In this case as well, the index should equal the Param1 Field of the ItemProperty Struct.
-Use the param table index as an index into iprp_paramtable.2da. Look under the Name column for a
-StrRef, and look under the TableResRef column for a string. The Name StrRef points to the text for the
-name of the parameter (eg., "Type", "Duration", "Color"). The TableResRef string is the ResRef of the
-param table 2da.
-Use the ItemProperty Struct's Param1Value as an index into the param table found above, and get the
-StrRef under the "Name" column. This StrRef points to the name of the param value (eg., "Acid", "50%
-/ 2 Rounds", "Red")
-4.4. Cost Calculation
-The cost of an item is determined by the following formula:
-ItemCost = [BaseCost + 1000*(Multiplier^2 - NegMultiplier^2) + SpellCosts]*MaxStack*BaseMult +
-AdditionalCost
-where:
-BaseMult = ItemMultiplier column value from baseitems.2da.
-AdditionalCost = AddCost Field from the Item Struct.
-and the other terms are as defined in the following subsections:
-4.4.1. Base Cost
-BaseCost = BaseCost column value from baseitems.2da for all items except armor.
-For armor, BaseCost is the cost in armor.2da for the armor's base AC. The armor's base AC is the
-ACBONUS from parts_chest.2da, using the part number of the chest as the index into parts_chest.2da.
-4.4.2. Multipliers
-Multiplier is the sum of the costs of all the Item Properties whose costs are positive. That is:
+#### 4.3.1 PropertyName
 
-## Page 13
+StrRef from column **0** (**Name**) of **`itempropdef.2da`** at row **`PropertyName`**.
 
-BioWare Corp.
-<http://www.bioware.com>
-NegMultiplier is the sum of the costs of all Item Properties whose costs are negative.
-If an Item Property has a PropertyName of 15 (Cast Spell), then omit it from the
-Multiplier/NegMultiplier totals. It will be handled when calculating the SpellCosts instead.
-To calculate the cost of a single Item Property, use the following formula:
+#### 4.3.2 Subtype
+
+**`SubTypeResRef`** on that row: if **`****`**, omit subtype text. Else load subtype 2DA, index **`Subtype`**, read name StrRef.
+
+#### 4.3.3 CostTable value
+
+**`CostTableResRef`** on `itempropdef.2da` row = index into **`iprp_costtable.2da`** → **`Name`** = cost-table ResRef. Index **`CostValue`** in that table → **`Name`** StrRef (e.g. `1 Damage`).
+
+#### 4.3.4 Param
+
+Resolve param table index from subtype’s **`Param1ResRef`** if present; else from **`itempropdef.2da`** **`Param1ResRef`**. Index **`iprp_paramtable.2da`** → **`Name`** StrRef (param label) and **`TableResRef`** (param 2DA). Index **`Param1Value`** in that param 2DA → value StrRef.
+
+### 4.4 Cost calculation
+
+```text
+ItemCost = [ BaseCost + 1000*(Multiplier² − NegMultiplier²) + SpellCosts ] * MaxStack * BaseMult + AdditionalCost
+```
+
+- **`BaseMult`** — **`ItemMultiplier`** (`baseitems.2da`).
+- **`AdditionalCost`** — Item **`AddCost`**.
+
+#### 4.4.1 Base cost
+
+**Non-armor:** **`BaseCost`** column (`baseitems.2da`).
+
+**Armor:** use **`armor.2da`** cost for armor whose base AC comes from **`parts_chest.2da`** **`ACBONUS`** at the chest **`ArmorPart`** index.
+
+#### 4.4.2 Multipliers
+
+- **`Multiplier`** — sum of **positive** item-property costs.
+- **`NegMultiplier`** — sum of **negative** property costs.
+- **Cast Spell** (**`PropertyName` = 15**) is **excluded** here; it goes into **`SpellCosts`**.
+
+Per property:
+
+```text
 ItemPropertyCost = PropertyCost + SubtypeCost + CostValue
+<<<<<<< HEAD:wiki/Bioware-Aurora-Item.md
+```
+
+Add to **`Multiplier`** or **`NegMultiplier`** by sign. **Params do not change** property cost.
+
+- **`PropertyCost`** — **`Cost`** float on **`itempropdef.2da`** row **`PropertyName`** (`****` → 0).
+- **`SubtypeCost`** — only if **`PropertyCost` = 0**: **`Cost`** on subtype 2DA row **`Subtype`**. If **`PropertyCost` > 0**, **`SubtypeCost` = 0**.
+- **`CostValue`** — cost 2DA **`Cost`** at row **`CostValue`**, where the 2DA ResRef comes from **`iprp_costtable.2da`** via **`CostTable`**.
+
+#### 4.4.3 Cast spell costs
+
+```text
+CastSpellCost = (PropertyCost + CostValue) * SubtypeCost
+```
+
+Same term resolution as non-cast spells. Then weight:
+
+- Most expensive Cast Spell: **×100%**
+- Second most: **×75%**
+- All others: **×50%**
+
+Sum → **`SpellCosts`**; plug into top-level formula.
+
+### 4.5 Required lore and level
+
+- **Character level to use item:** **1 +** smallest row index in **`itemvalue.2da`** where **`MAXSINGLEITEMVALUE`** ≥ item cost.
+- **Lore DC to identify:** row index in **`skillvsitemcost.2da`** where **`DeviceCostMax`** is the smallest value still **≥** item cost.
+
+---
+
+## 5. Item-related 2DA files
+
+### 5.1 Base items (`baseitems.2da`)
+
+Defines item **types**; many stats are fixed per row (not from `PropertiesList`).
+
+#### Column reference (Table 5.1)
+
+| Column | Type | Description |
+|--------|------|-------------|
+| `Name` | Integer | StrRef — base type display name. |
+| `Label` | String | Programmer label. |
+| `InvSlotWidth` | Integer | Icon width in grid cells. |
+| `InvSlotHeight` | Integer | Icon height in grid cells. |
+| `EquipableSlots` | Integer | Bitmask — see [EquipableSlots flags](#equipableslots-flags). |
+| `ModelType` | Integer | **0** simple, **1** layered, **2** composite, **3** armor — see [§4.1](#41-icon-and-model-part-availability). |
+| `ItemClass` | String | Base ResRef for icon/model naming. |
+| `GenderSpecific` | Integer | **0** same art all genders; **1** differs. |
+| `Part1EnvMap` / `Part2EnvMap` / `Part3EnvMap` | Integer | **1** env-map that part; **0** off. |
+| `DefaultModel` | String | Fallback MDL ResRef. |
+| `Container` | Integer | **0** not container; **1** container. |
+| `WeaponWield` | Integer | Wield style (`****`, 1, 4–11 — see PDF). |
+| `WeaponType` | Integer | Damage type 0–4. |
+| `WeaponSize` | Integer | 1 tiny … 5 huge. |
+| `RangedWeapon` | Integer | `****` or index. |
+| `PrefAttackDist` | Float | Preferred attack distance for weapons. |
+| `MinRange` / `MaxRange` | Integer | Part scan range (0–999). |
+| `NumDice` / `DieToRoll` | Integer | Weapon damage dice; `****` if N/A. |
+| `CritThread` / `CritHitMult` | Integer | Threat / multiplier; `****` if N/A. |
+| `Category` | Integer | 0–19 item category (melee, ranged, armor, …). |
+| `BaseCost` | Integer | Base cost term. |
+| `Stacking` | Integer | Max stack size. |
+| `ItemMultiplier` | Integer | Cost formula multiplier ([§4.4](#44-cost-calculation)). |
+| `Description` | Integer | StrRef when unidentified / no per-item description. |
+| `InvSoundType` | Integer | 0–9 inventory drag sound class; ResRef pattern **`XX_YYYYY`** (`XX` = **PU** or **DR**). |
+| `MaxProps` / `MinProps` | Integer | Cast-spell property limits. |
+| `PropColumn` | Integer | Selects **`itemprops.2da`** column prefix ([§4.2](#42-property-availability)). |
+| `StorePanel` | Integer | Store tab (armor, weapons, potions, …). |
+| `ReqFeat0`–`ReqFeat4` | Integer | Required feats (`****` = none). |
+| `AC_Enchant` | Integer | AC bonus type 0–4. |
+| `BaseAC` | Integer | Equipped AC (**shields**; not armor chest AC). |
+| `ArmorCheckPen` | Integer | ACP. |
+| `BaseItemStatRef` | Integer | StrRef — item stat block. |
+| `ChargesStarting` | Integer | Default charges. |
+| `RotateOnGround` | Integer | Ground orientation 0–2. |
+| `TenthLBS` | Integer | Weight in tenths of pounds. |
+| `WeaponMatType` | Integer | Index into `weaponsounds.2da`. |
+| `AmmunitionType` | Integer | Ammo kind (`****` or 0–6). |
+| `QBBehaviour` | Integer | Quickbar behavior 0–2. |
+| `ArcaneSpellFailure` | Integer | ASF % or `****`. |
+| `%AnimSlashL` / `%AnimSlashR` / `%AnimSlashS` | Integer | Melee anim weights (see PDF). |
+| `StorePanelSort` | Integer | 0–99 store ordering. |
+| `ILRStackSize` | Integer | Sometimes used instead of **`StackSize`** in cost calc. |
+
+<a id="equipableslots-flags"></a>
+
+#### EquipableSlots flags
+
+| Bit | Slot |
+|-----|------|
+| `0x1` | HEAD |
+| `0x2` | CHEST |
+| `0x4` | BOOTS |
+| `0x8` | ARMS |
+| `0x10` | RIGHTHAND |
+| `0x20` | LEFTHAND |
+| `0x40` | CLOAK |
+| `0x80` | LEFTRING |
+| `0x100` | RIGHTRING |
+| `0x200` | NECK |
+| `0x400` | BELT |
+| `0x800` | ARROWS |
+| `0x1000` | BULLETS |
+| `0x2000` | BOLTS |
+
+`CanRotateIcon`: **1** = may rotate 90° on quickbar; **0** = fixed.
+
+#### `WeaponWield` values
+
+| Value | Meaning |
+|-------|---------|
+| `****` | Cannot wield, or melee weapon held one/two hands by creature size. |
+| 1 | Non-weapon |
+| 4 | Pole |
+| 5 | Bow |
+| 6 | Crossbow |
+| 7 | Shield |
+| 8 | Two-bladed |
+| 9 | Creature weapon |
+| 10 | Sling |
+| 11 | Thrown |
+
+#### `Category` values
+
+| Value | Category |
+|-------|----------|
+| 0 | none |
+| 1 | melee |
+| 2 | ranged |
+| 3 | shield |
+| 4 | armor |
+| 5 | helmet |
+| 6 | ammo |
+| 7 | thrown |
+| 8 | staves |
+| 9 | potion |
+| 10 | scroll |
+| 11 | thieves' tools |
+| 12 | misc |
+| 13 | wands |
+| 14 | rods |
+| 15 | traps |
+| 16 | misc unequippable |
+| 17 | container |
+| 19 | healers |
+
+#### `InvSoundType` (inventory drag sound class)
+
+| Value | Class |
+|-------|--------|
+| 0 | Armor |
+| 1 | Shield |
+| 2 | Wood melee |
+| 3 | Metal melee |
+| 4 | Ranged |
+| 5 | Ammo |
+| 6 | Potion |
+| 7 | Paper |
+| 8 | Treasure |
+| 9 | Generic |
+
+ResRef pattern: **`XX_YYYYY`** where **`XX`** = **PU** (pickup/equip) or **DR** (drop/unequip); **`YYYYY`** is fixed per class above.
+
+### 5.2 Item property definitions (`itempropdef.2da`)
+
+| Column | Type | Description |
+|--------|------|-------------|
+| `Name` | Integer | StrRef — property name. |
+| `Label` | String | Label. |
+| `SubTypeResRef` | String | Subtype 2DA ResRef (`****` if none). |
+| `Cost` | Float | Property cost ([§4.4](#44-cost-calculation)). |
+| `CostTableResRef` | Integer | Row in **`iprp_costtable.2da`**. |
+| `Param1ResRef` | Integer | `****` or index into **`iprp_paramtable.2da`**. |
+| `GameStrRef` | Integer | Partial in-game string. |
+| `Description` | Integer | StrRef — description. |
+
+### 5.3 Item property availability (`itemprops.2da`)
+
+Dynamic columns **`<number>_<string>`**: **`number`** matches **`PropColumn`** from `baseitems.2da`. **1** = property available; **`****`** = not. Rows pair with **`itempropdef.2da`**. **`StringRef`** should match **`Name`** StrRef in `itempropdef.2da`.
+
+> **2DA quirk:** Extra unlabeled columns may appear **before** **`Label`**; **`Label`** is treated as last real column. **Insert** new columns before **`Label`**, do not append.
+
+### 5.4 Item property subtype tables
+
+**Table 5.4 — common subtype columns**
+
+| Column | Type | Description |
+|--------|------|-------------|
+| `Name` | String | StrRef — subtype name. |
+| `Label` | String | Label. |
+| `Cost` | Float | Required if `itempropdef.2da` **`Cost`** is `****`. |
+| `Param1ResRef` | Integer | Param table index, or `****` → fall back to `itempropdef.2da`. |
+
+**Extra columns (by file)**
+
+| File | Extra column(s) | Description |
+|------|-----------------|-------------|
+| `iprp_ammotype.2da` | `AmmoType` | Index into `baseitems.2da`. |
+| `iprp_feats.2da` | `FeatIndex` | Index into `feat.2da`. |
+| `iprp_spells.2da` | `CasterLvl`, `InnateLvl`, `SpellIndex`, `PotionUse`, `WandUse`, `GeneralUse`, `Icon` | Spell/potion/wand usage and icon. |
+| `spellshl.2da` | `Letter` | Unused. |
+
+### 5.5 Item cost tables
+
+**Registry:** **`iprp_costtable.2da`** lists cost-table 2DAs ( **`Name`** = ResRef of the cost table).
+
+| Column | Type | Description |
+|--------|------|-------------|
+| `Name` | String | Cost-table 2DA ResRef. |
+| `Label` | String | Label. |
+| `ClientLoad` | Integer | **0** / **1** load scope. |
+
+<a id="table-551-cost-table-columns"></a>
+
+**Table 5.5.1 — columns present in every cost-table 2DA**
+
+| Column | Type | Description |
+|--------|------|-------------|
+| `Cost` | Float | Cost contribution ([§4.4](#44-cost-calculation)). |
+| `Name` | Integer | StrRef — entry label (`****` = row not assignable to **`CostValue`**). |
+| `Label` | String | Label. |
+
+**Table 5.5.2–5.5.17 — extra columns per cost-table 2DA** (all include [Table 5.5.1](#table-551-cost-table-columns) columns unless noted)
+
+| Cost-table 2DA | Additional column(s) | Description |
+|----------------|----------------------|-------------|
+| `iprp_ammocost` | `Arrow`, `Bolt`, `Bullet` | ResRef of UTI blueprint to spawn that ammo (`****` if none). |
+| `iprp_bonuscost` | `Value` | Bonus amount (ability, etc.). |
+| `iprp_chargecost` | `PotionCost`, `WandCost` | Use instead of **`Cost`** for potions / wands. |
+| `damagecost` | `NumDice`, `Die`, `Rank`, `GameString` | Dice damage; **`Rank`** orders strength; **`GameString`** e.g. `1d4`. |
+| `damvulcost` | `Value` | Damage vulnerability **%**. |
+| `immuncost` | `Value` | Immunity **%**. |
+| `meleecost` | `Value` | Bonus to damage, AC, attack, enhancement, saves, etc. |
+| `monstcost` | `NumDice`, `Die` | Dice (monster-related). |
+| `neg5cost`, `neg10cost` | `Value` | Penalty to ability, AC, skill, etc. |
+| `onhitcost` | `Value` | On-hit effect **DC**. |
+| `redcost` | `Value` (float) | Multiply container weight by this and subtract from normal weight. |
+| `resistcost` | `Amount` | Damage resistance (HP). |
+| `soakcost` | `Amount` | Damage reduction soak (HP) when attack bonus requirement met. |
+| `spellcost` | `SpellIndex` | Index into `spells.2da`. |
+| `srcost` | `Value` | Spell resistance amount. |
+| `weightcost` | `Value` (float) | Multiply item weight for modified weight. |
+
+### 5.6 Item param tables
+
+**Registry:** **`iprp_paramtable.2da`**
+
+| Column | Type | Description |
+|--------|------|-------------|
+| `Name` | Integer | StrRef — parameter label. |
+| `Label` | String | Programmer label *(archived PDF typo: “Lable”)*. |
+| `TableResRef` | String | Param 2DA ResRef. |
+
+**Param tables** include **`Name`** (StrRef) and **`Label`**. Extras: **`onhitdur`** (`EffectChance`, `DurationRounds`); **`weightinc`** (`Value` float pounds).
+
+### 5.7 Miscellaneous item tables
+
+#### 5.7.1 Item valuation
+
+**`itemvalue.2da`**
+
+| Column | Description |
+|--------|-------------|
+| `LABEL` | Level label; row **i** ↔ level **i+1**. |
+| `DESIREDTREASURE` | Always **0**. |
+| `MAXSINGLEITEMVALUE` | Max item cost usable at that level. |
+| `TOTALVALUEFILTER` | Unused. |
+
+**`skillvsitemcost.2da`**
+
+| Column | Description |
+|--------|-------------|
+| `DeviceCostMax` | Max item cost identifiable at Lore check = row index. |
+| `SkillReq_Class` / `SkillReq_Race` / `SkillReq_Align` | Use Magic Device ranks for edge cases (see PDF). |
+
+#### 5.7.2 Armor statistics
+
+**`capart.2da`:** `NAME`, `MDLNAME` (body-part token), `NODENAME` (attach node).
+
+**`armor.2da`:** `ACBONUS`, `DEXBONUS`, `ACCHECK`, `ARCANEFAILURE%`, `WEIGHT`, `COST`, `DESCRIPTIONS`, `BASEITEMSTATREF`.
+
+#### 5.7.3 Weapon combat sounds
+
+**`weaponsounds.2da`** — material columns (`Leather0/1`, `Chain0/1`, …) hold hit WAV ResRefs; special cases for Stone/Wood/Chitin/etc. **`Parry0`**, **`Critical0`**, miss columns.
+
+**Creature / placeable** routing via `appearance.2da` → `appearancesndset.2da` / `placeables.2da` → `placeableobjsnds.2da` → **`ArmorType`** column names in `weaponsounds.2da` with random **`0`/`1`** suffix. **`defaultacsounds.2da`** maps chest armor to **`ArmorType`**.
+
+---
+
+## See also
+
+| Resource | Notes |
+|----------|--------|
+| [GFF-UTI](GFF-UTI) | KotOR item GFF |
+| [GFF-File-Format](GFF-File-Format) | GFF data types |
+| [2DA-baseitems](2DA-baseitems), [2DA-ammunitiontypes](2DA-ammunitiontypes) | Item / ammo tables |
+| [KEY-File-Format](KEY-File-Format) | Resource resolution |
+
+---
+
+*Edition notes: Per-page BioWare letterheads removed. **§5.5** intro in the PDF incorrectly names `iprp_paramtable.2da` as the cost-table registry; this edition uses **`iprp_costtable.2da`** for §5.5 and **`iprp_paramtable.2da`** for §5.6. Minor OCR-style fixes: GIT sentence “contains does not contain” → “does not contain”; **`PropertyName`** typo “2PropertyName”; “them item” → “the item”; “contructed” → “constructed”; “sheields” → “shields”; “Mulitply/muliply” → “Multiply”; duplicate “additional” in a table title; “Sise” → “Size” where meant.*
+=======
 Add the ItemProperty's cost to the Multiplier total if it is positive. Add it to the NegMultiplier total if it
 is negative.
 Note that Item Property Params do not affect Item Property cost.
@@ -2700,3 +2569,4 @@ standing toward the perpetrator by this amount.
 
 
 ---
+>>>>>>> 5be92464342446d66dc3d86baf7cd406f19d5b2d:wiki/Bioware-Aurora-Items-Economy-and-Narrative.md

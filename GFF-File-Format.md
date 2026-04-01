@@ -1,6 +1,6 @@
 # GFF — Generic File Format
 
-The Generic File Format (GFF) is the all-purpose binary container used to store structured game data in Knights of the Old Republic and The Sith Lords. Nearly every non-script, non-texture resource the engine reads at runtime is a GFF file: area definitions, creature templates, item blueprints, dialogue trees, journal entries, placeables, triggers, waypoints, and user interface layouts [[`gff_data.py`](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/gff/gff_data.py#L1-L20)]. The format was designed for rapid iteration — new fields can be added to any resource type without breaking backward compatibility, because readers simply skip labels they do not recognize [[`gff_data.py` module docstring](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/gff/gff_data.py#L1-L20)].
+The Generic File Format (GFF) is the all-purpose binary container used to store structured game data in Knights of the Old Republic and The Sith Lords. Nearly every non-script, non-texture resource the engine reads at runtime is a GFF file: area definitions, creature templates, item blueprints, dialogue trees, journal entries, placeables, triggers, waypoints, and user interface layouts [[`gff_data.py`](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/gff/gff_data.py#L1-L20)]. The format was designed for rapid iteration — new fields can be added to any resource type without breaking backward compatibility, because readers simply skip labels they do not recognize [[`gff_data.py` module docstring](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/gff/gff_data.py#L1-L20)]. xoreos-tools keeps a dedicated `gff2xml` converter in its standard tool list, which is a practical external reminder that GFF is best thought of as a reusable binary container family rather than a one-off KotOR format [[Running xoreos-tools](https://wiki.xoreos.org/index.php/Running_xoreos-tools)].
 
 GFF is shared across BioWare's Aurora engine family. The [official BioWare GFF specification](Bioware-Aurora-Core-Formats#gff) describes the original container design; KotOR and TSL build on that same structure with game-specific field schemas, resource subtypes, and modding workflows. For the common GFF struct schemas shared across area and module files, see [Bioware Aurora Common GFF Structs](Bioware-Aurora-Module-and-Area#commongffstructs).
 
@@ -57,7 +57,7 @@ GFF files work alongside [2DA](2DA-File-Format) configuration tables, [TLK](Audi
 
 A GFF file is a hierarchical tree of structs, fields, and lists. Each struct contains named fields; each field holds either a simple value (integer, float, string) or a reference to a nested struct or list of structs. This recursive design means the same binary container can represent a creature with an inventory of items, a dialogue tree with branching replies, or an area definition with dozens of placed objects — all without changing the file format itself.
 
-### GFF as a Universal Container
+### GFF: BioWare's Data Container
 
 The format provides several properties that made it practical for rapid game development:
 
@@ -68,7 +68,7 @@ The format provides several properties that made it practical for rapid game dev
 
 The engine uses the four-character file type signature (e.g. `UTC `, `DLG `, `ARE `) plus the version tag `V3.2` to identify GFF content. The same binary layout serves all of these resource types:
 
-**Common Uses:**
+**Typical Applications:**
 
 - Character/Creature templates:
 
@@ -215,21 +215,21 @@ The same LIST indirection scheme is described in the Torlack/xoreos documentatio
 
 ## GFF Data Types
 
-GFF supports the following field types:
+GFF supports the following *field* types:
 
 | Type ID | Name              | Size (inline) | Description                                                      |
 | ------- | ----------------- | ------------- | ---------------------------------------------------------------- |
-| 0       | byte              | 1             | 8-bit unsigned integer                                           |
-| 1       | char              | 1             | 8-bit signed integer                                              |
+| 0       | Byte              | 1             | 8-bit unsigned integer                                           |
+| 1       | Char              | 1             | 8-bit signed integer                                              |
 | 2       | Word              | 2             | 16-bit unsigned integer                                          |
 | 3       | Short             | 2             | 16-bit signed integer                                             |
 | 4       | DWord             | 4             | 32-bit unsigned integer                                          |
 | 5       | Int               | 4             | 32-bit signed integer                                             |
 | 6       | DWord64           | 8             | 64-bit unsigned integer (stored in field data)                  |
 | 7       | Int64              | 8             | 64-bit signed integer (stored in field data)                      |
-| 8       | float             | 4             | 32-bit floating point                                             |
-| 9       | double            | 8             | 64-bit floating point (stored in field data)                     |
-| 10      | CExoString        | varies        | [null-terminated](https://en.cppreference.com/w/c/string/byte) string (stored in field data)                    |
+| 8       | Float             | 4             | 32-bit floating point                                             |
+| 9       | Double            | 8             | 64-bit floating point (stored in field data)                     |
+| 10      | CExoString        | varies        | [Null-terminated string](https://en.cppreference.com/w/c/string/byte) string (stored in field data)                    |
 | 11      | ResRef            | varies        | Resource reference (stored in field data, max 16 chars)          |
 | 12      | CExoLocString     | varies        | Localized string (stored in field data)                           |
 | 13      | Void              | varies        | Binary data blob (stored in field data)                          |
@@ -241,7 +241,7 @@ GFF supports the following field types:
 
 PyKotor's canonical type enum and storage definitions live in [gff_data.py L73-L108](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/gff/gff_data.py#L73-L108).
 
-**type Selection Guidelines:**
+**Type Selection Guidelines:**
 
 - Use **Byte/Char** for small integers (-128 to 255) and boolean flags
 - Use **Word/Short** for medium integers like IDs and counts
@@ -264,24 +264,22 @@ PyKotor's canonical type enum and storage definitions live in [gff_data.py L73-L
 
 **Storage Optimization:**
 
-Inline types (0-5, 8, 14, 15, 18) store their value directly in the field entry, saving space and improving access speed. Complex types (6-7, 9-13, 16-17) require an offset to field data, adding overhead. When designing custom GFF schemas, prefer inline types where possible.
+Primitive types (Byte, Char, Word, Short, DWord, Int, Float, Struct, List, StrRef) are stored *inline* in the field entry, meaning their value or reference (for Struct, List) is physically present in the field and does not incur extra indirection. More complex types (DWord64, Int64, Double, CExoString, ResRef, CExoLocString, Void, Orientation, Vector) are stored *externally* in the field data block, and the field entry only contains an offset pointing to the actual data. When designing custom GFF formats, use inline storage when possible for efficiency, as external/offset types introduce additional overhead in reading and writing.
 
 ---
 
 ## GFF Structure
 
-### GFFStruct
+### GFF Struct
 
-A GFF struct is a collection of named fields. Each struct has:
+A *GFF Struct* is a collection of named fields. Each *GFF Struct* has:
 
-- **Struct ID**: type identifier (often 0xFFFFFFFF for generic structs)
-- **fields**: Dictionary mapping field names (labels) to field values
+- **Struct ID**: Type identifier (often `0xFFFFFFFF` for generic structs)
+- **Fields**: Dictionary mapping field names (labels) to field values
 
 PyKotor's in-memory implementations of `GFFStruct`, `GFFField`, and `GFFList` are defined in [gff_data.py](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/gff/gff_data.py).
 
-### GFFField
-
-fields can be accessed using type-specific getter/setter methods:
+*GFF Fields* can be accessed using type-specific getter/setter methods, for example:
 
 - `get_uint8(label)`, `set_uint8(label, value)`
 - `get_int32(label)`, `set_int32(label, value)`
@@ -293,17 +291,13 @@ fields can be accessed using type-specific getter/setter methods:
 - `get_struct(label)`, `set_struct(label, struct)`
 - `get_list(label)`, `set_list(label, list)`
 
-### GFFList
+### GFF List
 
-A GFF list is an ordered collection of structs. Lists are accessed via:
-
-- `get_list(label)`: Returns a `GFFList` object
-- `GFFList.get(i)`: Gets struct at index `i`
-- `GFFList.append(struct)`: Adds a struct to the list
+A *GFF List* is an ordered collection of structs.
 
 **Common List Usage:**
 
-Lists are used extensively for variable-length arrays:
+*GFF Lists* are used extensively for variable-length arrays:
 
 - **ItemList** in [UTC](GFF-File-Format#utc-creature) files: Character inventory items
 - **Equip_ItemList** in [UTC](GFF-File-Format#utc-creature) files: Equipped items
@@ -314,13 +308,13 @@ Lists are used extensively for variable-length arrays:
 - **EffectList** in various files: Applied effects
 - **Creature_List** in [GIT](GFF-File-Format#git-game-instance-template) files: Spawned creatures in area
 
-When modifying lists, always maintain struct IDs and parent references to avoid breaking internal links.
+When modifying *GFF Lists*, always maintain struct IDs and parent references to avoid breaking internal links.
 
 ---
 
 ## GFF Generic Types
 
-GFF files are used as containers for various game resource types. Each generic type has its own structure and field definitions.
+*GFF (Generic file format)* files are used as containers for various game resource types. Each generic type has its own structure and field definitions.
 
 <a id="are"></a>
 ### ARE (Area)
@@ -345,7 +339,7 @@ See [GIT (Game Instance Template)](GFF-Module-and-Area#git) for detailed documen
 <a id="gui"></a>
 ### GUI (Graphical User Interface)
 
-See [GUI (Graphical User Interface)](GFF-GUI) for detailed documentation.
+Graphical User Interface. See [GUI (Graphical User Interface)](GFF-GUI) for detailed documentation.
 
 <a id="ifo"></a>
 ### IFO (Module Info)
@@ -406,7 +400,6 @@ See [UTT (Trigger)](GFF-Spatial-Objects#utt) for detailed documentation.
 ### UTW (Waypoint)
 
 See [UTW (Waypoint)](GFF-Spatial-Objects#utw) for detailed documentation.
-
 ## Field Data Access Patterns
 
 ### Direct Access types
@@ -415,7 +408,7 @@ Simple types (`uint8`, `int8`, `uint16`, `int16`, `uint32`, `int32`, `float`) st
 
 ### Indirect Access types
 
-Complex types require accessing data from the field data section:
+Complex types require accessing data from the *field data section*:
 
 - **UInt64, Int64, double**: The field's data/offset contains a byte offset into the field data section where the 8-byte value is stored.
 - **String (`CExoString`)**: The offset points to a uint32 length followed by the string bytes (not [null-terminated](https://en.cppreference.com/w/c/string/byte)).

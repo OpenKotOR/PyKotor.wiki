@@ -45,7 +45,7 @@ The `[InstallList]` section in TSLPatcher's changes.ini file enables you to copy
 
 ## Basic structure
 
-The InstallList uses a two-level hierarchical structure:
+The `[InstallList]` uses a two-level hierarchical structure:
 
 ```ini
 [InstallList]
@@ -67,7 +67,7 @@ File0=sound1.wav
 File1=sound2.wav
 ```
 
-### structure Explanation
+### `[InstallList]` structure Explanation
 
 1. **`[InstallList]` section**: Contains keys that map to folder destination names. Each key (like `Folder0`, `Folder1`, etc.) should reference a section with the same name as the value (the destination folder).
 
@@ -77,7 +77,7 @@ File1=sound2.wav
 
 ## Processing Order
 
-In **HoloPatcher**, the InstallList runs **first** in the patch execution order:
+In **HoloPatcher**, the `[InstallList]` runs **first** in the patch execution order:
 
 1. **[InstallList]** - files are installed first
 2. **[TLKList]** - [TLK](Audio-and-Localization-Formats#tlk) modifications
@@ -93,24 +93,24 @@ In **HoloPatcher**, the InstallList runs **first** in the patch execution order:
 
 Each folder section (e.g., `[Override]`) supports the following configuration keys:
 
-| [KEY](Container-Formats#key) | type | Default | Description |
+| key | type | Default | Description |
 |-----|------|---------|-------------|
-| `!SourceFolder` | string | `.` (tslpatchdata folder) | Relative path from `mod_path` (typically the `tslpatchdata` folder, the parent directory of `changes.ini` or `namespaces.ini`) where files should be sourced from. The default value `.` refers to the `tslpatchdata` folder itself, not its parent directory. Path resolution: `mod_path / !SourceFolder / filename`. **HoloPatcher extension** - allows subfolder organization within tslpatchdata. |
+| `!SourceFolder` | string | `.` (tslpatchdata folder) | Relative path from `mod_path` (typically the `tslpatchdata` folder, the parent directory of `changes.ini` or `namespaces.ini`) where files should be sourced from. The default value `.` refers to the `tslpatchdata` folder itself, not its parent directory. Path resolution: `mod_path / !SourceFolder / filename`. **HoloPatcher extension** - allows subfolder organization within the `tslpatchdata` folder. |
 
 ### Folder Section file List Keys
 
 The folder section contains the list of files to install. Each file entry uses one of two syntaxes:
 
-| [KEY](Container-Formats#key) format | Replace Behavior | Description |
+| key format | Replace Behavior | Description |
 |------------|-----------------|-------------|
 | `File#=filename.ext` | No replacement | Install the file only if it doesn't already exist at the destination. If the file exists, it will be skipped (warning logged). |
 | `Replace#=filename.ext` | Replacement enabled | Install the file and overwrite any existing file at the destination. |
 
 **Syntax Notes:**
 
-- `#` is a sequential number starting from 0 (File0, File1, File2, ..., Replace0, Replace1, etc.)
-- Numbers can be sequential, but gaps are allowed (File0, File2, File5 is valid)
-- Case-insensitive matching is used for the prefix (file, replace, file, Replace all work)
+- `#` is a sequential number starting from 0 (`File0`, `File1`, `File2`, ..., `Replace0`, `Replace1`, etc.)
+- Numbers can be sequential, but gaps are allowed (`File0`, `File2`, `File5` is valid)
+- Case-insensitive matching is used for the prefix (`file`, `replace`, `File`, `Replace` all work)
 - The filename can include subdirectories if using `!SourceFolder`
 
 **Examples:**
@@ -126,19 +126,19 @@ File2=subfolder\texture3.tpc
 
 ## file-Level Configuration
 
-Each file can optionally have its own section (e.g., `[my_texture.tpc]`) for per-file configuration:
+Each file can optionally have its own section (e.g., `[my_texture.tpc]`) for per-file configuration options:
 
-| [KEY](Container-Formats#key) | type | Default | Description |
+| key | type | Default | Description |
 |-----|------|---------|-------------|
-| `!SourceFile` | string | Same as filename in file#/Replace# entry | Alternative source filename to load from tslpatchdata. The file will be installed with the name specified in the file#/Replace# entry (or `!SaveAs`/`!Filename` if specified). |
+| `!SourceFile` | string | Same as filename in `File#=` or `Replace#=` entry | Alternative source filename to load from the `tslpatchdata` folder. The file will be installed with the name specified in the `File#=` or `Replace#=` entry (or `!SaveAs` or `!Filename` if specified). |
 | `!SaveAs` | string | Same as `!SourceFile` | The final filename to save the file as at the destination. Allows renaming during installation. |
 | `!Filename` | string | Same as `!SaveAs` | Alias for `!SaveAs`. Both keys are equivalent. |
 | `!Destination` | string | Inherited from folder section name | Override the destination folder for this specific file. Can specify a different folder or container path. |
-| `!ReplaceFile` | 0/1 | Determined by file#/Replace# prefix | Whether to replace existing files. Takes priority over the file#/Replace# prefix syntax. `1` = replace, `0` = don't replace. |
-| `!SourceFolder` | string | Inherited from folder section `!SourceFolder` | Override the source folder for this specific file. Relative path within tslpatchdata. |
+| `!ReplaceFile` | 0/1 | Determined by `File#=` or `Replace#=` prefix | Whether to replace existing files. Takes priority over the `File#=` or `Replace#=` prefix syntax. `1` = replace, `0` = don't replace. |
+| `!SourceFolder` | string | Inherited from folder section `!SourceFolder` | Override the source folder for this specific file. Relative path within the `tslpatchdata` folder. |
 | `!OverrideType` | `ignore`/`warn`/`rename` | `warn` (HoloPatcher) / `ignore` (TSLPatcher) | How to handle conflicts when installing to containers. See [Override Type Handling](#override-type-handling) section. |
 
-### Example with file-Level Configuration
+### Example with file-level configuration
 
 ```ini
 [InstallList]
@@ -160,29 +160,29 @@ File1=renamed_script.ncs
 
 ## file Replacement Behavior
 
-InstallList has special behavior regarding file replacement that differs from other patch lists:
+[`[InstallList]`](TSLPatcher-InstallList-Syntax) has special behavior regarding file replacement that differs from other patch lists:
 
 ### Skip If Not Replace
 
-InstallList (and CompileList) use `skip_if_not_replace=True`, which means:
+[`[InstallList]`](TSLPatcher-InstallList-Syntax) (and [`[CompileList]`](TSLPatcher-CompileList-Syntax)) use `skip_if_not_replace=True`, which means:
 
-- If `!ReplaceFile=0` (or using `File#=` syntax) **and** the file already exists at the destination:
+- If `!ReplaceFile=0` (or using `File#=` syntax) **and** the file already exists at the destination folder:
   - The file will be **skipped** (not installed)
   - A note is logged: `'filename.ext' already exists in the 'destination' folder. Skipping file...`
   - No error is raised - this is expected behavior
 
-- If `!ReplaceFile=1` (or using `Replace#=` syntax) **and** the file already exists:
+- If `!ReplaceFile=1` (or using `Replace#=` syntax) **and** the file already exists at the destination folder:
   - The file will be **replaced** (overwritten)
   - A note is logged: `Copying 'filename.ext' and replacing existing file in the 'destination' folder`
 
-- If the file does **not** exist:
+- If the file does **not** exist at the destination folder:
   - The file will be installed normally
   - A note is logged: `Copying 'filename.ext' and saving to the 'destination' folder`
 
 ### Replacement Priority
 
 1. **`!ReplaceFile`** key (if present) takes **highest priority**
-2. **`Replace#=`** prefix syntax (if `!ReplaceFile` not specified)
+2. **`Replace#=`** prefix syntax (if `!ReplaceFile` is not specified)
 3. **`File#=`** prefix syntax (default, no replacement)
 
 **Example:**
@@ -195,13 +195,13 @@ Replace0=example.tpc
 !ReplaceFile=0
 ```
 
-In this case, even though `Replace0=` was used, `!ReplaceFile=0` takes priority, so the file will NOT replace existing files.
+In this case, even though `Replace0=` was used, `!ReplaceFile=0` takes priority, so the file will **NOT** replace existing files.
 
 ## Installing to Folders
 
 ### Standard Game Folders
 
-The most common use case is installing files to standard game folders:
+The most common use case is installing files to standard game folders (e.g., `Override`, `Modules`, `StreamVoice`, `StreamMusic`, `StreamWaves`):
 
 ```ini
 [InstallList]
@@ -230,7 +230,7 @@ File0=sound_effect.wav
 
 ### Subdirectories
 
-You can install files into subdirectories by specifying the relative path with backslashes:
+You can install files into subdirectories by specifying the relative path with backslashes (e.g., `StreamVoice\AVO\_HuttHap`):
 
 ```ini
 [InstallList]
@@ -243,7 +243,7 @@ File1=conversation2.wav
 
 **Important Notes:**
 
-- Use **backslashes** (`\`) for path separators (TSLPatcher convention)
+- Use **backslashes** (`\`) for path separators (original TSLPatcher convention)
 - HoloPatcher/PyKotor will normalize both forward slashes (`/`) and backslashes (`\`)
 - If the specified folder path does not exist, it will be **automatically created**
 - Folder creation happens recursively (parent folders are created as needed)
@@ -304,25 +304,25 @@ File0=another_resource.2da
 
 ### Container Behavior
 
-- If the container **does not exist** at the specified path:
-  - An error is logged: `The capsule 'Modules\901myn.mod' did not exist when attempting to copy 'filename.ext'. Skipping file...`
+- If the container **does *NOT* exist** at the specified path, then:
+  - An error is logged: `The capsule 'Modules\901myn.mod' did not exist when attempting to copy 'source_filename.ext'. Skipping file...`
   - The patch is skipped (no error is raised, execution continues)
 
-- If the container **exists**:
+- If the container **exists**, then:
   - The file is added to the container
   - If a resource with the same name already exists in the container:
-    - If `!ReplaceFile=1` or `Replace#=`: The existing resource is overwritten
-    - If `!ReplaceFile=0` or `File#=`: The file is skipped (see [File Replacement Behavior](#file-replacement-behavior))
+    - If `!ReplaceFile=1` or `Replace#=`: The existing resource is **overwritten**
+    - If `!ReplaceFile=0` or `File#=`: The file is **skipped** (see [File Replacement Behavior](#file-replacement-behavior))
 
 - **Container types Supported:**
-  - `.mod` (MOD/[ERF](Container-Formats#erf) format)
+- `.mod` (MOD/[ERF](Container-Formats#erf) format)
   - `.erf` ([ERF](Container-Formats#erf) format)
   - `.rim` ([RIM](Container-Formats#rim) format)
   - `.sav` (Save game [ERF](Container-Formats#erf) format)
 
 ### Installing Modified Containers
 
-If you've modified an container using GFFList or CompileList (e.g., added resources to it), you **must** include that container in InstallList to save it to its proper location:
+If you've modified an container using [`[GFFList]`](TSLPatcher-GFFList-Syntax) or [`[CompileList]`](TSLPatcher-CompileList-Syntax) (e.g., added resources to it), you **must** include that container in [`[InstallList]`](TSLPatcher-InstallList-Syntax) to save it to its proper location:
 
 ```ini
 [GFFList]
@@ -340,7 +340,7 @@ Replace0=901myn.mod  ; Must include to save the modified container
 
 ## Renaming files
 
-You can rename files during installation using `!SaveAs` or `!Filename`:
+You can rename files during installation using `!SaveAs` or `!Filename` (or both):
 
 ```ini
 [InstallList]
@@ -356,14 +356,14 @@ File0=source_name.tpc
 
 This will:
 
-1. Load `original_filename.tpc` from tslpatchdata
+1. Load `original_filename.tpc` from the `tslpatchdata` folder
 2. Install it as `final_filename.tpc` to the Override folder
 
 **Notes:**
 
 - `!SaveAs` and `!Filename` are equivalent - use either one
 - If `!SourceFile` is not specified, the filename from the file#/Replace# entry is used as the source
-- The source file must exist in the tslpatchdata folder (or `!SourceFolder` if specified)
+- The source file must exist in the `tslpatchdata` folder (or `!SourceFolder` if specified)
 
 ## Source Folder Configuration
 
@@ -381,11 +381,11 @@ File0=texture1.tpc
 File1=texture2.tpc
 ```
 
-This will look for files in `tslpatchdata\textures\` instead of `tslpatchdata\`.
+This will look for files in `tslpatchdata\textures\` instead of `tslpatchdata\`. This is a **HoloPatcher extension** - original TSLPatcher may not support this feature.
 
 ### file-Level Source Folder
 
-You can override the source folder for individual files:
+You can override the source folder for individual files (e.g., `file1.tpc` is loaded from `tslpatchdata\custom_folder\` instead of `tslpatchdata\default_folder\`):
 
 ```ini
 [InstallList]
@@ -409,7 +409,7 @@ In this example:
 
 - `!SourceFolder` is a **HoloPatcher extension** - original TSLPatcher may not support this feature
 - Paths are relative to the `tslpatchdata` folder
-- Use `.` (period) to reference the root tslpatchdata folder explicitly
+- Use `.` (period) to reference the root `tslpatchdata` folder explicitly
 - Supports subdirectory paths: `!SourceFolder=subfolder\deeper\folder`
 - Backslashes and forward slashes are both normalized
 
@@ -419,9 +419,9 @@ When installing files to containers ([MOD](Container-Formats#erf), [ERF](Contain
 
 | value | Behavior | Description |
 |-------|----------|-------------|
-| `ignore` | No action | Do nothing - don't even check for conflicts. This is the TSLPatcher default. |
-| `warn` | Log warning | Check for conflicts and log a warning if found, but continue with installation. This is the HoloPatcher default. |
-| `rename` | Rename override file | If a conflicting file exists in Override, rename it with an `old_` prefix (e.g., `old_filename.ext`) and log a warning. |
+| `ignore` | No action | Do nothing - don't even check for conflicts. This is the **TSLPatcher** default. |
+| `warn` | Log warning | Check for conflicts and log a warning if found, but continue with installation. This is the **HoloPatcher** default. |
+| `rename` | Rename override file | If a conflicting file exists in `Override`, rename it with an `old_` prefix (e.g., `old_filename.ext`) and log a warning. |
 
 **Example:**
 
@@ -440,7 +440,7 @@ The game's resource loading system checks folders in this order:
 3. [RIM](Container-Formats#rim) files (`.rim` / `_s.rim`)
 4. Other containers
 
-If a file exists in both Override and an container, the Override version takes precedence. The `!OverrideType` setting helps manage this shadowing behavior.
+If a file exists in both `Override` and an container, the `Override` version takes precedence. The `!OverrideType` setting helps manage this shadowing behavior.
 
 ## Examples
 
@@ -559,7 +559,7 @@ File0=line1.wav
 File1=line2.wav
 ```
 
-## Special Cases and [edge](Level-Layout-Formats#edges-wok-only) Cases
+## Special Cases and Edge Cases
 
 ### Empty InstallList
 
@@ -573,7 +573,7 @@ No files will be installed, and a note will be logged: `[InstallList] section mi
 
 ### Missing Folder Sections
 
-If a folder [KEY](Container-Formats#key) in `[InstallList]` references a section that doesn't exist, a `KeyError` is raised:
+If a folder key (e.g., `Folder0`) in `[InstallList]` references a section that doesn't exist, a `KeyError` is raised:
 
 ```ini
 [InstallList]
@@ -583,7 +583,7 @@ Folder0=NonExistentFolder
 
 ### Missing Source files
 
-If a source file specified in a file#/Replace# entry doesn't exist in tslpatchdata (or the specified `!SourceFolder`), an error is logged:
+If a source file specified in a `File#=` or `Replace#=` entry doesn't exist in the `tslpatchdata` folder (or the specified `!SourceFolder`), an error is logged:
 
 ```
 Could not locate resource to copy: 'missing_file.tpc'
@@ -616,17 +616,17 @@ All parent folders (`NewFolder`, `SubFolder`, `DeepFolder`) will be created auto
 
 - Folder and file keys are **case-insensitive**: `File0`, `file0`, `FILE0` all work
 - `Replace#` prefix detection is **case-insensitive**: `Replace0`, `replace0`, `REPLACE0` all work
-- file paths on Windows are case-insensitive, but PyKotor uses `CaseAwarePath` to preserve case when possible
+- file paths on Windows are case-insensitive, but HoloPatcher uses `CaseAwarePath` to preserve case when possible
 
 ### Path Separators
 
 - TSLPatcher convention: Use backslashes (`\`) for Windows paths
-- PyKotor/HoloPatcher: Normalizes both backslashes (`\`) and forward slashes (`/`)
+- HoloPatcher: Normalizes both backslashes (`\`) and forward slashes (`/`)
 - Container paths: Use backslashes: `Modules\901myn.mod`
 
 ### nwscript.nss Automatic Installation
 
-If the mod contains `nwscript.nss` in the tslpatchdata folder and there are scripts to compile (`[CompileList]`), HoloPatcher will automatically append an InstallFile entry to install `nwscript.nss` to the Override folder. This is required for some versions of nwnnsscomp.exe that expect nwscript.nss to be in Override rather than tslpatchdata.
+If the mod contains `nwscript.nss` in the `tslpatchdata` folder and there are scripts to compile (`[CompileList]`), HoloPatcher will automatically append an InstallFile entry to install `nwscript.nss` to the `Override` folder. This is required for some versions of `nwnnsscomp.exe` that expect `nwscript.nss` to be in `Override` rather than `tslpatchdata`.
 
 This happens during the `_prepare_compilelist` phase before the main patch loop runs.
 
@@ -634,17 +634,17 @@ This happens during the `_prepare_compilelist` phase before the main patch loop 
 
 ### file Not Installing
 
-**Problem:** file listed in InstallList but not being installed.
+**Problem:** file listed in `[InstallList]` but not being installed.
 
 **Possible Causes:**
 
-1. file already exists and `Replace#=` or `!ReplaceFile=1` not set
+1. File already exists and `Replace#=` or `!ReplaceFile=1` is not set
    - **Solution:** Check logs for "already exists... Skipping file" message
    - **Fix:** Use `Replace#=` or set `!ReplaceFile=1`
 
-2. Source file doesn't exist in tslpatchdata
+2. Source file doesn't exist in the `tslpatchdata` folder
    - **Solution:** Check logs for "Could not locate resource" error
-   - **Fix:** Ensure file exists in tslpatchdata (or specified `!SourceFolder`)
+   - **Fix:** Ensure file exists in the `tslpatchdata` folder (or specified `!SourceFolder`)
 
 3. Container doesn't exist
    - **Solution:** Check logs for "capsule did not exist" error
@@ -656,7 +656,7 @@ This happens during the `_prepare_compilelist` phase before the main patch loop 
 
 ### Wrong Destination
 
-**Problem:** file installing to wrong location.
+**Problem:** file installing to the wrong location.
 
 **Possible Causes:**
 
@@ -668,12 +668,12 @@ This happens during the `_prepare_compilelist` phase before the main patch loop 
 
 ### Container Not Updating
 
-**Problem:** file not appearing in container after installation.
+**Problem:** file not appearing in the container after installation.
 
 **Possible Causes:**
 
 1. Container doesn't exist (error logged)
-2. file already exists and replacement not enabled
+2. file already exists and replacement is not enabled
 3. Container is read-only or locked
 
 **Solution:** Check logs for errors, ensure `Replace#=` or `!ReplaceFile=1` is set, verify container permissions.
@@ -686,13 +686,13 @@ This happens during the `_prepare_compilelist` phase before the main patch loop 
 
 1. `File#=` syntax used with existing files (expected behavior - use `Replace#=`)
 2. `!ReplaceFile=0` explicitly set
-3. file already exists in container without replacement enabled
+3. File already exists in the container without replacement enabled
 
 **Solution:** Review [File Replacement Behavior](#file-replacement-behavior) section, use `Replace#=` or `!ReplaceFile=1` to enable replacement.
 
 ## Reference: Complete Syntax Summary
 
-### Top-Level [InstallList] Section
+### Top-Level `[InstallList]` Section
 
 ```ini
 [InstallList]
@@ -700,19 +700,19 @@ This happens during the `_prepare_compilelist` phase before the main patch loop 
 Folder#=<destination_path>          ; Required: map to folder section
 ```
 
-### Folder Section (e.g., [Override])
+### Folder Section (e.g., `[Override]`)
 
 ```ini
 [<destination_path>]
-!SourceFolder=<relative_path>        ; Optional: source folder within tslpatchdata
+!SourceFolder=<relative_path>        ; Optional: source folder within the `tslpatchdata` folder
 File#=<filename.ext>                ; Install file (skip if exists)
 Replace#=<filename.ext>             ; Install file (replace if exists)
 ```
 
-### file Section (e.g., [filename.ext])
+### file Section (e.g., `[filename.ext]`)
 
 ```ini
-[<filename.ext>]
+[filename.ext]
 !SourceFile=<source_filename.ext>  ; Optional: alternative source file
 !SaveAs=<final_filename.ext>       ; Optional: rename during installation
 !Filename=<final_filename.ext>      ; Optional: alias for !SaveAs
@@ -724,11 +724,11 @@ Replace#=<filename.ext>             ; Install file (replace if exists)
 
 ## Additional Notes
 
-- All paths in TSLPatcher use backslashes (`\`) by convention, but HoloPatcher/PyKotor normalizes both slashes
+- All paths in TSLPatcher use backslashes (`\`) by convention, but HoloPatcher normalizes both slashes
 - Folder paths are created automatically if they don't exist
 - Container paths must exist before files can be installed to them
 - InstallList runs before other patch lists in HoloPatcher (but after TLKList in original TSLPatcher)
-- files are backed up before installation (if they exist)
+- Files are backed up before installation (if they exist)
 - Uninstall scripts are generated automatically in the backup folder
 
 ### See also
