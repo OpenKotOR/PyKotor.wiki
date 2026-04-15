@@ -1,6 +1,6 @@
 # Audio and Localization Formats
 
-The KotOR engine handles text, voice, and character sound effects through a set of interconnected formats. **TLK** (Talk Table) files store every localized string the game displays or speaks — dialogue lines, item names, journal entries, feedback messages [[`tlk_data.py`](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/tlk/tlk_data.py#L1-L10)]. **SSF** (Sound Set File) files map character combat and movement sounds to TLK entries. **LIP** files drive facial animation timing to match spoken dialogue. **WAV** files provide the raw audio data. Together, these formats implement the localization and voice-over pipeline that runs from authored content through to in-game playback. xoreos-tools mirrors that workflow from the tooling side with dedicated TLK conversion utilities and an explicit language-ID/encoding matrix for Aurora/Odyssey talk tables, which makes it a useful external corroboration source for KotOR localization behavior [[Running xoreos-tools](https://wiki.xoreos.org/index.php/Running_xoreos-tools), [Tlk2xml](https://wiki.xoreos.org/index.php?title=Tlk2xml), [TLK language IDs and encodings](https://wiki.xoreos.org/index.php?title=TLK_language_IDs_and_encodings)].
+The KotOR engine handles text, voice, and character sound effects through a set of interconnected formats. **TLK** (Talk Table) files store every localized string the game displays or speaks — dialogue lines, item names, journal entries, feedback messages [[`tlk_data.py`](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/tlk/tlk_data.py#L1-L10)]. **SSF** (Sound Set File) files map character combat and movement sounds to TLK entries. **LIP** files drive facial animation timing to match spoken dialogue. **WAV** files provide the raw audio data. Together, these formats implement the localization and voice-over pipeline that runs from authored content through to in-game playback. xoreos-tools mirrors that workflow from the tooling side with dedicated TLK conversion utilities and an explicit language-ID/encoding matrix for Aurora/Odyssey talk tables, which makes it a useful external corroboration source for KotOR localization behavior [[Running xoreos-tools](https://wiki.xoreos.org/index.php/Running_xoreos-tools), [Tlk2xml](https://wiki.xoreos.org/index.php?title=Tlk2xml), [TLK language IDs and encodings](https://wiki.xoreos.org/index.php?title=TLK_language_IDs_and_encodings)].
 
 ## Contents
 
@@ -15,7 +15,7 @@ The KotOR engine handles text, voice, and character sound effects through a set 
 
 # TLK — Talk Table
 
-The Talk Table is the game's central string database. Every piece of text the player sees — dialogue, item descriptions, journal entries, feedback messages, character names — is stored in `dialog.tlk` and accessed by a numeric index called a [StrRef](Audio-and-Localization-Formats#string-references-strref) [[`tlk_data.py` L1–L35](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/tlk/tlk_data.py#L1-L35)]. This design makes localization straightforward: translating the game means replacing one file rather than hunting through thousands of individual resources. Each entry can also reference a voice-over sound file ([ResRef](Concepts#resref-resource-reference)), so the engine can play spoken audio alongside the displayed text [[`TLKEntry`](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/tlk/tlk_data.py#L54)]. xoreos's `tlk2xml` page is also useful here because it describes why TLK tooling cannot rely on the header alone to infer text encoding: the format family reuses language IDs differently across games, and tools often need either an explicit game target or an explicit code page [[Tlk2xml](https://wiki.xoreos.org/index.php?title=Tlk2xml), [TLK language IDs and encodings](https://wiki.xoreos.org/index.php?title=TLK_language_IDs_and_encodings)].
+The Talk Table is the game's central string database. Every piece of text the player sees — dialogue, item descriptions, journal entries, feedback messages, character names — is stored in `dialog.tlk` and accessed by a numeric index called a [StrRef](Audio-and-Localization-Formats#string-references-strref) [[`tlk_data.py` L1–L35](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/tlk/tlk_data.py#L1-L35)]. This design makes localization straightforward: translating the game means replacing one file rather than hunting through thousands of individual resources. Each entry can also reference a voice-over sound file ([ResRef](Concepts#resref-resource-reference)), so the engine can play spoken audio alongside the displayed text [[`TLKEntry`](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/tlk/tlk_data.py#L54)]. xoreos's `tlk2xml` page is also useful here because it describes why TLK tooling cannot rely on the header alone to infer text encoding: the format family reuses language IDs differently across games, and tools often need either an explicit game target or an explicit code page [[Tlk2xml](https://wiki.xoreos.org/index.php?title=Tlk2xml), [TLK language IDs and encodings](https://wiki.xoreos.org/index.php?title=TLK_language_IDs_and_encodings)].
 
 To modify TLK entries in a mod, use [TSLPatcher/HoloPatcher TLKList syntax](TSLPatcher-Data-Syntax#tlklist-syntax) — this appends new entries or patches existing ones without replacing the entire file, which is critical for mod compatibility. TLK entries are referenced from [GFF](GFF-File-Format) resources (especially [DLG](GFF-File-Format#dlg-dialogue) dialogue files), [2DA](2DA-File-Format) tables, and [SSF](Audio-and-Localization-Formats#ssf) sound sets.
 
@@ -39,27 +39,27 @@ To modify TLK entries in a mod, use [TSLPatcher/HoloPatcher TLKList syntax](TSLP
 
 TLK files store localized strings in a binary format. The game loads `dialog.tlk` at startup and references strings throughout the game using [StrRef](Audio-and-Localization-Formats#string-references-strref) numbers (array indices). String lookups use the same [resource resolution order](Concepts#resource-resolution-order) as other resources (override, then module/SAV, then KEY/BIF), so custom TLKs in override or in a MOD take precedence over the base game `dialog.tlk`. External tooling reflects the same constraints: xoreos's `tlk2xml` can read the classic `V3.0`/`V4.0` talk-table families and exposes game-specific switches such as `--kotor` and `--kotor2` precisely because the encoding cannot be safely autodetected from TLK content alone [[Tlk2xml](https://wiki.xoreos.org/index.php?title=Tlk2xml)].
 
-**Implementation:** [`Libraries/PyKotor/src/pykotor/resource/formats/tlk/`](https://github.com/OldRepublicDevs/PyKotor/tree/master/Libraries/PyKotor/src/pykotor/resource/formats/tlk/)
+**Implementation:** [`Libraries/PyKotor/src/pykotor/resource/formats/tlk/`](https://github.com/OpenKotOR/PyKotor/tree/master/Libraries/PyKotor/src/pykotor/resource/formats/tlk/)
 
 **Cross-reference implementations (line anchors are against `master` and may drift):**
 
 - **PyKotor**:
 
-  - binary layout in module docstring: [`tlk_data.py` L1–L39](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/tlk/tlk_data.py#L1-L39)
-  - `TLK` / `TLKEntry`: [`tlk_data.py` L54–L282](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/tlk/tlk_data.py#L54-L282)
-  - [`tlk_data.py` L285–L420](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/tlk/tlk_data.py#L285-L420)
-  - read path (Kaitai + legacy 40-byte rows): [`io_tlk.py` `_load_tlk_from_kaitai` L32–L63](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/tlk/io_tlk.py#L32-L63)
-  - [`_load_tlk_legacy` L66–L120](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/tlk/io_tlk.py#L66-L120)
-  - [`TLKBinaryReader.load` L149–L156](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/tlk/io_tlk.py#L149-L156)
-  - write path: [`TLKBinaryWriter` L168–L219](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/tlk/io_tlk.py#L168-L219) (`_write_file_header` L183–L192, `_write_entry` L194–L219)
-- **[reone](https://github.com/modawan/reone)** ([historical upstream / mirror: seedhartha/reone](https://github.com/modawan/reone)):
+  - binary layout in module docstring: [`tlk_data.py` L1–L39](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/tlk/tlk_data.py#L1-L39)
+  - `TLK` / `TLKEntry`: [`tlk_data.py` L54–L282](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/tlk/tlk_data.py#L54-L282)
+  - [`tlk_data.py` L285–L420](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/tlk/tlk_data.py#L285-L420)
+  - read path (Kaitai + legacy 40-byte rows): [`io_tlk.py` `_load_tlk_from_kaitai` L32–L63](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/tlk/io_tlk.py#L32-L63)
+  - [`_load_tlk_legacy` L66–L120](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/tlk/io_tlk.py#L66-L120)
+  - [`TLKBinaryReader.load` L149–L156](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/tlk/io_tlk.py#L149-L156)
+  - write path: [`TLKBinaryWriter` L168–L219](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/tlk/io_tlk.py#L168-L219) (`_write_file_header` L183–L192, `_write_entry` L194–L219)
+- **[reone](https://github.com/seedhartha/reone)**:
 
-  - [`tlkreader.cpp` `TlkReader::load` L34–L43](https://github.com/modawan/reone/blob/61531089341caf5827abbc54346c8c959b03d449/src/libs/resource/format/tlkreader.cpp#L34-L43) (8-byte `"TLK V3.0"` signature + language/count/offset)
-  - [`loadStrings` L45–L71](https://github.com/modawan/reone/blob/61531089341caf5827abbc54346c8c959b03d449/src/libs/resource/format/tlkreader.cpp#L45-L71) (40-byte rows, **lowercases** sound ResRef)
+  - [`tlkreader.cpp` `TlkReader::load` L34–L43](https://github.com/seedhartha/reone/blob/master/src/libs/resource/format/tlkreader.cpp#L34-L43) (8-byte `"TLK V3.0"` signature + language/count/offset)
+  - [`loadStrings` L45–L71](https://github.com/seedhartha/reone/blob/master/src/libs/resource/format/tlkreader.cpp#L45-L71) (40-byte rows, **lowercases** sound ResRef)
   - flag constants L28–L32
 - **[xoreos](https://github.com/xoreos/xoreos)** — [`talktable.cpp`](https://github.com/xoreos/xoreos/blob/master/src/aurora/talktable.cpp) (Aurora talk table shared with other Aurora titles)
 - **[xoreos-tools](https://github.com/xoreos/xoreos-tools)** — [`talktable.cpp`](https://github.com/xoreos/xoreos-tools/blob/master/src/aurora/talktable.cpp) (CLI / tooling)
-- **[KotOR.js](https://github.com/KobaltBlu/KotOR.js)**: [`TLKObject.ts` `LoadFromBuffer` L51–L96](https://github.com/KobaltBlu/KotOR.js/blob/ea9491d5c783364cf285f178434b84405bee3608/src/resource/TLKObject.ts#L51-L96) — 20-byte header then per-entry metadata; note the last field before text is read with `readUInt32()` while the on-disk field is a **float** sound length—compare PyKotor [`struct.unpack("<f", ...)` L106](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/tlk/io_tlk.py#L106).
+- **[KotOR.js](https://github.com/KobaltBlu/KotOR.js)**: [`TLKObject.ts` `LoadFromBuffer` L51–L96](https://github.com/KobaltBlu/KotOR.js/blob/ea9491d5c783364cf285f178434b84405bee3608/src/resource/TLKObject.ts#L51-L96) — 20-byte header then per-entry metadata; note the last field before text is read with `readUInt32()` while the on-disk field is a **float** sound length—compare PyKotor [`struct.unpack("<f", ...)` L106](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/tlk/io_tlk.py#L106).
 - **[KotOR-Unity](https://github.com/reubenduncan/KotOR-Unity)**: [`TLKObject.cs`](https://github.com/reubenduncan/KotOR-Unity/blob/master/Assets/Scripts/FileObjects/TLKObject.cs).
 - **[Kotor.NET](https://github.com/NickHugi/Kotor.NET)**: [`TLKBinaryStructure.cs` `FileHeader` / `StringData` / `FileRoot` L16–L130](https://github.com/NickHugi/Kotor.NET/blob/6dca4a6a1af2fee6e36befb9a6f127c8ba04d3e2/Kotor.NET/Formats/KotorTLK/TLKBinaryStructure.cs#L16-L130).
 
@@ -88,9 +88,9 @@ The file header is 20 bytes in size:
 
 **References:**
 
-- [reone `TlkReader::load` L34–L43](https://github.com/modawan/reone/blob/61531089341caf5827abbc54346c8c959b03d449/src/libs/resource/format/tlkreader.cpp#L34-L43)
-- PyKotor header parse — [`_load_tlk_legacy` L71–L75](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/tlk/io_tlk.py#L71-L75)
-- PyKotor Kaitai path — [`_load_tlk_from_kaitai` L35–L44](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/tlk/io_tlk.py#L35-L44)
+- [reone `TlkReader::load` L34–L43](https://github.com/seedhartha/reone/blob/master/src/libs/resource/format/tlkreader.cpp#L34-L43)
+- PyKotor header parse — [`_load_tlk_legacy` L71–L75](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/tlk/io_tlk.py#L71-L75)
+- PyKotor Kaitai path — [`_load_tlk_from_kaitai` L35–L44](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/tlk/io_tlk.py#L35-L44)
 - [Kotor.NET `FileHeader` L66–L76](https://github.com/NickHugi/Kotor.NET/blob/6dca4a6a1af2fee6e36befb9a6f127c8ba04d3e2/Kotor.NET/Formats/KotorTLK/TLKBinaryStructure.cs#L66-L76)
 - [KotOR.js `LoadFromBuffer` L59–L64](https://github.com/KobaltBlu/KotOR.js/blob/ea9491d5c783364cf285f178434b84405bee3608/src/resource/TLKObject.ts#L59-L64).
 
@@ -102,8 +102,8 @@ The string data table contains metadata for each string entry. Each entry is 40 
 | ----------------- | --------- | ------ | ---- | ---------------------------------------------------------------- |
 | flags             | UInt32    | 0 (0x00) | 4    | bit flags: bit 0=text present, bit 1=sound present, bit 2=sound length present |
 | Sound *ResRef*      | [char](GFF-File-Format#gff-data-types)  | 4 (0x04) | 16   | Voice-over audio filename ([null-terminated](https://en.cppreference.com/w/c/string/byte), max 16 chars)        |
-| Volume Variance   | UInt32    | 20 (0x14) | 4    | Unused in KotOR (always 0)                                      |
-| Pitch Variance    | UInt32    | 24 (0x18) | 4    | Unused in KotOR (always 0)                                      |
+| Volume Variance   | UInt32    | 20 (0x14) | 4    | Unused in KotOR (always 0) [[`tlk_data.py` L27](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/tlk/tlk_data.py#L27), [`io_tlk.py` L214](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/tlk/io_tlk.py#L214)] |
+| Pitch Variance    | UInt32    | 24 (0x18) | 4    | Unused in KotOR (always 0) [[`tlk_data.py` L28](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/tlk/tlk_data.py#L28), [`io_tlk.py` L215](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/tlk/io_tlk.py#L215)] |
 | offset to string  | UInt32    | 28 (0x1C) | 4    | offset to string text (relative to string Entries offset)       |
 | string size       | UInt32    | 32 (0x20) | 4    | Length of string text in bytes                                  |
 | Sound Length      | float     | 36 (0x24) | 4    | Duration of voice-over audio in seconds                         |
@@ -111,8 +111,8 @@ The string data table contains metadata for each string entry. Each entry is 40 
 **References:**
 
 - [Kotor.NET `StringData` L92–L129](https://github.com/NickHugi/Kotor.NET/blob/6dca4a6a1af2fee6e36befb9a6f127c8ba04d3e2/Kotor.NET/Formats/KotorTLK/TLKBinaryStructure.cs#L92-L129)
-- PyKotor row decode [`_load_tlk_legacy` L96–L112](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/tlk/io_tlk.py#L96-L112)
-- [reone `loadStrings` L45–L69](https://github.com/modawan/reone/blob/61531089341caf5827abbc54346c8c959b03d449/src/libs/resource/format/tlkreader.cpp#L45-L69)
+- PyKotor row decode [`_load_tlk_legacy` L96–L112](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/tlk/io_tlk.py#L96-L112)
+- [reone `loadStrings` L45–L69](https://github.com/seedhartha/reone/blob/master/src/libs/resource/format/tlkreader.cpp#L45-L69)
 - [KotOR.js `LoadFromBuffer` L65–L75](https://github.com/KobaltBlu/KotOR.js/blob/ea9491d5c783364cf285f178434b84405bee3608/src/resource/TLKObject.ts#L65-L75).
 
 **flag bits:**
@@ -134,17 +134,18 @@ Common flag patterns in KotOR TLK files:
 
 The engine uses these flags to decide:
 
-- Whether to display subtitles (Text present flag)
-- Whether to play voice-over audio (Sound present flag)
-- How long to wait before auto-advancing dialog (Sound length present flag)
+- Whether to display subtitles (Text present flag) [[`io_tlk.py` L108](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/tlk/io_tlk.py#L108)]
+- Whether to play voice-over audio (Sound present flag) [[`io_tlk.py` L109](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/tlk/io_tlk.py#L109)]
 
-Missing flags are treated as `false` - if Text present is not set, the string is treated as empty even if text data exists.
+The soundlength-present flag (bit 2) is parsed into `soundlength_present` [[`io_tlk.py` L110](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/tlk/io_tlk.py#L110)] but is noted as "Unused by KOTOR1 and 2" in PyKotor's writer [[`io_tlk.py` L210](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/tlk/io_tlk.py#L210)]. The `sound_length` float stores duration in seconds but the engine does not appear to require the flag to be set to read that value.
+
+Missing flags are treated as `false` by PyKotor's reader [[`io_tlk.py` L108–L110](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/tlk/io_tlk.py#L108-L110)] — if Text present is not set, the string is treated as empty even if text data exists.
 
 ### String entries
 
 String entries follow the string data table:
 
-| Name         | type   | Description                                                      |
+| Name         | Type   | Description                                                      |
 | ------------ | ------ | ---------------------------------------------------------------- |
 | string Text  | [char](GFF-File-Format#gff-data-types)[] | [null-terminated string](https://en.cppreference.com/w/c/string/byte) data (UTF-8 or Windows-1252 encoded)     |
 
@@ -161,10 +162,10 @@ Each TLK entry contains:
 
 **References:**
 
-- PyKotor `TLK` / `TLKEntry` — [`tlk_data.py` L54–L420](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/tlk/tlk_data.py#L54-L420)
-- entry serialization — [`io_tlk.py` `_write_entry` L194–L219](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/tlk/io_tlk.py#L194-L219).
+- PyKotor `TLK` / `TLKEntry` — [`tlk_data.py` L54–L420](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/tlk/tlk_data.py#L54-L420)
+- entry serialization — [`io_tlk.py` `_write_entry` L194–L219](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/tlk/io_tlk.py#L194-L219).
 
-| Attribute        | type   | Description                                                      |
+| Attribute        | Type   | Description                                                      |
 | ---------------- | ------ | ---------------------------------------------------------------- |
 | `text`           | str    | Localized text string                                            |
 | `voiceover`      | *ResRef* | Voice-over audio filename ([WAV file](Audio-and-Localization-Formats#wav))                            |
@@ -189,7 +190,7 @@ The game uses StrRef values throughout [GFF files](GFF-File-Format), scripts, an
 
 Mods can add custom TLK files to extend available strings:
 
-**dialog.tlk structure:**
+**`dialog.tlk` structure:**
 
 - Base game: `dialog.tlk` (read-only, ~50,000-100,000 entries)
 - Custom content: `dialogf.tlk` or custom TLK files placed in override
@@ -238,10 +239,10 @@ Windows-1252 is a single-byte encoding (256 code points) and is often loosely ca
 
 | Layer | PyKotor (`master`) |
 | ----- | ------------------- |
-| Layout spec (docstring) | [`tlk_data.py` L1–L39](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/tlk/tlk_data.py#L1-L39) |
-| `TLK` / `TLKEntry` | [`tlk_data.py` L54–L420](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/tlk/tlk_data.py#L54-L420) |
-| Binary read | [`io_tlk.py` L32–L156](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/tlk/io_tlk.py#L32-L156) (`TLKBinaryReader` L123–L156) |
-| Binary write | [`io_tlk.py` L159–L219](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/tlk/io_tlk.py#L159-L219) |
+| Layout spec (docstring) | [`tlk_data.py` L1–L39](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/tlk/tlk_data.py#L1-L39) |
+| `TLK` / `TLKEntry` | [`tlk_data.py` L54–L420](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/tlk/tlk_data.py#L54-L420) |
+| Binary read | [`io_tlk.py` L32–L156](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/tlk/io_tlk.py#L32-L156) (`TLKBinaryReader` L123–L156) |
+| Binary write | [`io_tlk.py` L159–L219](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/tlk/io_tlk.py#L159-L219) |
 
 **Kotor.NET:** [`TLKBinaryStructure.cs` L16–L130](https://github.com/NickHugi/Kotor.NET/blob/6dca4a6a1af2fee6e36befb9a6f127c8ba04d3e2/Kotor.NET/Formats/KotorTLK/TLKBinaryStructure.cs#L16-L130).
 
@@ -276,12 +277,12 @@ To modify SSF files in mods, see the [TSLPatcher SSFList syntax guide](TSLPatche
 
 - SSF — Sound Set File
   - Table of Contents
-  - [File structure overview](#file-structure-overview)
-  - [Binary Format](#binary-format)
-    - [File Header](#file-header)
+  - [File structure overview](#file-structure-overview-1)
+  - [Binary Format](#binary-format-1)
+    - [File Header](#file-header-1)
     - [Sound Table](#sound-table)
   - [Sound event types](#sound-event-types)
-  - [Cross-reference: implementations](#cross-reference-implementations)
+  - [Cross-reference: implementations](#cross-reference-implementations-1)
 
 ---
 
@@ -295,23 +296,23 @@ SSF files define **28** logical sound slots (indices `0`–`27`) that creatures 
 
 - The header is **12** bytes; the **semantic** KotOR table is **28** × 4 = **112** bytes.
 - Some writers emit **40** × 4 = **160** bytes after the header (28 mapped slots plus **12** extra `0xFFFFFFFF` words).
-- PyKotor’s writer does this ([`io_ssf.py` L177–L181](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/ssf/io_ssf.py#L177-L181)).
+- PyKotor’s writer does this ([`io_ssf.py` L177–L181](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/ssf/io_ssf.py#L177-L181)).
 - Kotor.NET models a 40-entry table in [`SSFBinaryStructure.cs` `SoundTable` L61–L77](https://github.com/NickHugi/Kotor.NET/blob/6dca4a6a1af2fee6e36befb9a6f127c8ba04d3e2/Kotor.NET/Formats/KotorSSF/SSFBinaryStructure.cs#L61-L77).
 - Readers that only consume the first 28 entries after `offset` still match vanilla behavior.
 - KotOR.js [`SSFObject.Open`](https://github.com/KobaltBlu/KotOR.js/blob/ea9491d5c783364cf285f178434b84405bee3608/src/resource/SSFObject.ts#L31-L49) derives `soundCount = (length - 12) / 4` and therefore accepts either width.
 
-**Implementation (PyKotor):** [`Libraries/PyKotor/src/pykotor/resource/formats/ssf/`](https://github.com/OldRepublicDevs/PyKotor/tree/master/Libraries/PyKotor/src/pykotor/resource/formats/ssf/)
+**Implementation (PyKotor):** [`Libraries/PyKotor/src/pykotor/resource/formats/ssf/`](https://github.com/OpenKotOR/PyKotor/tree/master/Libraries/PyKotor/src/pykotor/resource/formats/ssf/)
 
 **Cross-reference implementations (line anchors are against `master` and may drift):**
 
 - **PyKotor**:
 
-  - format notes in module docstring: [`io_ssf.py` L1–L42](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/ssf/io_ssf.py#L1-L42)
-  - legacy load path (28 slots, order fixed): [`_load_ssf_legacy` L63–L112](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/ssf/io_ssf.py#L63-L112)
-  - reader dispatch: [`SSFBinaryReader.load` L152–L159](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/ssf/io_ssf.py#L152-L159)
-  - writer: [`SSFBinaryWriter.write` L171–L181](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/ssf/io_ssf.py#L171-L181)
-  - enum + semantics: [`SSFSound` L123–L234](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/ssf/ssf_data.py#L123-L234)
-- **[reone](https://github.com/modawan/reone)** — [`ssfreader.cpp` `SsfReader::load` L28–L36](https://github.com/modawan/reone/blob/61531089341caf5827abbc54346c8c959b03d449/src/libs/resource/format/ssfreader.cpp#L28-L36) (validates `SSF V1.1`, seeks to table offset, reads **all** remaining `int32`s into an array — works for 28- or 40-word tables).
+  - format notes in module docstring: [`io_ssf.py` L1–L42](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/ssf/io_ssf.py#L1-L42)
+  - legacy load path (28 slots, order fixed): [`_load_ssf_legacy` L63–L112](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/ssf/io_ssf.py#L63-L112)
+  - reader dispatch: [`SSFBinaryReader.load` L152–L159](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/ssf/io_ssf.py#L152-L159)
+  - writer: [`SSFBinaryWriter.write` L171–L181](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/ssf/io_ssf.py#L171-L181)
+  - enum + semantics: [`SSFSound` L123–L234](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/ssf/ssf_data.py#L123-L234)
+- **[reone](https://github.com/seedhartha/reone)** — [`ssfreader.cpp` `SsfReader::load` L28–L36](https://github.com/seedhartha/reone/blob/master/src/libs/resource/format/ssfreader.cpp#L28-L36) (validates `SSF V1.1`, seeks to table offset, reads **all** remaining `int32`s into an array — works for 28- or 40-word tables).
 - **[xoreos](https://github.com/xoreos/xoreos)** — Aurora SSF (`src/aurora/ssffile.cpp`), shared with other Aurora titles.
 - **[KotOR.js](https://github.com/KobaltBlu/KotOR.js)**:
 
@@ -379,8 +380,8 @@ Indices are fixed; **do not reorder**. PyKotor names are authoritative for this 
 
 **Primary references:**
 
-- [`ssf_data.py` `SSFSound` L123–L234](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/ssf/ssf_data.py#L123-L234)
-- [`io_ssf.py` `_load_ssf_legacy` L80–L110](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/ssf/io_ssf.py#L80-L110)
+- [`ssf_data.py` `SSFSound` L123–L234](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/ssf/ssf_data.py#L123-L234)
+- [`io_ssf.py` `_load_ssf_legacy` L80–L110](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/ssf/io_ssf.py#L80-L110)
 - [KotOR.js `SSFType.ts` L14–L43](https://github.com/KobaltBlu/KotOR.js/blob/ea9491d5c783364cf285f178434b84405bee3608/src/enums/resource/SSFType.ts#L14-L43)
 
 ---
@@ -389,9 +390,9 @@ Indices are fixed; **do not reorder**. PyKotor names are authoritative for this 
 
 | Component | Location |
 | --------- | -------- |
-| SSF data model (`SSF`) | [`ssf_data.py` `SSF` L26–L121](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/ssf/ssf_data.py#L26-L121) |
-| SSF data model (`SSFSound`) | [`SSFSound` L123–L234](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/ssf/ssf_data.py#L123-L234) |
-| Binary I/O | [`io_ssf.py`](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/ssf/io_ssf.py) (see [File structure overview](#file-structure-overview) for line-level anchors) |
+| SSF data model (`SSF`) | [`ssf_data.py` `SSF` L26–L121](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/ssf/ssf_data.py#L26-L121) |
+| SSF data model (`SSFSound`) | [`SSFSound` L123–L234](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/ssf/ssf_data.py#L123-L234) |
+| Binary I/O | [`io_ssf.py`](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/ssf/io_ssf.py) (see [File structure overview](#file-structure-overview-1) for line-level anchors) |
 
 ---
 
@@ -410,13 +411,12 @@ LIP is always paired with a [WAV](Audio-and-Localization-Formats#wav) of matchin
 
 - LIP — Lip Synchronization
   - Table of Contents
-  - [File Structure Overview](#file-structure-overview)
-  - [Binary format](#binary-format)
+  - [File Structure Overview](#file-structure-overview-2)
+  - [Binary format](#binary-format-2)
     - [Header](#header)
     - [Keyframe Table](#keyframe-table)
   - [Mouth Shapes (Viseme Table)](#mouth-shapes-viseme-table)
   - [Animation Rules](#animation-rules)
-  - [Cross-reference: implementations](#cross-reference-implementations)
 
 ---
 
@@ -428,7 +428,7 @@ LIP is always paired with a [WAV](Audio-and-Localization-Formats#wav) of matchin
 - [keyframes](MDL-MDX-File-Format#controller-structure) are sorted chronologically and store a timestamp (float seconds) plus a 1-[byte](https://en.wikipedia.org/wiki/Byte) viseme index (0–15).  
 - The layout is identical across these implementations (header / [keyframe](MDL-MDX-File-Format#controller-structure) offsets below are cross-confirmed):
 
-  - [reone](https://github.com/modawan/reone)
+  - [reone](https://github.com/seedhartha/reone)
   - [xoreos](https://github.com/xoreos/xoreos)
   - [Kotor.NET](https://github.com/NickHugi/Kotor.NET)
   - [KotOR.js](https://github.com/KobaltBlu/KotOR.js)
@@ -436,13 +436,13 @@ LIP is always paired with a [WAV](Audio-and-Localization-Formats#wav) of matchin
 
 **Implementation (PyKotor):**
 
-- package: [`resource/formats/lip/`](https://github.com/OldRepublicDevs/PyKotor/tree/master/Libraries/PyKotor/src/pykotor/resource/formats/lip/)
-- binary read [`LIPBinaryReader.load` L95+](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/lip/io_lip.py#L95)
-- write [`LIPBinaryWriter.write` L117+](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/lip/io_lip.py#L117)
+- package: [`resource/formats/lip/`](https://github.com/OpenKotOR/PyKotor/tree/master/Libraries/PyKotor/src/pykotor/resource/formats/lip/)
+- binary read [`LIPBinaryReader.load` L95+](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/lip/io_lip.py#L95)
+- write [`LIPBinaryWriter.write` L117+](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/lip/io_lip.py#L117)
 - data model in `lip_data.py`
 - XML/JSON in `io_lip_xml`, `io_lip_json`
 
-Comparable LIP implementations include reone's C++ parser ([lipreader.cpp L27+](https://github.com/modawan/reone/blob/61531089341caf5827abbc54346c8c959b03d449/src/libs/graphics/format/lipreader.cpp#L27)), xoreos's Aurora reader ([lipfile.cpp](https://github.com/xoreos/xoreos/blob/master/src/aurora/lipfile.cpp)), KotOR.js's LIP object and binary reader ([LIPObject.ts L26+](https://github.com/KobaltBlu/KotOR.js/blob/ea9491d5c783364cf285f178434b84405bee3608/src/resource/LIPObject.ts#L26), [`readBinary` L112-L136](https://github.com/KobaltBlu/KotOR.js/blob/ea9491d5c783364cf285f178434b84405bee3608/src/resource/LIPObject.ts#L112-L136)), and Kotor.NET's in-memory DTO layer ([LIP.cs L11+](https://github.com/NickHugi/Kotor.NET/blob/6dca4a6a1af2fee6e36befb9a6f127c8ba04d3e2/Kotor.NET/Formats/KotorLIP/LIP.cs#L11)).
+Comparable LIP implementations include reone's C++ parser ([lipreader.cpp L27+](https://github.com/seedhartha/reone/blob/master/src/libs/graphics/format/lipreader.cpp#L27)), xoreos's Aurora reader ([lipfile.cpp](https://github.com/xoreos/xoreos/blob/master/src/aurora/lipfile.cpp)), KotOR.js's LIP object and binary reader ([LIPObject.ts L26+](https://github.com/KobaltBlu/KotOR.js/blob/ea9491d5c783364cf285f178434b84405bee3608/src/resource/LIPObject.ts#L26), [`readBinary` L112-L136](https://github.com/KobaltBlu/KotOR.js/blob/ea9491d5c783364cf285f178434b84405bee3608/src/resource/LIPObject.ts#L112-L136)), and Kotor.NET's in-memory DTO layer ([LIP.cs L11+](https://github.com/NickHugi/Kotor.NET/blob/6dca4a6a1af2fee6e36befb9a6f127c8ba04d3e2/Kotor.NET/Formats/KotorLIP/LIP.cs#L11)).
 
 ### See also
 
@@ -463,7 +463,7 @@ Comparable LIP implementations include reone's C++ parser ([lipreader.cpp L27+](
 | Sound Length  | [float32](GFF-File-Format#gff-data-types) | 8 (0x08)   | 4    | Duration in seconds (must equal [WAV](Audio-and-Localization-Formats#wav) length) |
 | Entry count   | UInt32  | 12 (0x0C)   | 4    | Number of [keyframes](MDL-MDX-File-Format#controller-structure) immediately following |
 
-The LIP header layout is corroborated by reone's parser ([lipreader.cpp L27-L42](https://github.com/modawan/reone/blob/61531089341caf5827abbc54346c8c959b03d449/src/libs/graphics/format/lipreader.cpp#L27-L42)).
+The LIP header layout is corroborated by reone's parser ([lipreader.cpp L27-L42](https://github.com/seedhartha/reone/blob/master/src/libs/graphics/format/lipreader.cpp#L27-L42)).
 
 ### [keyframe](MDL-MDX-File-Format#controller-structure) Table
 
@@ -477,7 +477,7 @@ The LIP header layout is corroborated by reone's parser ([lipreader.cpp L27-L42]
 - Entries are stored sequentially and **must** be sorted ascending by timestamp.  
 - Libraries average multiple implementations to validate this layout:
 
-  - [reone](https://github.com/modawan/reone)
+  - [reone](https://github.com/seedhartha/reone)
   - [xoreos](https://github.com/xoreos/xoreos)
   - [KotOR.js](https://github.com/KobaltBlu/KotOR.js)
   - [Kotor.NET](https://github.com/NickHugi/Kotor.NET)
@@ -490,7 +490,7 @@ KotOR.js's binary reader shows the same contiguous keyframe-table decode ([`LIPO
 
 KotOR reuses the 16-shape Preston Blair [phoneme](https://en.wikipedia.org/wiki/Phoneme) set. Every implementation agrees on the [byte](https://en.wikipedia.org/wiki/Byte) value assignments; KotOR.js only renames a few labels but the indices match.
 
-| value | Shape | Description |
+| Value | Shape | Description |
 | ----- | ----- | ----------- |
 | 0 | **NEUTRAL** | Rest/closed mouth |
 | 1 | **EE** | Teeth apart, wide smile (long "ee") |
@@ -509,20 +509,20 @@ KotOR reuses the 16-shape Preston Blair [phoneme](https://en.wikipedia.org/wiki/
 | 14 | **L** | Tongue forward ("l", "r") |
 | 15 | **KG** | Back of tongue raised ("k", "g", "h") |
 
-PyKotor's [`LIPShape` table and related phoneme helpers](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/lip/lip_data.py#L50-L169) define the same core viseme set used throughout the surrounding LIP tooling ecosystem.
+PyKotor's [`LIPShape` table and related phoneme helpers](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/lip/lip_data.py#L50-L169) define the same core viseme set used throughout the surrounding LIP tooling ecosystem.
 
 ---
 
 ## [animation](MDL-MDX-File-Format#animation-header) Rules
 
-- **[Interpolation](https://en.wikipedia.org/wiki/Interpolation):** The engine interpolates between consecutive [keyframes](https://en.wikipedia.org/wiki/Key_frame), and PyKotor's [`LIP.get_shapes()`](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/lip/lip_data.py#L342-L385) computes the left and right [visemes](https://en.wikipedia.org/wiki/Viseme) plus blend factor from that timeline.
-- **Sorting:** When adding frames, PyKotor [removes existing entries at the same timestamp and keeps the list sorted](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/lip/lip_data.py#L305-L323).
-- **Duration Alignment:** PyKotor updates [`LIP.length` to the maximum timestamp](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/lip/lip_data.py#L267-L323) so exported [animations](MDL-MDX-File-Format#animation-header) stay aligned with their [WAV](Audio-and-Localization-Formats#wav) line.
+- **[Interpolation](https://en.wikipedia.org/wiki/Interpolation):** The engine interpolates between consecutive [keyframes](https://en.wikipedia.org/wiki/Key_frame), and PyKotor's [`LIP.get_shapes()`](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/lip/lip_data.py#L342-L385) computes the left and right [visemes](https://en.wikipedia.org/wiki/Viseme) plus blend factor from that timeline.
+- **Sorting:** When adding frames, PyKotor [removes existing entries at the same timestamp and keeps the list sorted](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/lip/lip_data.py#L305-L323).
+- **Duration Alignment:** PyKotor updates [`LIP.length` to the maximum timestamp](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/lip/lip_data.py#L267-L323) so exported [animations](MDL-MDX-File-Format#animation-header) stay aligned with their [WAV](Audio-and-Localization-Formats#wav) line.
 - **Generation:** Automated pipelines (MDLOps, KotORBlender) map phonemes to visemes via `LIPShape.from_phoneme()`, and the same mapping table appears in the vendor projects referenced above to keep authoring tools consistent.  
 
 ---
 
-PyKotor's LIP reader and data model ([io_lip.py](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/lip/io_lip.py), [lip_data.py](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/lip/lip_data.py)) stay aligned with the same header and keyframe encoding used by reone ([lipreader.cpp L27+](https://github.com/modawan/reone/blob/61531089341caf5827abbc54346c8c959b03d449/src/libs/graphics/format/lipreader.cpp#L27)), xoreos ([lipfile.cpp](https://github.com/xoreos/xoreos/blob/master/src/aurora/lipfile.cpp)), KotOR.js ([LIPObject.ts L26+](https://github.com/KobaltBlu/KotOR.js/blob/ea9491d5c783364cf285f178434b84405bee3608/src/resource/LIPObject.ts#L26)), and Kotor.NET ([LIP.cs L11+](https://github.com/NickHugi/Kotor.NET/blob/6dca4a6a1af2fee6e36befb9a6f127c8ba04d3e2/Kotor.NET/Formats/KotorLIP/LIP.cs#L11)).
+PyKotor's LIP reader and data model ([io_lip.py](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/lip/io_lip.py), [lip_data.py](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/lip/lip_data.py)) stay aligned with the same header and keyframe encoding used by reone ([lipreader.cpp L27+](https://github.com/seedhartha/reone/blob/master/src/libs/graphics/format/lipreader.cpp#L27)), xoreos ([lipfile.cpp](https://github.com/xoreos/xoreos/blob/master/src/aurora/lipfile.cpp)), KotOR.js ([LIPObject.ts L26+](https://github.com/KobaltBlu/KotOR.js/blob/ea9491d5c783364cf285f178434b84405bee3608/src/resource/LIPObject.ts#L26)), and Kotor.NET ([LIP.cs L11+](https://github.com/NickHugi/Kotor.NET/blob/6dca4a6a1af2fee6e36befb9a6f127c8ba04d3e2/Kotor.NET/Formats/KotorLIP/LIP.cs#L11)).
 
 
 ---
@@ -543,21 +543,21 @@ Hex type id **`0x0004`** is listed under [Resource type identifiers](Resource-Fo
 
 - **Binary reader/writer:**
 
-  - [`io_wav.py`](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/wav/io_wav.py)
-  - [`WAVBinaryReader` L100+](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/wav/io_wav.py#L100)
-  - [`load` L148+](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/wav/io_wav.py#L148) (SFX obfuscation + RIFF)
-  - [`WAVBinaryWriter` L302+](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/wav/io_wav.py#L302)
-  - RIFF parse helper [`_parse_riff_wave_from_kaitai` L56+](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/wav/io_wav.py#L56)
-- **Data model:** [`wav_data.py`](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/wav/wav_data.py).
+  - [`io_wav.py`](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/wav/io_wav.py)
+  - [`WAVBinaryReader` L100+](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/wav/io_wav.py#L100)
+  - [`load` L148+](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/wav/io_wav.py#L148) (SFX obfuscation + RIFF)
+  - [`WAVBinaryWriter` L302+](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/wav/io_wav.py#L302)
+  - RIFF parse helper [`_parse_riff_wave_from_kaitai` L56+](https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/wav/io_wav.py#L56)
+- **Data model:** [`wav_data.py`](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/wav/wav_data.py).
 
 **Cross-reference implementations (line anchors are against `master` and may drift):**
 
-- **[reone](https://github.com/modawan/reone)** ([historical upstream / mirror: seedhartha/reone](https://github.com/modawan/reone)) — [`wavreader.cpp` — `WavReader::load` L32+](https://github.com/modawan/reone/blob/61531089341caf5827abbc54346c8c959b03d449/src/libs/audio/format/wavreader.cpp#L32) (470-byte SFX signature `FF F3 60 C4` then seek `0x1DA`, RIFF/`fmt`/`data`, MP3-in-WAV edge case).
+- **[reone](https://github.com/seedhartha/reone)** — [`wavreader.cpp` — `WavReader::load` L32+](https://github.com/seedhartha/reone/blob/master/src/libs/audio/format/wavreader.cpp#L32) (470-byte SFX signature `FF F3 60 C4` then seek `0x1DA`, RIFF/`fmt`/`data`, MP3-in-WAV edge case).
 - **[KotOR.js](https://github.com/KobaltBlu/KotOR.js)** — [`AudioFile.ts`](https://github.com/KobaltBlu/KotOR.js/blob/master/src/audio/AudioFile.ts) — SFX probe [`fakeHeaderTest` / `riffHeaderTest` L12-L13](https://github.com/KobaltBlu/KotOR.js/blob/ea9491d5c783364cf285f178434b84405bee3608/src/audio/AudioFile.ts#L12-L13), strip 470-byte prefix [`processFile` L118-L124](https://github.com/KobaltBlu/KotOR.js/blob/ea9491d5c783364cf285f178434b84405bee3608/src/audio/AudioFile.ts#L118-L124), MP3-in-WAV `riffSize == 50` branch [L131-L137](https://github.com/KobaltBlu/KotOR.js/blob/ea9491d5c783364cf285f178434b84405bee3608/src/audio/AudioFile.ts#L131-L137).
 - **[Kotor.NET](https://github.com/NickHugi/Kotor.NET)** — no dedicated `KotorWAV` reader on the default branch; creature sound **StrRefs** (resolved to `.wav` via [TLK](Audio-and-Localization-Formats#tlk) at runtime) are modeled in [`Kotor.NET/Formats/KotorSSF/SSF.cs` L12+](https://github.com/NickHugi/Kotor.NET/blob/6dca4a6a1af2fee6e36befb9a6f127c8ba04d3e2/Kotor.NET/Formats/KotorSSF/SSF.cs#L12). For byte-level RIFF/SFX layout, prefer the implementations above:
 
   - PyKotor (`io_wav.py` in this section)
-  - [reone](https://github.com/modawan/reone)
+  - [reone](https://github.com/seedhartha/reone)
   - [KotOR.js](https://github.com/KobaltBlu/KotOR.js)
 
 **For mod developers:** WAV files are referenced from:
@@ -578,19 +578,19 @@ See [HoloPatcher README for Mod Developers](HoloPatcher#mod-developers).
 
 - WAV — Audio
   - Table of Contents
-  - File Types
+  - [File Types](#file-types)
   - [Standard RIFF/WAVE Structure](#standard-riffwave-structure)
     - [Format Chunk](#format-chunk)
     - [Data Chunk](#data-chunk)
   - [KotOR SFX Header](#kotor-sfx-header)
   - [Encoding Details](#encoding-details)
-  - [Cross-reference: implementations](#cross-reference-implementations)
+  - [Cross-reference: implementations](#cross-reference-implementations-2)
 
 ---
 
 ## File types
 
-| type | Usage | Description |
+| Type | Usage | Description |
 | ---- | ----- | ----------- |
 | **VO (Voice-over)** | Dialogue lines (`*.wav` referenced by [TLK](Audio-and-Localization-Formats#tlk) [StrRefs](Audio-and-Localization-Formats#string-references-strref)). | Plain RIFF/WAVE PCM files readable by any media player. |
 | **SFX (Sound effects)** | Combat, UI, ambience, `.wav` files under `StreamSounds`/`SFX`. | Contains a Bioware 470-[byte](https://en.wikipedia.org/wiki/Byte) obfuscation header followed by the same RIFF data. |
@@ -603,7 +603,7 @@ PyKotor exposes these via the `WAVType` enum (`VO` vs. `SFX`) so tools know whet
 
 KotOR sticks to the canonical RIFF chunk order:
 
-| offset | field | Description |
+| Offset | Field | Description |
 | ------ | ----- | ----------- |
 | 0 (0x00) | `"RIFF"` | Chunk ID |
 | 4 (0x04) | `<uint32>` | file size minus 8 |
@@ -628,7 +628,7 @@ KotOR sticks to the canonical RIFF chunk order:
 
 After the `fmt` chunk (and any optional `fact` chunk), the `"data"` chunk begins:
 
-| field | Description |
+| Field | Description |
 | ----- | ----------- |
 | `"data"` | Chunk ID. |
 | `<uint32>` | Number of bytes of raw audio. |
@@ -691,3 +691,4 @@ With this structure, WAV assets authored in PyKotor will play identically in the
 
 
 ---
+

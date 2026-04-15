@@ -1,6 +1,6 @@
 # GFF Types: Module and Area
 
-Every playable location is assembled from three core GFF files: ARE defines the area's static properties (rooms, ambient sound, lighting) [[`ARE`](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/are.py#L21)], GIT holds all dynamic instance data (creature spawns, placeables, triggers placed in the area) [[`GIT`](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/git.py#L57)], and IFO ties the module together with entry points, area references, and global module state.
+Every playable location is assembled from three core GFF files: ARE defines the area's static properties (rooms, ambient sound, lighting) [[`ARE`](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/are.py#L21)], GIT holds all dynamic instance data (creature spawns, placeables, triggers placed in the area) [[`GIT`](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/git.py#L57)], and IFO ties the module together with entry points, area references, and global module state.
 
 ## Contents
 
@@ -42,7 +42,7 @@ Those resources use the usual [resource resolution order](Concepts#resource-reso
 
 Loading uses the same [resource resolution order](Concepts#resource-resolution-order).
 
-PyKotor models areas through [`ARE`, `construct_are`, `read_are`, and `write_are`](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/generics/are.py#L21), identifies them as [`GFFContent.ARE`](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/gff/gff_data.py#L159), and decodes them through the shared [`GFFBinaryReader.load`](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/gff/io_gff.py#L82) pipeline; Holocron Toolset exposes the same fields in its [`are.py` area editor](https://github.com/OldRepublicDevs/HolocronToolset/src/toolset/gui/editors/are.py). Other implementations keep ARE in the generic GFF path too, including reone's [`gff.cpp`](https://github.com/modawan/reone/blob/master/src/libs/resource/gff.cpp) and [`gffreader.cpp`](https://github.com/modawan/reone/blob/master/src/libs/resource/format/gffreader.cpp), KotOR.js's [`GFFObject.ts`](https://github.com/KobaltBlu/KotOR.js/blob/ea9491d5c783364cf285f178434b84405bee3608/src/resource/GFFObject.ts#L24), Kotor.NET's [`GFF.cs`](https://github.com/NickHugi/Kotor.NET/blob/6dca4a6a1af2fee6e36befb9a6f127c8ba04d3e2/Kotor.NET/Formats/KotorGFF/GFF.cs#L18), and xoreos's Aurora pipeline, while workflow guidance for packing areas and their walkmeshes is best read alongside [Home — Community sources](Home#community-sources-and-archives), [Area Modding and Room Transitions](Area-Modding-and-Room-Transitions), and the normative [BWM section](Level-Layout-Formats#bwm).
+PyKotor models areas through [`ARE`, `construct_are`, `read_are`, and `write_are`](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/are.py#L21), identifies them as [`GFFContent.ARE`](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/gff/gff_data.py#L159), and decodes them through the shared [`GFFBinaryReader.load`](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/gff/io_gff.py#L82) pipeline; Holocron Toolset exposes the same fields in its [`are.py` area editor](https://github.com/OpenKotOR/HolocronToolset/src/toolset/gui/editors/are.py). Other implementations keep ARE in the generic GFF path too, including reone's [`gff.cpp`](https://github.com/seedhartha/reone/blob/master/src/libs/resource/gff.cpp) and [`gffreader.cpp`](https://github.com/seedhartha/reone/blob/master/src/libs/resource/format/gffreader.cpp), KotOR.js's [`GFFObject.ts`](https://github.com/KobaltBlu/KotOR.js/blob/ea9491d5c783364cf285f178434b84405bee3608/src/resource/GFFObject.ts#L24), Kotor.NET's [`GFF.cs`](https://github.com/NickHugi/Kotor.NET/blob/6dca4a6a1af2fee6e36befb9a6f127c8ba04d3e2/Kotor.NET/Formats/KotorGFF/GFF.cs#L18), and xoreos's Aurora pipeline, while workflow guidance for packing areas and their walkmeshes is best read alongside [Home — Community sources](Home#community-sources-and-archives), [Area Modding and Room Transitions](Area-Modding-and-Room-Transitions), and the normative [BWM section](Level-Layout-Formats#bwm).
 
 ## Core Identity fields
 
@@ -79,8 +79,8 @@ PyKotor models areas through [`ARE`, `construct_are`, `read_are`, and `write_are
 | Field | Type | Description |
 | ----- | ---- | ----------- |
 | `SunFogOn` | [byte](GFF-File-Format#gff-data-types) | Enable fog rendering |
-| `SunFogNear` | float | Fog start distance |
-| `SunFogFar` | float | Fog end distance |
+| `SunFogNear` | float | Fog start distance (default 10000.0) [[`are.py` L380](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/are.py#L380)] |
+| `SunFogFar` | float | Fog end distance (default 10000.0) [[`are.py` L381](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/are.py#L381)] |
 | `SunFogColor` | color | Fog color RGB |
 
 **Fog Rendering:**
@@ -133,16 +133,9 @@ PyKotor models areas through [`ARE`, `construct_are`, `read_are`, and `write_are
 **Grass System:**
 
 - **Grass_TexName**: [texture](Texture-Formats#tpc) for grass blades (TGA/[TPC](Texture-Formats#tpc))
-- **Grass_Density**: Coverage density (1.0 = full coverage)
-- **Grass_QuadSize**: Patch size in world units
-- **Probability fields**: Control grass distribution across area
-
-**Grass Rendering:**
-
-1. Area divided into grid based on QuadSize
-2. Each quad has spawn probability from corner interpolation
-3. Density determines blades per quad
-4. Grass billboards oriented to camera
+- **Grass_Density**: Coverage density [[`are.py` L43](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/are.py#L43)]
+- **Grass_QuadSize**: Patch size in world units [[`are.py` L44](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/are.py#L44)]
+- **Probability fields**: Control grass distribution per corner [[`are.py` L45-L48](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/are.py#L45)]
 
 ## Weather System (KotOR2)
 
@@ -187,8 +180,8 @@ PyKotor models areas through [`ARE`, `construct_are`, `read_are`, and `write_are
 | ----- | ---- | ----------- |
 | `DefaultEnvMap` | *ResRef* | Default environment map [texture](Texture-Formats#tpc) |
 | `CameraStyle` | [int32](GFF-File-Format#gff-data-types) | Camera behavior type |
-| `AlphaTest` | [byte](GFF-File-Format#gff-data-types) | Alpha testing threshold |
-| `WindPower` | [int32](GFF-File-Format#gff-data-types) | Wind strength for effects |
+| `AlphaTest` | float | Alpha testing threshold (default 0.2) [[`are.py` L368](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/are.py#L368), [reone `are.cpp` L302](https://github.com/seedhartha/reone/blob/master/src/libs/resource/parser/gff/are.cpp#L302)] |
+| `WindPower` | [int32](GFF-File-Format#gff-data-types) | Wind strength for effects (`AREWindPower`: Still=0, Weak=1, Strong=2) [[`are.py` L298](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/are.py#L298), [reone `are.cpp` L383](https://github.com/seedhartha/reone/blob/master/src/libs/resource/parser/gff/are.cpp#L383)] |
 | `LightingScheme` | [int32](GFF-File-Format#gff-data-types) | Lighting scheme identifier (unused) |
 
 **Environment Mapping:**
@@ -210,6 +203,12 @@ PyKotor models areas through [`ARE`, `construct_are`, `read_are`, and `write_are
 | `StealthXPEnabled` | [byte](GFF-File-Format#gff-data-types) | Award stealth XP |
 | `StealthXPLoss` | [int32](GFF-File-Format#gff-data-types) | Stealth detection XP penalty |
 | `StealthXPMax` | [int32](GFF-File-Format#gff-data-types) | Maximum stealth XP per area |
+| `DayNightCycle` | [byte](GFF-File-Format#gff-data-types) | Day/night cycle enabled (unused by engine) [[`are.py` L421](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/are.py#L421), [reone `are.cpp` L309](https://github.com/seedhartha/reone/blob/master/src/libs/resource/parser/gff/are.cpp#L309)] |
+| `LoadScreenID` | UInt16 | Loading screen to display [[`are.py` L422](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/are.py#L422), [reone `are.cpp` L339](https://github.com/seedhartha/reone/blob/master/src/libs/resource/parser/gff/are.cpp#L339)] |
+| `NoRest` | [byte](GFF-File-Format#gff-data-types) | Prevent resting in this area (unused by engine) [[`are.py` L423](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/are.py#L423), [reone `are.cpp` L359](https://github.com/seedhartha/reone/blob/master/src/libs/resource/parser/gff/are.cpp#L359)] |
+| `NoHangBack` | [byte](GFF-File-Format#gff-data-types) | No hang-back behavior (unused by engine) [[`are.py` L424](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/are.py#L424)] |
+| `PlayerOnly` | [byte](GFF-File-Format#gff-data-types) | Player-only area flag (unused by engine) [[`are.py` L425](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/are.py#L425)] |
+| `PlayerVsPlayer` | [byte](GFF-File-Format#gff-data-types) | PvP enabled flag (unused by engine) [[`are.py` L426](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/are.py#L426)] |
 
 **Stealth System:**
 
@@ -245,9 +244,9 @@ PyKotor models areas through [`ARE`, `construct_are`, `read_are`, and `write_are
 
 **Script Execution:**
 
-- **OnEnter**: Area initialization, cinematics, spawns
-- **OnExit**: Cleanup, state saving
-- **OnHeartbeat**: Periodic updates (every 6 seconds)
+- **OnEnter**: Fires when entering area [[`are.py` L59](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/are.py#L59)]
+- **OnExit**: Fires when leaving area
+- **OnHeartbeat**: Periodic execution [[`are.py` L62](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/are.py#L62)]
 - **OnUserDefined**: Custom event handling
 
 ## Minimap coordinate system
@@ -286,7 +285,7 @@ The game engine uses a linear [transformation](Level-Layout-Formats#adjacencies-
 
 **Mathematical Formula (World --> Map [texture](Texture-Formats#tpc) coordinates):**
 
-Reference: **[reone](https://github.com/modawan/reone)**: [`src/libs/game/gui/map.cpp`](https://github.com/modawan/reone/blob/master/src/libs/game/gui/map.cpp) - `getMapPosition()`
+Reference: **[reone](https://github.com/seedhartha/reone)**: [`src/libs/game/gui/map.cpp`](https://github.com/seedhartha/reone/blob/master/src/libs/game/gui/map.cpp) - `getMapPosition()`
 
 For **NorthAxis 0 or 1** (PositiveY or NegativeY):
 
@@ -326,7 +325,7 @@ originY = WorldPt1Y - MapPt1Y * worldScaleY
 
 ### NorthAxis values
 
-| value | Enum | Description | coordinate Mapping |
+| Value | Enum | Description | Coordinate Mapping |
 | ----- | ---- | ----------- | ------------------ |
 | 0 | PositiveY | +Y is north | Direct X/Y mapping |
 | 1 | NegativeY | -Y is north | Direct X/Y mapping |
@@ -385,8 +384,8 @@ When rendering the minimap [texture](Texture-Formats#tpc) over the [walkmesh](Le
 
 **Reference Implementations:**
 
-- **[reone](https://github.com/modawan/reone)**: [`src/libs/game/gui/map.cpp`](https://github.com/modawan/reone/blob/master/src/libs/game/gui/map.cpp) - `getMapPosition()` function
-- **[reone](https://github.com/modawan/reone)**: [`src/libs/resource/parser/gff/are.cpp`](https://github.com/modawan/reone/blob/master/src/libs/resource/parser/gff/are.cpp) - are parsing
+- **[reone](https://github.com/seedhartha/reone)**: [`src/libs/game/gui/map.cpp`](https://github.com/seedhartha/reone/blob/master/src/libs/game/gui/map.cpp) - `getMapPosition()` function
+- **[reone](https://github.com/seedhartha/reone)**: [`src/libs/resource/parser/gff/are.cpp`](https://github.com/seedhartha/reone/blob/master/src/libs/resource/parser/gff/are.cpp) - are parsing
 - `Libraries/PyKotor/src/pykotor/resource/generics/are.py` - PyKotor are implementation
 - `Tools/HolocronToolset/src/toolset/gui/widgets/renderer/[walkmesh](Level-Layout-Formats#bwm).py` - Minimap rendering
 
@@ -415,16 +414,7 @@ When rendering the minimap [texture](Texture-Formats#tpc) over the [walkmesh](Le
 
 ## Implementation Notes
 
-### Area Loading Sequence
-
-1. **Parse are**: Load static properties from [GFF](GFF-File-Format)
-2. **Apply Lighting**: Set sun/ambient colors
-3. **Setup Fog**: Configure fog parameters
-4. **Load Grass**: Initialize grass rendering if configured
-5. **Configure Weather**: Activate weather systems (KotOR2)
-6. **Register Scripts**: Setup area event handlers
-7. **Load [GIT](GFF-File-Format#git-game-instance-template)**: Spawn dynamic objects (separate file)
-8. **Load Minimap**: Parse map coordinates and load minimap [texture](Texture-Formats#tpc)
+PyKotor deserializes ARE fields via `construct_are` [[`are.py` L311](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/are.py#L311)]. The mathematical formulas and reference implementations for minimap coordinate mapping are cited in the Map coordinate section above.
 
 ### Minimap coordinate System Best Practices
 
@@ -446,52 +436,6 @@ When rendering the minimap [texture](Texture-Formats#tpc) over the [walkmesh](Le
 - Always validate map coordinates preserve exactly through save/load roundtrips
 - Test minimap alignment visually in editor after coordinate changes
 - Verify [walkmesh](Level-Layout-Formats#bwm) and minimap [texture](Texture-Formats#tpc) align correctly for all NorthAxis values
-
-**Lighting Performance:**
-
-- Ambient/Diffuse colors affect all area [geometry](MDL-MDX-File-Format#geometry-header)
-- Shadow rendering is expensive (SunShadows=0 for performance)
-- Dynamic lighting for special effects only
-
-**Grass Optimization:**
-
-- High density grass impacts framerate significantly
-- Probability fields allow targeted grass placement
-- Grass LOD based on camera distance
-
-**Audio Zones:**
-
-- Rooms define audio transitions
-- EnvAudio from are and Rooms determines soundscape
-- Smooth fade between zones
-
-**Common Area Configurations:**
-
-**Outdoor Areas:**
-
-- Bright sunlight (high diffuse)
-- Fog for horizon
-- Grass rendering
-- Wind effects
-
-**Indoor Areas:**
-
-- Low ambient lighting
-- No fog (usually)
-- No grass
-- Controlled camera
-
-**Dark Areas:**
-
-- Minimal ambient
-- Strong diffuse for dramatic shadows
-- Fog for atmosphere
-
-**Special Areas:**
-
-- Unescapable for story sequences
-- Custom camera styles for unique views
-- Specific environment maps for mood
 
 ### Minimap Rendering Implementation Details
 
@@ -619,8 +563,8 @@ The blue walkable area rendered in editors comes from the walkmesh ([BWM file](L
 
 **Reference Code Locations:**
 
-- **Reone Forward [transformation](Level-Layout-Formats#adjacencies-wok-only)**: **[reone](https://github.com/modawan/reone)**: [`src/libs/game/gui/map.cpp:174-199`](https://github.com/modawan/reone/blob/61531089341caf5827abbc54346c8c959b03d449/src/libs/game/gui/map.cpp#L174-L199) - `getMapPosition()`
-- **Reone are Parsing**: **[reone](https://github.com/modawan/reone)**: [`src/libs/resource/parser/gff/are.cpp:284-297`](https://github.com/modawan/reone/blob/61531089341caf5827abbc54346c8c959b03d449/src/libs/resource/parser/gff/are.cpp#L284-L297) - Map struct parsing
+- **Reone Forward [transformation](Level-Layout-Formats#adjacencies-wok-only)**: **[reone](https://github.com/seedhartha/reone)**: [`src/libs/game/gui/map.cpp:174-199`](https://github.com/seedhartha/reone/blob/master/src/libs/game/gui/map.cpp#L174-L199) - `getMapPosition()`
+- **Reone are Parsing**: **[reone](https://github.com/seedhartha/reone)**: [`src/libs/resource/parser/gff/are.cpp:284-297`](https://github.com/seedhartha/reone/blob/master/src/libs/resource/parser/gff/are.cpp#L284-L297) - Map struct parsing
 - **PyKotor are Class**: `Libraries/PyKotor/src/pykotor/resource/generics/are.py:250-260` - Map coordinate storage
 - **PyKotor Minimap Rendering**: `Tools/HolocronToolset/src/toolset/gui/widgets/renderer/[walkmesh](Level-Layout-Formats#bwm).py:555-603` - [texture](Texture-Formats#tpc) rendering implementation
 
@@ -646,18 +590,18 @@ Part of the [GFF File Format Documentation](GFF-File-Format).
 
 [GIT files](GFF-File-Format#git-game-instance-template) store dynamic instance data for areas, defining where creatures, doors, placeables, triggers, waypoints, stores, encounters, sounds, and cameras are positioned in the game world. While [ARE](GFF-Module-and-Area#are) files define static environmental properties, [GIT files](GFF-File-Format#git-game-instance-template) hold **instance lists** and **root-level audio/music ints** used when the area loads. GIT files are loaded with the same [resource resolution order](Concepts#resource-resolution-order) as other resources (override, MOD/SAV, KEY/BIF).
 
-PyKotor carries area instance state through [`GIT`, its `GITCreature` / `GITDoor` / related subclasses, plus `construct_git`, `read_git`, and `write_git`](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/generics/git.py#L53), labels the resource as [`GFFContent.GIT`](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/gff/gff_data.py#L162), and parses it through [`GFFBinaryReader.load`](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/gff/io_gff.py#L82); Holocron Toolset mirrors that data in its [`git.py` instance editor](https://github.com/OldRepublicDevs/HolocronToolset/src/toolset/gui/editors/git/git.py) and related module-resource workflows. The same generic-GFF treatment appears in reone's [`gff.cpp`](https://github.com/modawan/reone/blob/master/src/libs/resource/gff.cpp) and [`gffreader.cpp`](https://github.com/modawan/reone/blob/master/src/libs/resource/format/gffreader.cpp), KotOR.js's [`GFFObject.ts`](https://github.com/KobaltBlu/KotOR.js/blob/ea9491d5c783364cf285f178434b84405bee3608/src/resource/GFFObject.ts#L24), Kotor.NET's [`GFF.cs`](https://github.com/NickHugi/Kotor.NET/blob/6dca4a6a1af2fee6e36befb9a6f127c8ba04d3e2/Kotor.NET/Formats/KotorGFF/GFF.cs#L18), and xoreos's Aurora loader stack.
+PyKotor carries area instance state through [`GIT`, its `GITCreature` / `GITDoor` / related subclasses, plus `construct_git`, `read_git`, and `write_git`](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/git.py#L57), labels the resource as [`GFFContent.GIT`](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/gff/gff_data.py#L162), and parses it through [`GFFBinaryReader.load`](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/gff/io_gff.py#L82); Holocron Toolset mirrors that data in its [`git.py` instance editor](https://github.com/OpenKotOR/HolocronToolset/src/toolset/gui/editors/git/git.py) and related module-resource workflows. The same generic-GFF treatment appears in reone's [`gff.cpp`](https://github.com/seedhartha/reone/blob/master/src/libs/resource/gff.cpp) and [`gffreader.cpp`](https://github.com/seedhartha/reone/blob/master/src/libs/resource/format/gffreader.cpp), KotOR.js's [`GFFObject.ts`](https://github.com/KobaltBlu/KotOR.js/blob/ea9491d5c783364cf285f178434b84405bee3608/src/resource/GFFObject.ts#L24), Kotor.NET's [`GFF.cs`](https://github.com/NickHugi/Kotor.NET/blob/6dca4a6a1af2fee6e36befb9a6f127c8ba04d3e2/Kotor.NET/Formats/KotorGFF/GFF.cs#L18), and xoreos's Aurora loader stack.
 
 ## Root properties (ambient audio and music)
 
-These fields are stored on the **GIT root** (see PyKotor `construct_git` / `dismantle_git` around the `Properties` struct in [`git.py`](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/git.py)). They overlap conceptually with music/ambient columns on [ARE](GFF-Module-and-Area#are); treat [ARE](GFF-Module-and-Area#are) as the place for **static area metadata** (lighting, fog, minimap, hooks) and this section as **GIT-carried ints** the engine reads with the instance template.
+These fields are stored inside the **`AreaProperties` nested struct** within the GIT root (see PyKotor [`construct_git` / `dismantle_git` around L1135](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/git.py#L1135): `root.acquire("AreaProperties", GFFStruct())`). All engines confirm this nesting: KotOR.js [`ModuleArea.ts` L1017](https://github.com/KobaltBlu/KotOR.js/blob/ea9491d5c783364cf285f178434b84405bee3608/src/module/ModuleArea.ts#L1017), reone [`git.cpp` L180](https://github.com/seedhartha/reone/blob/master/src/libs/resource/parser/gff/git.cpp#L180). They overlap conceptually with music/ambient columns on [ARE](GFF-Module-and-Area#are); treat [ARE](GFF-Module-and-Area#are) as the place for **static area metadata** (lighting, fog, minimap, hooks) and this section as **GIT-carried ints** the engine reads with the instance template.
 
 | Field | Type | Description |
 | ----- | ---- | ----------- |
 | `AmbientSndDay` | Int | Day ambient sound ID |
 | `AmbientSndDayVol` | Int | Day ambient volume (0-127) |
 | `AmbientSndNight` | Int | Night ambient sound ID |
-| `AmbientSndNightVol` | Int | Night ambient volume |
+| `AmbientSndNitVol` | Int | Night ambient volume [[`git.py` L1329](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/git.py#L1329), [reone `git.cpp` L185](https://github.com/seedhartha/reone/blob/master/src/libs/resource/parser/gff/git.cpp#L185), [KotOR.js `ModuleArea.ts` L1033](https://github.com/KobaltBlu/KotOR.js/blob/ea9491d5c783364cf285f178434b84405bee3608/src/module/ModuleArea.ts#L1033)] |
 | `EnvAudio` | Int | Environment audio type |
 | `MusicBattle` | Int | Battle music track ID |
 | `MusicDay` | Int | Standard/exploration music ID |
@@ -723,10 +667,7 @@ Each instance type has common fields plus type-specific data:
 
 **Creature Spawning:**
 
-- Engine loads [UTC](GFF-File-Format#utc-creature) template
-- Applies position/orientation from [GIT](GFF-File-Format#git-game-instance-template)
-- Creature initialized with template stats
-- Scripts fire after spawn
+Position and orientation from the [GIT](GFF-File-Format#git-game-instance-template) entry are applied to the spawned creature [[`git.py` GITCreature](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/git.py#L53)].
 
 ## GITDoor Instances
 
@@ -789,9 +730,9 @@ Each instance type has common fields plus type-specific data:
 | `XOrientation`, `YOrientation`, `ZOrientation` | Float | orientation |
 | `Geometry` | List | Trigger volume [vertices](MDL-MDX-File-Format#vertex-structure) |
 
-**[geometry](MDL-MDX-File-Format#geometry-header) Struct:**
+**Geometry Struct:**
 
-- List of Vector3 points
+- List of points, each with fields `PointX`, `PointY`, `PointZ` (Float) [[`git.py` L1283-1286](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/git.py#L1283)]
 - Defines trigger boundary polygon
 - Planar geometry (Z-axis extrusion)
 
@@ -842,15 +783,14 @@ Each instance type has common fields plus type-specific data:
 | Field | Type | Description |
 | ----- | ---- | ----------- |
 | `TemplateResRef` | *ResRef* | [UTM](GFF-File-Format#utm-merchant) template |
+| `ResRef` | *ResRef* | Store ResRef [[`git.py` L1248](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/git.py#L1248)] |
 | `Tag` | [CExoString](GFF-File-Format#gff-data-types) | Store identifier |
 | `X`, `Y`, `Z` | Float | Position (for UI, not physical) |
 | `XOrientation`, `YOrientation` | Float | orientation |
 
 **Store System:**
 
-- Stores don't have physical presence
-- position used for toolset only
-- Accessed via conversations or scripts
+Store instances carry a `ResRef` field pointing to a [UTM](GFF-Items-and-Economy#utm) file [[`git.py` L1248](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/git.py#L1248)].
 
 ## GITSound Instances
 
@@ -866,16 +806,14 @@ Each instance type has common fields plus type-specific data:
 
 **Positional Audio:**
 
-- 3D sound emitter at position
-- Volume falloff over distance
-- Random offset for variation
+Audio emitters store position and volume parameters read by PyKotor into `GITSound` [[`git.py` GITSound](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/git.py#L53)].
 
 ## GITCamera Instances
 
 | Field | Type | Description |
 | ----- | ---- | ----------- |
 | `CameraID` | Int | Camera identifier |
-| `FOV` | Float | field of view (degrees) |
+| `FieldOfView` | Float | Field of view (degrees) [[`git.py` L1149](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/git.py#L1149)] |
 | `Height` | Float | Camera height |
 | `MicRange` | Float | Audio capture range |
 | `Orientation` | Vector4 | Camera rotation ([quaternion](MDL-MDX-File-Format#node-header)) |
@@ -884,97 +822,25 @@ Each instance type has common fields plus type-specific data:
 
 **Camera System:**
 
-- Defines fixed camera angles
-- Used for cutscenes and dialogue
-- FOV controls zoom level
+Camera definitions store ID, FOV, position and orientation [[`git.py` GITCamera](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/git.py#L53)].
 
 ## Implementation Notes
-
-**[GIT](GFF-File-Format#git-game-instance-template) Loading Process:**
-
-1. **Parse [GIT](GFF-File-Format#git-game-instance-template)**: Read [GFF](GFF-File-Format) structure
-2. **Load Templates**: Read template files such as:
-
-   - [UTC](GFF-File-Format#utc-creature)
-   - [UTD](GFF-File-Format#utd-door)
-   - [UTP](GFF-File-Format#utp-placeable)
-   - Other UT* templates as needed
-3. **Instantiate Objects**: Create runtime objects from templates
-4. **Apply Overrides**: [GIT](GFF-File-Format#git-game-instance-template) position, HP, tag overrides applied
-5. **Link Objects**: Resolve LinkedTo references
-6. **Execute Spawn Scripts**: Fire OnSpawn events
-7. **Activate Triggers**: Register trigger [geometry](MDL-MDX-File-Format#geometry-header)
 
 **Instance vs. Template:**
 
 - **Template** (blueprint family such as [UTC](GFF-File-Format#utc-creature), [UTD](GFF-File-Format#utd-door), or [UTP](GFF-File-Format#utp-placeable)): Defines what the object is
 - **Instance ([GIT](GFF-File-Format#git-game-instance-template) entry)**: Defines where the object is
-- [GIT](GFF-File-Format#git-game-instance-template) can override specific template properties
+- [GIT](GFF-File-Format#git-game-instance-template) can override specific template properties [[`git.py`](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/git.py#L53)]
 - Multiple instances can share one template
-
-**Performance Considerations:**
-
-- Large instance counts impact load time
-- Complex trigger [geometry](MDL-MDX-File-Format#geometry-header) affects collision checks
-- Many sounds can overwhelm audio system
-- Creature AI scales with creature count
 
 **Dynamic vs. Static:**
 
-- **[GIT](GFF-File-Format#git-game-instance-template)**: Dynamic, saved with game progress
-- **are**: Static, never changes
-- [GIT](GFF-File-Format#git-game-instance-template) instances can be destroyed, moved, modified
-- are properties remain constant
-
-**Save Game Integration:**
-
-- [GIT](GFF-File-Format#git-game-instance-template) state saved in save files
-- Instance positions, HP, inventory preserved
-- Destroyed objects marked as deleted
-- New dynamic objects added to save
-
-**Common [GIT](GFF-File-Format#git-game-instance-template) Patterns:**
-
-**Ambush Spawns:**
-
-- Creatures placed outside player view
-- Positioned for tactical advantage
-- Often linked to trigger activation
-
-**Progression Gates:**
-
-- Locked doors requiring keys/skills
-- Triggers that load new modules
-- Waypoints marking objectives
-
-**Interactive Areas:**
-
-- Clusters of placeables (containers)
-- NPCs for dialogue
-- Stores for shopping
-- Workbenches for crafting
-
-**Navigation Networks:**
-
-- Waypoints for AI pathfinding
-- Logical connections via LinkedTo
-- Map notes for player guidance
-
-**Audio Atmosphere:**
-
-- Ambient sound emitters positioned strategically
-- Varied volumes and ranges
-- Random offsets for natural feel
+- **[GIT](GFF-File-Format#git-game-instance-template)**: Dynamic instance data
+- **are**: Static area properties
 
 ### See also
 
 - [GFF-File-Format](GFF-File-Format) -- GFF structure
-- [GFF-ARE](GFF-Module-and-Area#are) -- Area properties
-- [GFF-UTC](GFF-Creature-and-Dialogue#utc)
-- [GFF-UTD](GFF-Spatial-Objects#utd)
-- [GFF-UTP](GFF-Spatial-Objects#utp)
-- [GFF-UTT](GFF-Spatial-Objects#utt)
-- [GFF-UTW](GFF-Spatial-Objects#utw) -- Instance types
 - [TSLPatcher GFFList Syntax](TSLPatcher-GFF-Syntax#gfflist-syntax) -- Patching GIT via mod installers
 - [Container-Formats#key](Container-Formats#key) -- Resource resolution
 
@@ -1004,7 +870,7 @@ IFO files define module-level metadata including entry configuration, expansion 
 - [KEY](Container-Formats#key)
 - [BIF](Container-Formats#bif)
 
-PyKotor models module descriptors through [`IFO`, `construct_ifo`, `read_ifo`, and `write_ifo`](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/generics/ifo.py#L18), tags them as [`GFFContent.IFO`](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/gff/gff_data.py#L164), and decodes them through the same shared [`GFFBinaryReader.load`](https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/Libraries/PyKotor/src/pykotor/resource/formats/gff/io_gff.py#L82) path that Holocron Toolset builds on for entry points, area lists, and module scripts in its getting-started, module-editor, and module-resources flows. Reone's [`gff.cpp`](https://github.com/modawan/reone/blob/master/src/libs/resource/gff.cpp) and [`gffreader.cpp`](https://github.com/modawan/reone/blob/master/src/libs/resource/format/gffreader.cpp), KotOR.js's [`GFFObject.ts`](https://github.com/KobaltBlu/KotOR.js/blob/ea9491d5c783364cf285f178434b84405bee3608/src/resource/GFFObject.ts#L24), Kotor.NET's [`GFF.cs`](https://github.com/NickHugi/Kotor.NET/blob/6dca4a6a1af2fee6e36befb9a6f127c8ba04d3e2/Kotor.NET/Formats/KotorGFF/GFF.cs#L18), and xoreos's Aurora loader likewise treat IFO as a typed GFF root rather than a separate binary dialect.
+PyKotor models module descriptors through [`IFO`, `construct_ifo`, `read_ifo`, and `write_ifo`](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/ifo.py#L18), tags them as [`GFFContent.IFO`](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/gff/gff_data.py#L164), and decodes them through the same shared [`GFFBinaryReader.load`](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/formats/gff/io_gff.py#L82) path that Holocron Toolset builds on for entry points, area lists, and module scripts in its getting-started, module-editor, and module-resources flows. Reone's [`gff.cpp`](https://github.com/seedhartha/reone/blob/master/src/libs/resource/gff.cpp) and [`gffreader.cpp`](https://github.com/seedhartha/reone/blob/master/src/libs/resource/format/gffreader.cpp), KotOR.js's [`GFFObject.ts`](https://github.com/KobaltBlu/KotOR.js/blob/ea9491d5c783364cf285f178434b84405bee3608/src/resource/GFFObject.ts#L24), Kotor.NET's [`GFF.cs`](https://github.com/NickHugi/Kotor.NET/blob/6dca4a6a1af2fee6e36befb9a6f127c8ba04d3e2/Kotor.NET/Formats/KotorGFF/GFF.cs#L18), and xoreos's Aurora loader likewise treat IFO as a typed GFF root rather than a separate binary dialect.
 
 ## Core Module Identity
 
@@ -1013,6 +879,7 @@ PyKotor models module descriptors through [`IFO`, `construct_ifo`, `read_ifo`, a
 | `Mod_ID` | Void (16 bytes) | Unique module identifier (GUID) |
 | `Mod_Tag` | [CExoString](GFF-File-Format#gff-data-types) | Module tag identifier |
 | `Mod_Name` | [CExoLocString](GFF-File-Format#gff-data-types) | Module name (localized) |
+| `Mod_Description` | [CExoLocString](GFF-File-Format#gff-data-types) | Module description (localized) [[`ifo.py` L132](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/ifo.py#L132), [reone `ifo.cpp` L43](https://github.com/seedhartha/reone/blob/master/src/libs/resource/parser/gff/ifo.cpp#L43)] |
 | `Mod_Creator_ID` | UInt32 | Toolset creator ID |
 | `Mod_Version` | UInt32 | Module version number |
 | `Mod_VO_ID` | [CExoString](GFF-File-Format#gff-data-types) | Voice-over folder name |
@@ -1042,14 +909,6 @@ PyKotor models module descriptors through [`IFO`, `construct_ifo`, `read_ifo`, a
 - **Entry Direction**: Player's initial facing angle
   - Direction computed as: `atan2(Dir_Y, Dir_X)`
 
-**Module Start Sequence:**
-
-1. Load [IFO](GFF-File-Format#ifo-module-info) to get entry configuration
-2. Load Mod_Entry_Area (are + [GIT](GFF-File-Format#git-game-instance-template))
-3. Spawn player character at Entry position
-4. Set player orientation from Entry direction
-5. Execute Mod_OnModStart script
-
 ## Area List
 
 | Field | Type | Description |
@@ -1063,9 +922,6 @@ PyKotor models module descriptors through [`IFO`, `construct_ifo`, `read_ifo`, a
 **Area Management:**
 
 - Lists all areas accessible in module
-- Areas loaded on-demand as player transitions
-- KotOR modules typically have 1 area per module
-- KotOR2 can have multiple areas per module
 
 ## Expansion Pack Requirements
 
@@ -1078,13 +934,6 @@ PyKotor models module descriptors through [`IFO`, `construct_ifo`, `read_ifo`, a
 
 - **0x01**: Requires expansion pack 1
 - **0x02**: Requires expansion pack 2
-- Additional bits for future expansions
-
-**Version Requirements:**
-
-- **Mod_MinGameVer**: Minimum executable version
-- Prevents loading in older game versions
-- format: "1.0", "1.03", "2.0", etc.
 
 ## Starting Movie & HAK files
 
@@ -1095,38 +944,29 @@ PyKotor models module descriptors through [`IFO`, `construct_ifo`, `read_ifo`, a
 
 **Module Initialization:**
 
-- **Mod_StartMovie**: BIK movie played before module loads
+- **Mod_StartMovie**: BIK movie played before module loads [[`ifo.py`](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/ifo.py)]
 - **Mod_Hak**: Semicolon-separated HAK file names
-- HAKs loaded before module resources
-
-**HAK System:**
-
-- HAK files override base game resources
-- Custom content may include:
-
-  - [models](MDL-MDX-File-Format)
-  - [textures](Texture-Formats#tpc)
-  - Scripts
-- Listed in load priority order
 
 ## Cache & XP Settings
 
 | Field | Type | Description |
 | ----- | ---- | ----------- |
 | `Mod_IsSaveGame` | [byte](GFF-File-Format#gff-data-types) | Module is from save file |
-| `Mod_CacheNSSData` | [byte](GFF-File-Format#gff-data-types) | Cache compiled scripts |
 | `Mod_XPScale` | [byte](GFF-File-Format#gff-data-types) | Experience point multiplier (0-200%) |
 
 **Module flags:**
 
 - **Mod_IsSaveGame**: Internal flag (always 0 in files)
-- **Mod_CacheNSSData**: Performance optimization
 - **Mod_XPScale**: 100 = normal, 200 = double XP
 
 ## DawnStar Property (Unused)
 
 | Field | Type | Description |
 | ----- | ---- | ----------- |
+| `Mod_StartMonth` | UInt32 | Module start month (unused in KotOR) [[`ifo.py` L137](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/ifo.py#L137), [reone `ifo.cpp` L69](https://github.com/seedhartha/reone/blob/master/src/libs/resource/parser/gff/ifo.cpp#L69)] |
+| `Mod_StartDay` | UInt32 | Module start day (unused in KotOR) [[`ifo.py` L138](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/ifo.py#L138)] |
+| `Mod_StartHour` | UInt32 | Module start hour (unused in KotOR) [[`ifo.py` L139](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/ifo.py#L139)] |
+| `Mod_StartYear` | UInt32 | Module start year (unused in KotOR) [[`ifo.py` L140](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/ifo.py#L140)] |
 | `Mod_DawnHour` | [byte](GFF-File-Format#gff-data-types) | Dawn start hour (unused) |
 | `Mod_DuskHour` | [byte](GFF-File-Format#gff-data-types) | Dusk start hour (unused) |
 | `Mod_MinPerHour` | UInt32 | Minutes per hour (unused) |
@@ -1146,135 +986,28 @@ PyKotor models module descriptors through [`IFO`, `construct_ifo`, `read_ifo`, a
 | `Mod_OnClientEntr` | *ResRef* | Fires on player enter (multiplayer) |
 | `Mod_OnClientLeav` | *ResRef* | Fires on player leave (multiplayer) |
 | `Mod_OnCutsnAbort` | *ResRef* | Fires when cutscene aborted |
-| `Mod_OnHeartbeat` | *ResRef* | Fires periodically (~6 seconds) |
+| `Mod_OnHeartbeat` | *ResRef* | Fires periodically |
 | `Mod_OnModLoad` | *ResRef* | Fires when module finishes loading |
 | `Mod_OnModStart` | *ResRef* | Fires after player spawned |
 | `Mod_OnPlrDeath` | *ResRef* | Fires when player dies |
 | `Mod_OnPlrDying` | *ResRef* | Fires when player HP reaches 0 |
-| `Mod_OnPlrEqItm` | *ResRef* | Fires when equipment changed |
 | `Mod_OnPlrLvlUp` | *ResRef* | Fires on level up |
 | `Mod_OnPlrRest` | *ResRef* | Fires when player rests |
-| `Mod_OnPlrUnEqItm` | *ResRef* | Fires when equipment removed |
 | `Mod_OnSpawnBtnDn` | *ResRef* | Fires on spawn button (multiplayer) |
 | `Mod_OnUnAqreItem` | *ResRef* | Fires when item lost/sold |
 | `Mod_OnUsrDefined` | *ResRef* | Fires on user-defined events |
 
 **Script Execution:**
 
-- Module scripts run in module context
-- Can access/modify module-wide state
-- Higher scope than area scripts
-
-**Common Script Uses:**
-
-**Mod_OnModLoad:**
-
-- Initialize global variables
-- Setup persistent data structures
-- Load saved state
-
-**Mod_OnModStart:**
-
-- Start cinematics
-- Give starting equipment
-- Setup initial conversations
-
-**Mod_OnHeartbeat:**
-
-- Update timers
-- Check global conditions
-- Ambient system updates
-
-**Mod_OnPlrDeath:**
-
-- Game over sequence
-- Respawn handling
-- Load last save
+- Module scripts run in module context [[`construct_ifo` in `ifo.py` L94](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/ifo.py#L94)]
 
 ## Implementation Notes
-
-**Module Loading Sequence:**
-
-1. **Read [IFO](GFF-File-Format#ifo-module-info)**: Parse module metadata
-2. **Check Requirements**: Verify Expansion_Pack and MinGameVer
-3. **Load HAKs**: Mount HAK files in order
-4. **Play Movie**: Show Mod_StartMovie if set
-5. **Load Entry Area**: Read are + [GIT](GFF-File-Format#git-game-instance-template) for Mod_Entry_Area
-6. **Spawn Player**: Place at Entry position/direction
-7. **Fire OnModLoad**: Execute module load script
-8. **Fire OnModStart**: Execute module start script
-9. **Start Gameplay**: Enable player control
 
 **[IFO](GFF-File-Format#ifo-module-info) vs. are vs. GIT:**
 
 - **[IFO](GFF-File-Format#ifo-module-info)**: Module-level metadata and entry config
 - **are**: Static area properties (lighting, fog, grass)
 - **[GIT](GFF-File-Format#git-game-instance-template)**: Dynamic object instances (creatures, doors, etc.)
-
-**Save Game Integration:**
-
-- [IFO](GFF-File-Format#ifo-module-info) saved with current state
-- Entry position updated to save location
-- Module scripts preserved
-- Mod_IsSaveGame flag set
-
-**Module Transitions:**
-
-- When transitioning to new module:
-  1. Current module [IFO](GFF-File-Format#ifo-module-info) updated with player position
-  2. Current module saved to save game
-  3. New module [IFO](GFF-File-Format#ifo-module-info) loaded
-  4. Player spawned at new Entry position (or LinkedTo waypoint)
-
-**Multi-Area Modules (KotOR2):**
-
-- Mod_Area_list contains multiple areas
-- Areas loaded as needed
-- Transitions within module don't fire OnModStart
-- Shared module-level state
-
-**Single-Area Modules (KotOR1):**
-
-- Typical KotOR1 pattern
-- One area per [IFO](GFF-File-Format#ifo-module-info)
-- Module transition = area transition
-- Simpler resource management
-
-**Script Scope Hierarchy:**
-
-1. **Module Scripts** ([IFO](GFF-File-Format#ifo-module-info)): Highest scope, module-wide
-2. **Area Scripts** (are): Area-specific events
-3. **Object Scripts** (per blueprint type such as [UTC](GFF-File-Format#utc-creature) or [UTD](GFF-File-Format#utd-door)): Individual object events
-
-**Common Module Configurations:**
-
-**Story Modules:**
-
-- Specific entry position for narrative flow
-- StartMovie for cinematics
-- OnModStart for dialogue/cutscenes
-- Custom HAKs for unique content
-
-**Hub Modules:**
-
-- Central entry position (hub center)
-- Multiple area transitions
-- Vendors, NPCs, quest givers
-- No start movie typically
-
-**Combat Modules:**
-
-- Entry position near enemies
-- OnModStart spawns for ambush
-- Battle music configured
-- XPScale adjusted for difficulty
-
-**Tutorial Modules:**
-
-- Guided entry position
-- OnModStart tutorial dialogue
-- Reduced XPScale
-- Special script hooks for teaching mechanics
 
 ### See also
 
@@ -1290,7 +1023,7 @@ PyKotor models module descriptors through [`IFO`, `construct_ifo`, `read_ifo`, a
 
 # PTH (Path)
 
-PTH is a GFF-based module file that stores the NPC pathfinding graph for an area. It holds a list of 2D nodes (`Path_Points`) and directed edges (`Path_Connections`) that the AI uses to plan high-level movement routes across the area. Unlike the [BWM walkmesh](Level-Layout-Formats#bwm) (which handles per-step collision and surface types), PTH encodes a coarser connectivity graph for NPC route planning [[1](https://deadlystream.com/files/file/518-modhex)] [[2](https://lucasforumsarchive.com/thread/178681-kotor-i-ii-file-format-docs)] [[`pth.py`](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/pth.py#L19)].
+PTH is a GFF-based module file that stores the NPC pathfinding graph for an area. It holds a list of 2D nodes (`Path_Points`) and directed edges (`Path_Connections`) that the AI uses to plan high-level movement routes across the area. Unlike the [BWM walkmesh](Level-Layout-Formats#bwm) (which handles per-step collision and surface types), PTH encodes a coarser connectivity graph for NPC route planning [[1](https://deadlystream.com/files/file/518-modhex)] [[2](https://lucasforumsarchive.com/thread/178681-kotor-i-ii-file-format-docs)] [[`pth.py`](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/pth.py#L19)].
 
 PTH is stored as a `.res` resource (resource type `0x0BBB`) inside the module package alongside `.are`, `.git`, and `.ifo` [[3](https://lucasforumsarchive.com/thread/178681-kotor-i-ii-file-format-docs)]. In the Holocron Toolset and KotOR Tool, it can be edited with Bead-V's PTH editor [[4](https://deadlystream.com/files/file/518-modhex)].
 
@@ -1319,7 +1052,7 @@ PTH is stored as a `.res` resource (resource type `0x0BBB`) inside the module pa
 
 ## Notes
 
-- `Path_Points` and `Path_Connections` may both be absent in retail modules; the game treats absent lists as empty [[`pth.py` L19-27](https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/pth.py#L19)].
+- `Path_Points` and `Path_Connections` may both be absent in retail modules; the game treats absent lists as empty [[`pth.py` L19-27](https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/resource/generics/pth.py#L19)].
 - The Z coordinate is not used in path movement; pathfinding is effectively 2D.
 - PTH is **not** the same as the walkmesh. The walkmesh ([BWM](Level-Layout-Formats#bwm)) is a triangle mesh used for per-character collision and step-by-step movement. PTH is a separate high-level graph used for route planning.
 
@@ -1330,3 +1063,4 @@ PTH is stored as a `.res` resource (resource type `0x0BBB`) inside the module pa
 - [GFF-GIT](GFF-Module-and-Area#git) - Game instance template (creature and encounter placement)
 - [BWM File Format](Level-Layout-Formats#bwm) - Walkmesh (distinct from PTH)
 - [GFF-UTW](GFF-Spatial-Objects#utw) - Waypoints (used for NPC patrol scripts)
+

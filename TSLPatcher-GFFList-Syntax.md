@@ -4,7 +4,7 @@ This guide explains how to modify [GFF files](GFF-File-Format) using TSLPatcher 
 
 ## Overview
 
-The `[GFFList]` section in TSLPatcher's `changes.ini` lets you edit or add data inside GFF (Generic file format) files used across KotOR. You will use this to change items ([UTI](GFF-File-Format#uti-item)), creatures ([UTC](GFF-File-Format#utc-creature)), dialogs ([DLG](GFF-File-Format#dlg-dialogue)), placeables ([UTP](GFF-File-Format#utp-placeable)), triggers ([UTT](GFF-File-Format#utt-trigger)), waypoints ([UTW](GFF-File-Format#utw-waypoint)), areas ([ARE](GFF-File-Format#are-area)), journal entries ([JRL](GFF-File-Format#jrl-journal-entry)), paths ([PTH](GFF-File-Format#pth-path)), module/level info ([IFO](GFF-File-Format#ifo-module-info)), and scripts data ([GIT](GFF-File-Format#git-game-instance-template)).
+The `[GFFList]` section in TSLPatcher's `changes.ini` lets you edit or add data inside GFF (Generic file format) files used across KotOR. You will use this to change items ([UTI](GFF-File-Format#uti-item)), creatures ([UTC](GFF-File-Format#utc-creature)), dialogs ([DLG](GFF-File-Format#dlg-dialogue)), placeables ([UTP](GFF-File-Format#utp-placeable)), triggers ([UTT](GFF-File-Format#utt-trigger)), waypoints ([UTW](GFF-File-Format#utw-waypoint)), areas ([ARE](GFF-File-Format#are-area)), journal entries ([JRL](GFF-File-Format#jrl-journal)), paths ([PTH](GFF-File-Format#pth-path)), module/level info ([IFO](GFF-File-Format#ifo-module-info)), and scripts data ([GIT](GFF-File-Format#git-game-instance-template)).
 
 ## Table of Contents
 
@@ -127,7 +127,7 @@ The `[GFFList]` section declares [GFF (Generic File Format)](GFF-File-Format) fi
 
 ### Top-Level Keys in [GFFList]
 
-| key | type | Default | Description |
+| Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | `!DefaultDestination` | string | `override` | Default destination for all [GFF files](GFF-File-Format) in this section |
 | `!DefaultSourceFolder` | string | `.` | Default source folder for [GFF files](GFF-File-Format). Relative path from `mod_path` (typically the `tslpatchdata` folder, which is the parent directory of `changes.ini` and `namespaces.ini`). When `.`, refers to the `tslpatchdata` folder itself. Path resolution: `mod_path / !DefaultSourceFolder / filename` |
@@ -136,7 +136,7 @@ The `[GFFList]` section declares [GFF (Generic File Format)](GFF-File-Format) fi
 
 Each [GFF file](GFF-File-Format) requires its own section (e.g., `[example.dlg]`).
 
-| Key | type | Default | Description |
+| Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | `!Destination` | string | Inherited from `!DefaultDestination` | Where to save the modified file (`override` or `path\to\file.mod`) |
 | `!SourceFolder` | string | Inherited from `!DefaultSourceFolder` | Source folder for the [GFF file](GFF-File-Format). Relative path from `mod_path` (typically the tslpatchdata folder). When `.`, refers to the tslpatchdata folder itself. |
@@ -215,7 +215,7 @@ Value=123
 
 ### AddField Section Structure
 
-| key | type | Required | Description |
+| Key | Type | Required | Description |
 |-----|------|----------|-------------|
 | `FieldType` | string | Yes | One of the following keywords (case as shown in tools):<br>- [byte](https://en.wikipedia.org/wiki/Byte)<br>- [char](GFF-File-Format#gff-data-types)<br>- Word, Short, DWORD, Int, Int64<br>- double, float<br>- ExoString, *ResRef*, ExoLocString<br>- Binary, Struct, List<br>- orientation, position |
 | `Label` | string | Yes* | field name (max 16 alphanumeric characters, no spaces). Must be unique within the same STRUCT parent. |
@@ -1379,8 +1379,6 @@ Label=Value
 Value=2DAMEMORY20
 ```
 
-<<<<<<< HEAD
-=======
 ## Best Practices
 
 1. Unique labels across each [GFF](GFF-File-Format) hierarchy level
@@ -1419,8 +1417,6 @@ field type compatibility:
 - Nested structures supported
 - Memory tokens supported
 - Dynamic paths supported
-
->>>>>>> 5be92464342446d66dc3d86baf7cd406f19d5b2d
 ## Additional Resources
 
 ### Documentation

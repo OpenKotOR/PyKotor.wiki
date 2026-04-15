@@ -1,18 +1,19 @@
 """Fix the missing backticks in the DDS implementation paragraph."""
+
 content = open("wiki/Texture-Formats.md", encoding="utf-8").read()
 
 old_para = (
     "PyKotor reads both variants via [TPCDDSReader.load L191+]"
-    "(https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/"
+    "(https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/"
     "Libraries/PyKotor/src/pykotor/resource/formats/tpc/io_dds.py#L191) "
     "(class [TPCDDSReader L49+]"
-    "(https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/"
+    "(https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/"
     "Libraries/PyKotor/src/pykotor/resource/formats/tpc/io_dds.py#L49)) "
     "and writes standard DDS via [TPCDDSWriter L351+]"
-    "(https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/"
+    "(https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/"
     "Libraries/PyKotor/src/pykotor/resource/formats/tpc/io_dds.py#L351), "
     "routed through [tpc_auto.py]"
-    "(https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/"
+    "(https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/"
     "resource/formats/tpc/tpc_auto.py) via ResourceType.DDS detection. "
     "The same structure is decoded by [xoreos src/graphics/images/dds.cpp]"
     "(https://github.com/xoreos/xoreos/blob/master/src/graphics/images/dds.cpp) "
@@ -37,16 +38,16 @@ old_para = (
 
 new_para = (
     "PyKotor reads both variants via [`TPCDDSReader.load` L191+]"
-    "(https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/"
+    "(https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/"
     "Libraries/PyKotor/src/pykotor/resource/formats/tpc/io_dds.py#L191) "
     "(class [`TPCDDSReader` L49+]"
-    "(https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/"
+    "(https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/"
     "Libraries/PyKotor/src/pykotor/resource/formats/tpc/io_dds.py#L49)) "
     "and writes standard DDS via [`TPCDDSWriter` L351+]"
-    "(https://github.com/OldRepublicDevs/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/"
+    "(https://github.com/OpenKotOR/PyKotor/blob/a8daa4091b067e8424ae537793224e6b178ee9d8/"
     "Libraries/PyKotor/src/pykotor/resource/formats/tpc/io_dds.py#L351), "
     "routed through [`tpc_auto.py`]"
-    "(https://github.com/OldRepublicDevs/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/"
+    "(https://github.com/OpenKotOR/PyKotor/blob/master/Libraries/PyKotor/src/pykotor/"
     "resource/formats/tpc/tpc_auto.py) via `ResourceType.DDS` detection. "
     "The same structure is decoded by [xoreos `src/graphics/images/dds.cpp`]"
     "(https://github.com/xoreos/xoreos/blob/master/src/graphics/images/dds.cpp) "
@@ -77,4 +78,4 @@ if old_para in content:
 else:
     print("Not found - printing current paragraph start:")
     idx = content.find("PyKotor reads both variants")
-    print(repr(content[idx:idx+500]))
+    print(repr(content[idx : idx + 500]))
